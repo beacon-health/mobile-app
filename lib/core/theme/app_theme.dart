@@ -59,7 +59,7 @@ abstract final class AppTheme {
       secondaryContainer: secondary.primaryContainer,
       onSecondaryContainer: secondary.onPrimaryContainer,
       // Bittersweet is an accent for fills and icons: the tab bar and the
-      // Basic needs category. Text that wants it uses `tertiaryText`;
+      // Food & Essentials category. Text that wants it uses `tertiaryText`;
       // destructive actions use `error`.
       tertiary: AppColors.bittersweet,
       onTertiary: Colors.white,

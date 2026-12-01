@@ -149,3 +149,6 @@ app.*.symbols
 !/dev/ci/**/Gemfile.lock
 
 sentry.properties
+
+# Which artifact this checkout syncs the design system to (.design-sync/NOTES.md)
+.design-sync/artifact.json

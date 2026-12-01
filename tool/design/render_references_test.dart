@@ -241,8 +241,16 @@ final _components = <String, Widget Function()>{
               ]);
             },
           ),
-          _label('FILTER BAR CHIPS — default, selected, dropdown, locked'),
+          _label('FILTER BAR CHIPS — filters, default, selected, locked'),
           _row([
+            CustomFilterChip(
+              label: 'Filters',
+              icon: Icons.tune,
+              isProminent: true,
+              isSelected: false,
+              hasDropdown: false,
+              onTap: () {},
+            ),
             CustomFilterChip(
               label: 'Open now',
               isSelected: false,
@@ -271,8 +279,13 @@ final _components = <String, Widget Function()>{
           ]),
           _label("SELECTION TILES — the filter sheet's category options"),
           _row([
-            SelectionTile(label: 'Medical Care', selected: true, onTap: () {}),
-            SelectionTile(label: 'Food', selected: false, onTap: () {}),
+            SelectionTile(
+              label: 'Medical Clinics',
+              selected: true,
+              onTap: () {},
+            ),
+            SelectionTile(
+                label: 'Dental & Vision', selected: false, onTap: () {}),
           ]),
         ],
       ),
@@ -291,8 +304,8 @@ final _components = <String, Widget Function()>{
                 const Divider(height: 1),
                 SwitchListTile(
                   secondary: const Icon(Icons.my_location),
-                  title: const Text('Use My Location'),
-                  subtitle: const Text('Use GPS instead of ZIP code'),
+                  title: const Text('Use my location'),
+                  subtitle: const Text('Instead of a ZIP code'),
                   value: true,
                   onChanged: (_) {},
                 ),

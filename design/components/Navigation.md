@@ -1,0 +1,14 @@
+# Navigation
+
+Four tabs, always in this order: Home, Map, Profile, Settings.
+
+## Usage
+
+- **App bar:** `--color-background`, no shadow, a centered `.text-title-large`
+  title.
+- **Tab bar:** `--color-nav-bar` under a 1px `--color-outline-variant` rule;
+  24px icons, `.text-nav-label` labels. The active tab has a
+  `--color-nav-indicator` pill behind a filled icon and a 700
+  `--color-tertiary-text` label; its icon is `--color-tertiary-text` in light
+  mode and `--color-on-secondary-container` in dark. The others are outlined
+  icons in `--color-on-surface-variant`.

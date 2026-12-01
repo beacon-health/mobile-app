@@ -5,6 +5,8 @@ import 'package:beacon_app/core/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/design_token_usage.dart';
+
 /// `design/tokens.json` and `design/tokens.css` are generated from the Dart
 /// tokens so Claude Design (and anyone else off-device) sees exactly what the
 /// app ships. This test fails when they drift; regenerate with:
@@ -18,6 +20,15 @@ void main() {
 
   test('design/tokens.css matches lib/core/theme', () {
     _expectOrUpdate('design/tokens.css', _css(_tokens()));
+  });
+
+  test('every token has a usage note, and every note a token', () {
+    final css = _css(_tokens());
+    final names = {
+      ...RegExp('--([a-z0-9-]+):').allMatches(css).map((m) => m[1]!),
+      ...RegExp(r'\.(text-[a-z-]+) \{').allMatches(css).map((m) => m[1]!),
+    }..remove('font-family');
+    expect(designTokenUsage.keys.toSet(), names);
   });
 }
 
@@ -159,6 +170,8 @@ Map<String, Object> _tokens() {
         'zipInput': _textStyle(AppTypography.zipInput),
       },
     },
+    // Keyed by CSS name, so one note serves both generated files.
+    'usage': designTokenUsage,
   };
 }
 
