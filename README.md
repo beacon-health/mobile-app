@@ -121,7 +121,7 @@ lib/
   l10n/                        ARB files (en/es/zh) + generated localizations
 test/                          Unit, widget, and golden tests mirroring lib/
   helpers/                     Fake map, fake data source, app-shell harness
-design/                        Design-system guide + generated token export
+design/                        Brand book, component guidelines + generated token export
 tool/                          Repo scripts: golden adoption, Claude Design bundle
 ```
 
@@ -363,9 +363,11 @@ a token, regenerate the Claude Design export:
 flutter test test/design_tokens_test.dart --update-goldens
 ```
 
-The full guide is in [`design/README.md`](design/README.md). The Claude Design
-project is built from these tokens with `dart run tool/build_design_bundle.dart`
-(see [`.design-sync/NOTES.md`](.design-sync/NOTES.md)).
+The full guide is in [`design/README.md`](design/README.md), with each
+component's guidelines in [`design/components/`](design/components). The Beacon
+Design System artifact that Claude Design works from is built from these with
+`dart run tool/build_design_bundle.dart` and published with `/design-sync` (see
+[`.design-sync/NOTES.md`](.design-sync/NOTES.md)).
 
 ### Accessibility
 

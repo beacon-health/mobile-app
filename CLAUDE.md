@@ -7,7 +7,8 @@ section before working in that area:
 
 - `README.md` — architecture, setup, backend, testing, CI/CD, releases,
   signing, monitoring, troubleshooting
-- `design/README.md` — design tokens, components, and the Claude Design export
+- `design/README.md` — design tokens, components, the brand book, and the Claude
+  Design export
 
 **Every PR: re-read the README sections your change touches and update them in
 the same PR**, and this file too. Both hold only what stays true — no one-time
@@ -116,9 +117,14 @@ commands, or make text edits with the file tools instead of the shell.
   padding, gaps, alphas, or shadows.
 - Changed a token? Run `flutter test test/design_tokens_test.dart
   --update-goldens` and commit the regenerated `design/tokens.*`.
-- Changed tokens or a component's look? The Claude Design project is now
-  stale: rebuild with `dart run tool/build_design_bundle.dart` and re-sync
-  (`.design-sync/NOTES.md`).
+- **After any change under `lib/core/theme/` or `design/`** (regenerating
+  `design/tokens.*` included), or to a component's look, run `/design-sync`
+  against the Beacon Design System artifact before finishing
+  (`.design-sync/NOTES.md`). Change the system here, never on its claude.ai
+  page. If you can't start `/design-sync`, rebuild with
+  `dart run tool/build_design_bundle.dart` and ask for it.
+- A new token needs a usage note in `test/helpers/design_token_usage.dart`,
+  and a new component look goes in `design/components/`.
 - `require_trailing_commas` is off; let `dart format` own line breaks.
 
 ## Accessibility (README → Accessibility)

@@ -1,26 +1,32 @@
-// Builds the Claude Design project contents into build/ds-bundle/.
+// Builds the "Beacon Design System" artifact's files into
+// build/ds-bundle/project/.
 //
 //   dart run tool/build_design_bundle.dart [--skip-render]
 //
-// Beacon's components are Flutter, so the project ships the generated tokens
-// (design/tokens.*), Inter, the design-agent conventions
-// (.design-sync/conventions.md), and reference cards made from real renders:
-// tool/design/render_references_test.dart for widgets and screens, and
-// .design-sync/captures/ for Home and Map (which need Google Maps). Every
-// token and type class the README or cards mention is checked against
-// tokens.css before anything is written. See .design-sync/NOTES.md.
+// Beacon's components are Flutter, so the artifact holds the generated tokens
+// (design/tokens.json), Inter, the brand book (design/README.md), one set of
+// guidelines per card (design/components/), and reference cards made from real
+// renders: tool/design/render_references_test.dart for widgets and screens,
+// and .design-sync/captures/ for Home and Map (which need Google Maps). Every
+// token and type class the docs or cards mention is checked against the tokens
+// before this exits. See .design-sync/NOTES.md.
 //
 // Markup is built from adjacent string literals on purpose; whitespace between
 // tags doesn't matter in HTML.
 // ignore_for_file: no_adjacent_strings_in_list
-// ignore_for_file: missing_whitespace_between_adjacent_strings
 import 'dart:convert';
 import 'dart:io';
 
-const _out = 'build/ds-bundle';
+const _out = 'build/ds-bundle/project';
 const _renders = 'build/design_references';
 const _captures = '.design-sync/captures';
 const _mapKitCss = '.design-sync/map-kit.css';
+const _guidelines = 'design/components';
+
+/// The artifact's name. The first line of its tokens.css has to carry it.
+const _title = 'Beacon Design System';
+
+typedef _Json = Map<String, dynamic>;
 
 Future<void> main(List<String> args) async {
   if (!args.contains('--skip-render')) {
@@ -38,23 +44,27 @@ Future<void> main(List<String> args) async {
     }
   }
 
-  final tokens = json.decode(File('design/tokens.json').readAsStringSync())
-      as Map<String, dynamic>;
+  final tokens =
+      json.decode(File('design/tokens.json').readAsStringSync()) as _Json;
   final out = Directory(_out);
   if (out.existsSync()) out.deleteSync(recursive: true);
 
-  // Tokens, re-pointed at the bundled font files.
+  // Tokens. tokens.json is the artifact's own format; tokens/tokens.json is
+  // ours as it stands, and tokens/tokens.css what the artifact's format has no
+  // place for.
+  final artifactTokens = _artifactTokens(tokens);
   _write(
-    'tokens/tokens.css',
-    File('design/tokens.css')
-        .readAsStringSync()
-        .replaceAll('../assets/fonts/inter/', '../fonts/'),
+    'tokens.json',
+    '${const JsonEncoder.withIndent('  ').convert(artifactTokens)}\n',
   );
+  _write('tokens.css', _tokensCss(artifactTokens));
+  _write('tokens/tokens.css', _extraTokensCss(tokens));
   _copy('design/tokens.json', 'tokens/tokens.json');
   for (final font in Directory('assets/fonts/inter').listSync()) {
     _copy(font.path, 'fonts/${_name(font.path)}');
   }
   _write('styles.css', _stylesCss);
+  _write('components/bundle.css', _bundleCss);
   _write('guidelines/card.css', _cardCss);
 
   // Map kit: real map backgrounds and pins, usable inside designs because
@@ -93,22 +103,19 @@ Future<void> main(List<String> args) async {
     }
   }
 
-  final cards = <_Card>[
-    _colorsCard(tokens),
-    _typeCard(tokens),
-    _spacingCard(tokens),
-    ..._componentCards,
-    _mapKitCard,
-    ..._screenCards,
-  ];
-  for (final card in cards) {
-    _write(card.path, card.html);
+  for (final card in _cards) {
+    _copy(
+      '$_guidelines/${card.name}.md',
+      'components/${card.name}/README.md',
+    );
+    _write('components/${card.name}/preview.html', card.html);
   }
-  _write('guidelines/index.md', _guidelinesIndex(cards));
-  _write('README.md', _readme(cards));
+  _write('components/Cover/preview.html', _cover(tokens));
+  _write('guidelines/index.md', _guidelinesIndex());
+  _write('README.md', _readme());
 
-  _validate(cards);
-  stdout.writeln('Built $_out (${cards.length} cards).');
+  _validate();
+  stdout.writeln('Built $_out (${_cards.length} cards and the cover).');
 }
 
 // --- Files -----------------------------------------------------------------
@@ -128,12 +135,29 @@ String _name(String path) => path.split('/').last;
 
 String _esc(String s) => const HtmlEscape().convert(s);
 
+String _kebab(String camel) => camel.replaceAllMapped(
+      RegExp('[A-Z]'),
+      (m) => '-${m[0]!.toLowerCase()}',
+    );
+
 const _stylesCss = '''
 /* Beacon design system entry. Tokens are generated from the Flutter app
    (lib/core/theme/) — see README.md. */
 @import url("https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined");
+@import "./tokens.css";
 @import "./tokens/tokens.css";
 @import "./map/map-kit.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; -webkit-font-smoothing: antialiased; }
+''';
+
+const _bundleCss = '''
+/* Beacon — loaded after tokens.css: Material Icons, the values tokens.json
+   has no place for (onboarding gradient, motion), and the map kit. */
+@import url("https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined");
+@import url("../tokens/tokens.css");
+@import url("../map/map-kit.css");
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; -webkit-font-smoothing: antialiased; }
@@ -171,299 +195,431 @@ td { padding: var(--space-sm) var(--space-lg) var(--space-sm) 0;
   border: 1px solid var(--color-outline-variant); }
 ''';
 
-// --- Cards -----------------------------------------------------------------
+// --- Tokens ----------------------------------------------------------------
 
-class _Card {
-  const _Card(this.path, this.group, this.title, this.html);
+/// design/tokens.json in the artifact's format: lists of named tokens, a value
+/// per theme where the two differ, and the usage note beside each.
+_Json _artifactTokens(_Json tokens) {
+  final color = tokens['color'] as _Json;
+  final usage = tokens['usage'] as _Json;
+  _Json token(String name, Object value) =>
+      {'name': name, 'value': value, 'usage': usage[name]};
+  String hex(Object? value) => (value! as String).toLowerCase();
 
-  final String path;
-  final String group;
-  final String title;
-  final String html;
+  final categoryDark = color['categoryDark'] as _Json;
+  final light = color['light'] as _Json;
+  final dark = color['dark'] as _Json;
+  _Json family(String group, String prefix, [String unit = 'px']) => {
+        'tokens': [
+          for (final e in (tokens[group] as _Json).entries)
+            token('$prefix-${_kebab(e.key)}', '${e.value}$unit'),
+        ],
+      };
+  final typography = tokens['typography'] as _Json;
+  _Json typeGroup(String name, String key) => {
+        'name': name,
+        'family': 'family',
+        'styles': [
+          for (final e in (typography[key] as _Json).entries)
+            {
+              'name': 'text-${_kebab(e.key)}',
+              'fontSize': '${(e.value as _Json)['fontSize']}px',
+              'fontWeight': (e.value as _Json)['fontWeight'],
+              if ((e.value as _Json)['lineHeight'] case final num height)
+                'lineHeight': height,
+              if ((e.value as _Json)['letterSpacing'] case final num spacing)
+                'letterSpacing': '${spacing}px',
+              'usage': usage['text-${_kebab(e.key)}'],
+            },
+        ],
+      };
+
+  return {
+    'name': _title,
+    'version': 1,
+    'color': {
+      'themes': [
+        {'id': 'light', 'name': 'Light'},
+        {'id': 'dark', 'name': 'Dark'},
+      ],
+      'tokens': [
+        for (final e in (color['brand'] as _Json).entries)
+          token('color-brand-${_kebab(e.key)}', hex(e.value)),
+        for (final e in (color['category'] as _Json).entries)
+          token(
+            'color-category-${_kebab(e.key)}',
+            categoryDark.containsKey(e.key)
+                ? {'light': hex(e.value), 'dark': hex(categoryDark[e.key])}
+                : hex(e.value),
+          ),
+        for (final e in (color['status'] as _Json).entries)
+          token('color-status-${_kebab(e.key)}', hex(e.value)),
+        for (final e in light.entries)
+          token(
+            'color-${_kebab(e.key)}',
+            {'light': hex(e.value), 'dark': hex(dark[e.key])},
+          ),
+      ],
+    },
+    'type': {
+      'fonts': [
+        for (final (weight, file) in _fontFiles)
+          {
+            'family': typography['fontFamily'],
+            'file': 'fonts/$file',
+            'weight': '$weight',
+            'style': 'normal',
+          },
+      ],
+      'families': {
+        'family': "'${typography['fontFamily']}', system-ui, -apple-system, "
+            "'Segoe UI', Roboto, sans-serif",
+      },
+      'groups': [typeGroup('Roles', 'roles'), typeGroup('Special', 'special')],
+    },
+    'spacing': family('spacing', 'space'),
+    'radius': family('radius', 'radius'),
+    'shadow': {
+      'tokens': [
+        for (final e in (tokens['shadow'] as _Json).entries)
+          token(
+            'shadow-${e.key}',
+            (e.value as List)
+                .cast<_Json>()
+                .map((s) => '${s['offsetX']}px ${s['offsetY']}px '
+                    '${s['blur']}px ${hex(s['color'])}')
+                .join(', '),
+          ),
+      ],
+    },
+    'opacity': family('opacity', 'opacity', ''),
+    'iconSize': family('iconSize', 'icon'),
+    'size': family('size', 'size'),
+  };
 }
 
-_Card _card({
-  required String path,
-  required String group,
-  required String title,
-  required String lede,
-  required String body,
-  String viewport = '1000x800',
-}) {
-  final depth = '../' * (path.split('/').length - 1);
-  return _Card(path, group, title, '''
-<!-- @dsCard group="${_esc(group)}" viewport="$viewport" -->
+const _fontFiles = [
+  (400, 'Inter-Regular.ttf'),
+  (500, 'Inter-Medium.ttf'),
+  (600, 'Inter-SemiBold.ttf'),
+  (700, 'Inter-Bold.ttf'),
+];
+
+/// tokens.css, laid out as the artifact's page compiles it from tokens.json.
+String _tokensCss(_Json tokens) {
+  List<_Json> list(String family) =>
+      ((tokens[family] as _Json)['tokens'] as List).cast<_Json>();
+  final b = StringBuffer()
+    ..writeln('/* $_title — generated from tokens.json */')
+    ..writeln(':root, [data-theme="light"] {');
+  for (final t in [...list('color'), ...list('shadow')]) {
+    final value = t['value'];
+    b.writeln('  --${t['name']}: ${value is Map ? value['light'] : value};');
+  }
+  b
+    ..writeln('}')
+    ..writeln('[data-theme="dark"] {');
+  for (final t in list('color')) {
+    if (t['value'] case {'dark': final Object dark}) {
+      b.writeln('  --${t['name']}: $dark;');
+    }
+  }
+  b
+    ..writeln('}')
+    ..writeln(':root {');
+  for (final family in ['spacing', 'radius', 'opacity', 'iconSize', 'size']) {
+    for (final t in list(family)) {
+      b.writeln('  --${t['name']}: ${t['value']};');
+    }
+  }
+  final type = tokens['type'] as _Json;
+  b
+    ..writeln('  --font-family: ${(type['families'] as _Json)['family']};')
+    ..writeln('}');
+  for (final group in (type['groups'] as List).cast<_Json>()) {
+    for (final s in (group['styles'] as List).cast<_Json>()) {
+      b
+        ..write('.${s['name']} { font-family: var(--font-family); '
+            'font-size: ${s['fontSize']}; font-weight: ${s['fontWeight']};')
+        ..write(
+          s['lineHeight'] == null ? '' : ' line-height: ${s['lineHeight']};',
+        )
+        ..write(
+          s['letterSpacing'] == null
+              ? ''
+              : ' letter-spacing: ${s['letterSpacing']};',
+        )
+        ..writeln(' }');
+    }
+  }
+  for (final f in (type['fonts'] as List).cast<_Json>()) {
+    b.writeln('@font-face { font-family: "${f['family']}"; '
+        'src: url("${f['file']}") format("truetype"); '
+        'font-weight: ${f['weight']}; font-style: ${f['style']}; '
+        'font-display: swap; }');
+  }
+  return b.toString();
+}
+
+/// What the artifact's tokens.json has no place for: the gradient and motion.
+String _extraTokensCss(_Json tokens) {
+  final gradient = (tokens['color'] as _Json)['gradient'] as _Json;
+  final motion = tokens['motion'] as _Json;
+  String stops(String key) => (gradient[key] as List).join(', ');
+  return '''
+/* Generated from lib/core/theme/ by test/design_tokens_test.dart.
+ * Do not edit; change the Dart tokens and regenerate with:
+ *   flutter test test/design_tokens_test.dart --update-goldens
+ */
+
+:root {
+  --gradient-onboarding: linear-gradient(180deg, ${stops('onboardingLight')}); /* @kind color */
+  --motion-fast: ${motion['fastMs']}ms; /* @kind other */
+  --motion-medium: ${motion['mediumMs']}ms; /* @kind other */
+  --motion-curve: ${motion['curve']}; /* @kind other */
+}
+
+:root[data-theme="dark"] {
+  --gradient-onboarding: linear-gradient(180deg, ${stops('onboardingDark')}); /* @kind color */
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--color-background);
+  color: var(--color-on-surface);
+}
+''';
+}
+
+// --- Cover -----------------------------------------------------------------
+
+/// The cover above the brand book: the palette as blocks, a beacon's beam over
+/// one of them, and the name. Colors are token references; the geometry is
+/// computed from the spacing and radius scales.
+String _cover(_Json tokens) {
+  final spacing = tokens['spacing'] as _Json;
+  final pitch = spacing['huge'] as int;
+  final gap = spacing['sm'] as int;
+  final bleed = spacing['xl'] as int;
+  final strings =
+      json.decode(File('lib/l10n/app_en.arb').readAsStringSync()) as _Json;
+
+  const width = 960;
+  const band = 112;
+  // Widths between the page's edges; the outer two also bleed off the sides.
+  const reseda = 384;
+  const gray = 280;
+  const bitter = 96;
+  final grayX = reseda + gap;
+  final bitterX = grayX + gray + gap;
+  final reliefX = bitterX + bitter + gap;
+  final height = band + bleed;
+  final arcs = [
+    for (var r = pitch; r <= pitch * 5; r += pitch)
+      '      <path class="beam" d="M${grayX + r} $band '
+          'A$r $r 0 0 0 $grayX ${band - r}"/>',
+  ].join('\n');
+  String rect(String color, int x, int w) =>
+      '<rect class="$color block" x="$x" y="-$bleed" width="$w" '
+      'height="$height"/>';
+
+  return '''
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--color-background); font-family: var(--font-family); }
+  .cover { position: relative; width: ${width}px; height: 288px; overflow: hidden; background: var(--color-background); }
+  .cover svg { position: absolute; left: 0; top: 0; }
+  .reseda { fill: var(--color-brand-reseda-green); }
+  .gray { fill: var(--color-brand-paynes-gray); }
+  .bitter { fill: var(--color-brand-bittersweet); }
+  .relief { fill: var(--color-primary-container); }
+  .block { rx: var(--radius-xl); ry: var(--radius-xl); }
+  .beam { fill: none; stroke: var(--color-brand-honeydew); stroke-width: var(--size-border-selected); }
+  .text { position: absolute; left: var(--space-huge); top: 160px; }
+  .name { margin: 0; font-size: 64px; font-weight: 700; line-height: .95; letter-spacing: -0.5px; color: var(--color-on-surface); white-space: nowrap; }
+  .tagline { margin: var(--space-sm) 0 0; font-size: 14px; line-height: 1.4; color: var(--color-on-surface-variant); }
+</style>
+</head><body>
+<div class="cover">
+  <svg width="$width" height="$band" viewBox="0 0 $width $band" aria-hidden="true">
+    <!-- blocks: brand-reseda-green, brand-paynes-gray, brand-bittersweet, primary-container; all ${height}h, bleeding off the top by space-xl (and the outer two off the sides) -->
+    <!-- arrangement: top-band skeleton (the name is too wide for its zone); a strip of unequal bands, a space-sm gap between them -->
+    <!-- pattern: literal motif, arcs — a beacon's beam: five quarter-arcs in brand-honeydew radiating from the gray block's bottom-left corner, clipped to it -->
+    <!-- scales: arc pitch space-huge; gaps space-sm; corners radius-xl; arc stroke size-border-selected -->
+    <defs><clipPath id="g">${rect('gray', grayX, gray).replaceFirst('gray block', 'block')}</clipPath></defs>
+    ${rect('reseda', -bleed, reseda + bleed)}
+    ${rect('gray', grayX, gray)}
+    ${rect('bitter', bitterX, bitter)}
+    ${rect('relief', reliefX, width + bleed - reliefX)}
+    <g clip-path="url(#g)">
+$arcs
+    </g>
+  </svg>
+  <div class="text">
+    <h1 class="name">Beacon design system</h1>
+    <p class="tagline">${_esc(strings['brandTagline'] as String)}</p>
+  </div>
+</div>
+</body></html>
+''';
+}
+
+// --- Cards -----------------------------------------------------------------
+
+/// A component's card: reference renders under the first paragraph of its
+/// guidelines. The guidelines say how to use it, so the card doesn't repeat
+/// them.
+class _Card {
+  const _Card(
+    this.name,
+    this.title,
+    this.body, {
+    this.group = 'Components',
+    this.width = 1000,
+    this.height = 800,
+  });
+
+  final String name;
+  final String group;
+  final String title;
+  final String body;
+  final int width;
+  final int height;
+
+  /// A screen rather than a component.
+  bool get isPage => group == 'Screens';
+
+  String get _guideline =>
+      File('$_guidelines/$name.md').readAsStringSync().trim();
+
+  /// The paragraph between the title and the first section.
+  String get lede =>
+      _guideline.split('\n## ').first.split('\n').skip(1).join(' ').trim();
+
+  /// The Usage section, or nothing.
+  String get usage {
+    final parts = _guideline.split('\n## Usage\n');
+    return parts.length == 1 ? '' : parts[1].trim();
+  }
+
+  String get html {
+    final text = _esc(lede).replaceAllMapped(
+      RegExp('`([^`]+)`'),
+      (m) => '<code>${m[1]}</code>',
+    );
+    return '''
+<!-- @dsCard group="$group" width=$width height=$height${isPage ? ' page' : ''} -->
 <!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beacon · ${_esc(title)}</title>
-<link rel="stylesheet" href="${depth}styles.css">
-<link rel="stylesheet" href="${depth}guidelines/card.css">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../guidelines/card.css">
 </head><body>
 <h1 class="text-title-large">${_esc(title)}</h1>
-<p class="lede text-body-medium">$lede</p>
+<p class="lede text-body-medium">$text</p>
 $body
 </body></html>
-''');
+''';
+  }
 }
 
-String _kebab(String camel) => camel.replaceAllMapped(
-      RegExp('[A-Z]'),
-      (m) => '-${m[0]!.toLowerCase()}',
+/// Reference images, as (file, caption), side by side.
+String _figures(List<(String, String)> images, {bool phone = false}) {
+  final figures = images.map(
+    (i) => '<figure><img src="../../guidelines/references/${i.$1}.png" '
+        'alt="${_esc(i.$2)}"><figcaption class="text-body-small">'
+        '${_esc(i.$2)}</figcaption></figure>',
+  );
+  return '<div class="pair${phone ? ' phone' : ''}">${figures.join()}</div>';
+}
+
+String _component(String name) => _figures([
+      ('component_${name}_light', 'Light'),
+      ('component_${name}_dark', 'Dark'),
+    ]);
+
+String _screen(String name) => _figures(
+      [('screen_${name}_light', 'Light'), ('screen_${name}_dark', 'Dark')],
+      phone: true,
     );
 
-String _swatches(Map<String, dynamic> colors, String prefix) {
-  final cells = colors.entries.map((e) {
-    final hex = e.value as String;
-    return '<div class="swatch"><div class="chip" style="background:$hex">'
-        '</div><div class="meta"><div class="text-label-medium">'
-        '${_esc(e.key)}</div><code>--$prefix-${_kebab(e.key)}</code><br>'
-        '<code>$hex</code></div></div>';
-  });
-  return '<div class="grid">${cells.join()}</div>';
-}
-
-_Card _colorsCard(Map<String, dynamic> tokens) {
-  final c = tokens['color'] as Map<String, dynamic>;
-  Map<String, dynamic> group(String k) => c[k] as Map<String, dynamic>;
-  return _card(
-    path: 'tokens/colors.html',
-    group: 'Colors',
-    title: 'Colors',
-    viewport: '1000x1400',
-    lede: 'Style with the semantic roles; the brand and category values are '
-        'for fixed meanings (categories, map pins, third-party marks). Light '
-        'mode uses the brand colors verbatim; dark mode uses lighter tonal '
-        'variants of the same hues.',
-    body: '''
-<h2 class="text-title-medium">Brand</h2>${_swatches(group('brand'), 'color-brand')}
-<h2 class="text-title-medium">Facility categories</h2>${_swatches(group('category'), 'color-category')}
-<h2 class="text-title-medium">Status</h2>${_swatches(group('status'), 'color-status')}
-<h2 class="text-title-medium">Roles — light</h2>${_swatches(group('light'), 'color')}
-<h2 class="text-title-medium">Roles — dark (<code>data-theme="dark"</code>)</h2>${_swatches(group('dark'), 'color')}
-''',
-  );
-}
-
-_Card _typeCard(Map<String, dynamic> tokens) {
-  final type = tokens['typography'] as Map<String, dynamic>;
-  final roles = type['roles'] as Map<String, dynamic>;
-  final rows = roles.entries.map((e) {
-    final s = e.value as Map<String, dynamic>;
-    return '<tr><td><div class="text-${_kebab(e.key)}">Find free and '
-        'low-cost care</div></td><td><code>.text-${_kebab(e.key)}</code><br>'
-        '<code>${s['fontSize']}px · ${s['fontWeight']} · '
-        '${s['lineHeight']}</code></td></tr>';
-  });
-  return _card(
-    path: 'tokens/typography.html',
-    group: 'Type',
-    title: 'Typography',
-    viewport: '1000x1000',
-    lede: 'Inter on every platform. Use a role class for all text; change '
-        'color freely and weight sparingly. The sign-in buttons are the one '
-        'exception: SF Pro (Apple) and Roboto (Google), per their brand rules.',
-    body: '<table>${rows.join()}</table>',
-  );
-}
-
-_Card _spacingCard(Map<String, dynamic> tokens) {
-  Map<String, dynamic> group(String k) => tokens[k] as Map<String, dynamic>;
-  final spacing = group('spacing').entries.map(
-        (e) => '<tr><td><code>--space-${_kebab(e.key)}</code></td>'
-            '<td>${e.value}px</td><td style="width:320px"><div class="bar" '
-            'style="width:${e.value}px"></div></td></tr>',
-      );
-  final radii = group('radius').entries.map(
-        (e) => '<div><div class="box" style="border-radius:'
-            'var(--radius-${e.key})"></div><code>--radius-${e.key}</code></div>',
-      );
-  final shadows = group('shadow').keys.map(
-        (k) => '<div><div class="box" style="border:0;border-radius:'
-            'var(--radius-md);box-shadow:var(--shadow-$k)"></div>'
-            '<code>--shadow-$k</code></div>',
-      );
-  final sizes = {...group('iconSize'), ...group('size')}.entries.map(
-        (e) =>
-            '<tr><td><code>--${group('iconSize').containsKey(e.key) ? 'icon' : 'size'}-'
-            '${_kebab(e.key)}</code></td><td>${e.value}px</td></tr>',
-      );
-  return _card(
-    path: 'tokens/spacing.html',
-    group: 'Spacing & shape',
-    title: 'Spacing, radius, elevation, sizes',
-    viewport: '1000x1300',
-    lede: 'Every gap and inset lands on the spacing scale. Shadows mean '
-        '"floats"; everything else is flat. Touch targets are at least 48px.',
-    body: '''
-<h2 class="text-title-medium">Spacing</h2><table>${spacing.join()}</table>
-<h2 class="text-title-medium">Radius</h2><div class="pair">${radii.join()}</div>
-<h2 class="text-title-medium">Elevation</h2><div class="pair">${shadows.join()}</div>
-<h2 class="text-title-medium">Icons and fixed sizes</h2><table>${sizes.join()}</table>
-''',
-  );
-}
-
-String _refs(String name, {bool light = true, bool dark = true}) {
-  String fig(String mode) =>
-      '<figure><img src="../references/${name}_$mode.png"'
-      ' alt="$name ($mode)"><figcaption class="text-body-small">'
-      '${mode[0].toUpperCase()}${mode.substring(1)}</figcaption></figure>';
-  return '<div class="pair">${[
-    if (light) fig('light'),
-    if (dark) fig('dark')
-  ].join()}</div>';
-}
-
-String _spec(List<String> items) =>
-    '<ul class="spec text-body-medium">${items.map((i) => '<li>$i</li>').join()}</ul>';
-
-final List<_Card> _componentCards = [
-  _card(
-    path: 'guidelines/components/buttons.html',
-    group: 'Components',
-    title: 'Buttons',
-    lede: 'Rendered from the Flutter app. Buttons are 48px tall with '
-        '<code>--radius-sm</code> corners and <code>.text-label-large</code> '
-        'labels.',
-    body: _refs('component_buttons') +
-        _spec([
-          '<b>Primary</b>: fill <code>--color-primary</code>, text '
-              '<code>--color-on-primary</code> — the main action on a screen, '
-              'in onboarding as everywhere else.',
-          '<b>Secondary</b>: transparent, a 1px <code>--color-primary</code> '
-              'outline and a <code>--color-primary-text</code> label.',
-          '<b>Text</b>: bare <code>--color-primary-text</code> text; '
-              'destructive actions use <code>--color-error</code>.',
-          '<b>Disabled</b>: content at 38% opacity on a faint fill.',
-        ]),
+final List<_Card> _cards = [
+  _Card('Buttons', 'Buttons', _component('buttons')),
+  _Card('Chips', 'Chips and selection', _component('chips')),
+  _Card(
+    'Lists',
+    'Lists, fields, and dialogs',
+    _component('lists'),
+    height: 1100,
   ),
-  _card(
-    path: 'guidelines/components/chips.html',
-    group: 'Components',
-    title: 'Chips and selection',
-    lede: 'Tag chips label facilities; filter chips drive the map; selection '
-        'tiles are options inside the filter sheet.',
-    body: _refs('component_chips') +
-        _spec([
-          '<b>Tag chip</b>: color at 12% fill with a 30% outline, '
-              '<code>--radius-md</code>, <code>.text-label-small</code> in '
-              'the color, optional 14px icon. Eligibility uses '
-              '<code>--color-primary</code>, services '
-              '<code>--color-tertiary</code>, facility types their '
-              '<code>--color-category-*</code>.',
-          '<b>Filter chip</b>: <code>--color-card</code> fill, '
-              '<code>--color-outline-variant</code> border, '
-              '<code>--radius-md</code>, <code>--shadow-card</code>, '
-              '<code>.text-label-medium</code>. Selected fills '
-              '<code>--color-secondary</code>; locked (guest-only) chips '
-              'fade to 38% with a lock icon.',
-          '<b>Selection tile</b>: <code>--radius-sm</code>, 1px '
-              '<code>--color-outline-variant</code>; selected gets a 2px '
-              '<code>--color-primary</code> outline, 12% primary fill, and '
-              'primary text.',
-        ]),
+  _Card(
+    'FacilityCard',
+    'Facility card',
+    _component('facility_card'),
+    height: 1100,
   ),
-  _card(
-    path: 'guidelines/components/lists.html',
-    group: 'Components',
-    title: 'Lists, fields, and dialogs',
-    lede: 'Settings-style screens are section headers over cards of rows.',
-    viewport: '1000x1100',
-    body: _refs('component_lists') +
-        _spec([
-          '<b>Section header</b>: <code>.text-title-small</code> in '
-              '<code>--color-secondary</code>, 0.5px letter spacing.',
-          '<b>Card of rows</b>: <code>--color-card</code>, '
-              '<code>--radius-md</code>, rows split by 1px '
-              '<code>--color-outline-variant</code>. Rows have a 24px '
-              '<code>--color-secondary</code> icon, a '
-              '<code>.text-body-large</code> title, and trailing values in '
-              '<code>.text-body-medium</code> '
-              '<code>--color-on-surface-variant</code>.',
-          '<b>Switch</b>: on uses <code>--color-primary</code>.',
-          '<b>Text field</b>: <code>--color-card</code> fill, 1px outline, '
-              '<code>--radius-sm</code>.',
-          '<b>Dialog</b>: <code>--color-card</code>, '
-              '<code>--radius-xl</code>, <code>.text-title-large</code> '
-              'title, actions bottom-right (text, then filled).',
-        ]),
+  _Card('Feedback', 'Empty states and sheets', _component('feedback')),
+  _Card(
+    'Navigation',
+    'App bar and tab bar',
+    _component('navigation'),
+    height: 600,
   ),
-  _card(
-    path: 'guidelines/components/facility-card.html',
-    group: 'Components',
-    title: 'Facility card',
-    lede: 'The core unit of the Map list, collapsed and expanded.',
-    viewport: '1000x1100',
-    body: _refs('component_facility_card') +
-        _spec([
-          'Fill <code>--color-brand-honeydew</code> in light mode, '
-              '<code>--color-card</code> in dark; <code>--radius-md</code>.',
-          'Leading 24px category icon on an 18% tint of its '
-              '<code>--color-category-*</code>, <code>--radius-sm</code>.',
-          'Title <code>.text-title-small</code>; collapsed subtitle '
-              '<code>.text-body-small</code> muted, two lines. A heart sits '
-              'top-right (<code>--color-status-favorite</code> when saved).',
-          'Expanded sections sit between dividers with '
-              '<code>.text-title-medium</code> headings: eligibility tags '
-              '(primary), service tags (tertiary), then Next steps (20px '
-              '<code>--color-tertiary</code> icons, '
-              '<code>.text-label-medium</code>) beside Hours '
-              '(<code>.text-label-small</code>).',
-          'Action links: bold lead-in, then an underlined '
-              '<code>--color-tertiary</code> action.',
-        ]),
+  const _Card(
+    'MapKit',
+    'Map kit',
+    _mapKitBody,
+    group: 'Map',
+    width: 1300,
+    height: 1200,
   ),
-  _card(
-    path: 'guidelines/components/feedback.html',
-    group: 'Components',
-    title: 'Empty states and sheets',
-    lede: 'What people see when a list has nothing in it, and the grab '
-        'handle on sheets.',
-    body: _refs('component_feedback') +
-        _spec([
-          '<b>Empty state</b>: centered 48px icon in '
-              '<code>--color-on-surface-variant</code>, '
-              '<code>.text-title-medium</code> title, '
-              '<code>.text-body-medium</code> muted message, optional primary '
-              'action; <code>--space-xxxl</code> padding.',
-          '<b>Coverage notice</b>: 16px info icon with '
-              '<code>.text-body-small</code> at 70% of '
-              '<code>--color-on-surface</code>.',
-          '<b>Sheet</b>: <code>--color-card</code>, top corners '
-              '<code>--radius-xl</code>, a 40×4 pill handle at 20% of '
-              '<code>--color-on-surface</code>.',
-        ]),
+  _Card(
+    'SignIn',
+    'Sign in',
+    _figures(
+      [
+        ('screen_login_ios_light', 'iOS'),
+        ('screen_login_light', 'Android'),
+        ('screen_login_ios_dark', 'iOS, dark'),
+        ('screen_login_dark', 'Android, dark'),
+      ],
+      phone: true,
+    ),
+    group: 'Screens',
+    width: 1300,
+    height: 900,
   ),
-  _card(
-    path: 'guidelines/components/navigation.html',
-    group: 'Components',
-    title: 'App bar and tab bar',
-    lede: 'Four tabs, always in this order.',
-    viewport: '1000x600',
-    body: _refs('component_navigation') +
-        _spec([
-          '<b>App bar</b>: <code>--color-background</code>, no shadow, '
-              'centered <code>.text-title-large</code> title.',
-          '<b>Tab bar</b>: Home, Map, Profile, Settings on '
-              '<code>--color-nav-bar</code>; 24px icons; labels 12px; the '
-              'active tab is <code>--color-brand-bittersweet</code>, others '
-              '<code>--color-on-surface-variant</code>.',
-        ]),
+  for (final (name, title, file) in const [
+    ('LocationChoice', 'Location choice', 'location_choice'),
+    ('ZipEntry', 'ZIP entry', 'zip_entry'),
+    ('Eligibility', 'Eligibility onboarding', 'eligibility_onboarding'),
+    ('Settings', 'Settings', 'settings'),
+    ('ProfileGuest', 'Profile (guest)', 'profile_guest'),
+  ])
+    _Card(name, title, _screen(file), group: 'Screens', height: 900),
+  _Card(
+    'HomeAndMap',
+    'Home and Map',
+    _figures(
+      [
+        ('home_light', 'Home'),
+        ('home_dark', 'Home, dark'),
+        ('map_dark', 'Map, dark'),
+        ('map_facility_dark', 'Map, pin selected'),
+      ],
+      phone: true,
+    ),
+    group: 'Screens',
+    width: 1300,
+    height: 900,
   ),
 ];
 
-final _Card _mapKitCard = _card(
-  path: 'guidelines/components/map-kit.html',
-  group: 'Map',
-  title: 'Map kit',
-  viewport: '1300x1200',
-  lede: 'Compose map screens from real parts: a background captured from the '
-      "app's Google Map in Beacon's map styles, the app's own pin bitmaps, and "
-      'overlays built from tokens. Position pins and clusters with '
-      '<code>left</code> / <code>top</code> inside a <code>.beacon-map</code>. '
-      'Keep the Google logo visible.',
-  body: '''
+const _mapKitBody = '''
 <h2 class="text-title-medium">Composed example</h2>
 <div class="pair">
 <div class="beacon-map beacon-map--neighborhood"
@@ -480,7 +636,7 @@ final _Card _mapKitCard = _card(
       padding:0 var(--space-lg);background:var(--color-card);
       border-radius:var(--radius-pill);box-shadow:var(--shadow-raised)">
     <span class="material-icons" style="color:var(--color-on-surface-variant)">search</span>
-    <span class="text-body-large" style="color:var(--color-on-surface-variant)">Search for resources...</span>
+    <span class="text-body-large" style="color:var(--color-on-surface-variant)">Search for resources</span>
   </div>
   <div style="position:absolute;left:0;right:0;bottom:0;height:96px;
       padding-top:var(--space-sm);text-align:center;
@@ -492,24 +648,6 @@ final _Card _mapKitCard = _card(
     <span class="text-title-large">Resources near you</span>
   </div>
 </div>
-<ul class="spec text-body-medium" style="max-width:520px">
-<li><code>.beacon-map</code> plus <code>--neighborhood</code> (the app's list
-zoom, 14) or <code>--city</code> (its default, 12). It is 390×844 and swaps
-to the dark map style with the theme.</li>
-<li><code>.beacon-pin .beacon-pin--&lt;category&gt;</code> is centered on its
-<code>left</code> / <code>top</code>. Categories: health-care, mental-health,
-basic-needs, housing-shelter, community-resources, specialized-services,
-fallback.</li>
-<li><code>.beacon-pin-label</code> takes the same <code>left</code> /
-<code>top</code> as its pin and sits under it; the app shows names from
-street zoom (15) in.</li>
-<li><code>.beacon-cluster</code> holds a count: default under 10,
-<code>--medium</code> for 10–99, <code>--large</code> for 100+.</li>
-<li>Overlays (search bar, filter chips, panels, facility cards) are built
-from tokens, as on the other cards. Under a bottom panel, set
-<code>--map-inset-bottom</code> to its height so the Google logo stays
-visible above it, as the app's map padding does.</li>
-</ul>
 </div>
 <h2 class="text-title-medium">Backgrounds</h2>
 <div class="pair phone">
@@ -539,127 +677,86 @@ App bitmaps (left of each pair) vs. <code>.beacon-cluster</code> (right):</p>
 <img src="../../map/pins/cluster_180.png" alt="" style="width:43px;border:0">
 <div style="position:relative;width:50px;height:50px"><span class="beacon-cluster beacon-cluster--large" style="left:25px;top:25px">180</span></div>
 </div>
-''',
-);
-
-final List<_Card> _screenCards = [
-  _card(
-    path: 'guidelines/screens/sign-in.html',
-    group: 'Screens',
-    title: 'Sign in',
-    lede: 'iOS stacks Apple above Google, the same size; Android shows '
-        'Google alone. The logo carries no tagline: "Healthcare '
-        'made lighter." is live text under it, so it is translated.',
-    viewport: '1000x900',
-    body: '''
-<div class="pair phone">
-<figure><img src="../references/screen_login_ios_light.png" alt="iOS light"><figcaption class="text-body-small">iOS</figcaption></figure>
-<figure><img src="../references/screen_login_light.png" alt="Android light"><figcaption class="text-body-small">Android</figcaption></figure>
-<figure><img src="../references/screen_login_ios_dark.png" alt="iOS dark"><figcaption class="text-body-small">iOS, dark</figcaption></figure>
-</div>''',
-  ),
-  for (final (file, title, name, lede) in const [
-    (
-      'location-choice',
-      'Location choice',
-      'screen_location_choice',
-      'Onboarding screens sit on <code>--gradient-onboarding</code> with '
-          '<code>--space-onboarding-gutter</code> margins and '
-          '<code>.text-headline-medium</code> titles in '
-          '<code>--color-secondary</code>.',
-    ),
-    (
-      'zip-entry',
-      'ZIP entry',
-      'screen_zip_entry',
-      'The CTA is a primary filled button, as everywhere else.',
-    ),
-    (
-      'eligibility',
-      'Eligibility onboarding',
-      'screen_eligibility_onboarding',
-      'Signed-in users only: what they can provide, as a checklist, then '
-          'Continue or Skip for now.',
-    ),
-    (
-      'settings',
-      'Settings',
-      'screen_settings',
-      'Section headers over cards of rows.',
-    ),
-    (
-      'profile-guest',
-      'Profile (guest)',
-      'screen_profile_guest',
-      'Guests see a sign-in prompt instead of their account.',
-    ),
-  ])
-    _card(
-      path: 'guidelines/screens/$file.html',
-      group: 'Screens',
-      title: title,
-      lede: lede,
-      viewport: '1000x900',
-      body: '<div class="pair phone">'
-          '<figure><img src="../references/${name}_light.png" alt="light">'
-          '<figcaption class="text-body-small">Light</figcaption></figure>'
-          '<figure><img src="../references/${name}_dark.png" alt="dark">'
-          '<figcaption class="text-body-small">Dark</figcaption></figure>'
-          '</div>',
-    ),
-  _card(
-    path: 'guidelines/screens/home-and-map.html',
-    group: 'Screens',
-    title: 'Home and Map',
-    lede: 'Captured on device (Home: Pixel 10 Pro; Map: iPhone 17 Pro). The '
-        'map is Google Maps with a floating <code>--radius-pill</code> '
-        'search bar, a row of filter chips, a sliding results panel with '
-        '<code>--radius-xl</code> top corners and '
-        '<code>--shadow-sheet</code>, and a single-facility card when a pin '
-        'is tapped.',
-    viewport: '1300x900',
-    body: '''
-<div class="pair phone">
-<figure><img src="../references/home_light.png" alt="Home light"><figcaption class="text-body-small">Home</figcaption></figure>
-<figure><img src="../references/home_dark.png" alt="Home dark"><figcaption class="text-body-small">Home, dark</figcaption></figure>
-<figure><img src="../references/map_dark.png" alt="Map dark"><figcaption class="text-body-small">Map, dark</figcaption></figure>
-<figure><img src="../references/map_facility_dark.png" alt="Map facility"><figcaption class="text-body-small">Map, pin selected</figcaption></figure>
-</div>''',
-  ),
-];
+''';
 
 // --- README ----------------------------------------------------------------
 
-String _guidelinesIndex(List<_Card> cards) {
-  final lines = cards
-      .where((c) => c.path.startsWith('guidelines/'))
-      .map((c) => '- `${c.path.substring('guidelines/'.length)}` — '
-          '${c.title} (${c.group})');
+String _guidelinesIndex() {
+  final lines = _cards.map(
+    (c) => '- `../components/${c.name}/preview.html` — ${c.title} '
+        '(${c.group})',
+  );
   return '# Guidelines\n\nReference cards rendered from the Flutter app.\n\n'
       '${lines.join('\n')}\n';
 }
 
-String _readme(List<_Card> cards) {
-  final header =
-      File('.design-sync/conventions.md').readAsStringSync().trimRight();
-  final index = cards.map((c) => '- `${c.path}` — ${c.title}').join('\n');
+/// design/README.md's brand book, with the components' Usage sections in it,
+/// then where the artifact's files are. The last section is the one the
+/// artifact's page writes about itself when it can be edited there.
+String _readme() {
+  final source = File('design/README.md').readAsStringSync();
+  const start = '<!-- brand-book:start -->';
+  const end = '<!-- brand-book:end -->';
+  const patterns = '<!-- component-patterns -->';
+  if (!source.contains(start) ||
+      !source.contains(end) ||
+      !source.contains(patterns)) {
+    stderr.writeln('design/README.md has lost a brand-book marker.');
+    exit(1);
+  }
+  final mapKit = _cards.firstWhere((c) => c.name == 'MapKit');
+  final usages = [
+    for (final card in _cards)
+      if (card != mapKit && card.usage.isNotEmpty) card.usage,
+  ].join('\n');
+  final book = source
+      .substring(source.indexOf(start) + start.length, source.indexOf(end))
+      .trim()
+      .replaceFirst('## Brand book', '# Beacon design system')
+      .replaceFirst(
+        patterns,
+        '$usages\n\n## Map screens\n\n${mapKit.usage}',
+      );
+  final index = _cards
+      .map((c) => '- `components/${c.name}/preview.html` — ${c.title}')
+      .join('\n');
+  final fonts = _fontFiles.map((f) => '`project/fonts/${f.$2}`').toList();
+  final pictures = RegExp(r'url\("\./([^"]+)"\)')
+      .allMatches(File(_mapKitCss).readAsStringSync())
+      .map((m) => '`project/map/${m[1]}`')
+      .toList();
   return '''
-$header
+$book
 
 ## Where things are
 
-- `styles.css` — the one stylesheet to link; imports `tokens/tokens.css`,
-  Inter (`fonts/`), and Material Icons.
-- `tokens/tokens.css` / `tokens/tokens.json` — every token, generated from the
-  Flutter app's `lib/core/theme/`. Dark roles apply under
-  `data-theme="dark"`.
+- `styles.css` — the one stylesheet to link; imports `tokens.css`,
+  `tokens/tokens.css`, the map kit, Inter (`fonts/`), and Material Icons.
+- `tokens.json` / `tokens.css` — every token with its usage note, generated
+  from the Flutter app's `lib/core/theme/`. Dark roles apply under
+  `data-theme="dark"`. `tokens/tokens.css` adds the onboarding gradient and
+  motion.
 - `map/map-kit.css` — the map kit's classes (`.beacon-map`, `.beacon-pin`,
   `.beacon-pin-label`, `.beacon-cluster`), with real map backgrounds in
   `map/backgrounds/` and the app's pin bitmaps in `map/pins/`.
+- Guidelines for each component: the README.md beside its card.
 - Cards:
 $index
+
+---
+
+## Consuming this system (generated — do not edit)
+
+- **Slides deck:** copy ${_and(fonts)} to the same path under the deck’s `project/ds/<folder>/`, and name each in the deck’s faces; a deck loads no stylesheet or script of the system. `project/tokens.json` holds the colors, type styles, spacing and radii as data.
+- **Design canvas:** copy `project/tokens.css`, `project/components/bundle.css`, `project/tokens/tokens.css`, `project/map/map-kit.css` and `project/styles.css` in full, each to the same path under the canvas’s `project/ds/<folder>/` (`project/styles.css` lands on `project/ds/<folder>/styles.css`). Load the stylesheets in this order. `project/tokens.json` holds the same tokens as data. A stylesheet names these fonts and pictures by relative path: ${_and([
+        ...fonts,
+        ...pictures
+      ])}. Copy each to the same path under the canvas’s `project/ds/<folder>/` too. There is no component bundle to mount: compose components from the patterns above.
 ''';
 }
+
+String _and(List<String> items) =>
+    '${items.sublist(0, items.length - 1).join(', ')} and ${items.last}';
 
 // --- Checks ----------------------------------------------------------------
 
@@ -667,17 +764,32 @@ $index
 const _tokenFamilies =
     'color|space|radius|shadow|icon|size|opacity|motion|font|gradient';
 
-void _validate(List<_Card> cards) {
-  final css = File('$_out/tokens/tokens.css').readAsStringSync();
+void _validate() {
+  final css = [
+    for (final path in ['tokens.css', 'tokens/tokens.css'])
+      File('$_out/$path').readAsStringSync(),
+  ].join('\n');
   final defined =
       RegExp('(--[a-z0-9-]+):').allMatches(css).map((m) => m[1]!).toSet();
+  final problems = <String>[];
+
+  // Same tokens, same values, as the file CI holds to the Dart code.
+  final source = RegExp('(--[a-z0-9-]+):')
+      .allMatches(File('design/tokens.css').readAsStringSync())
+      .map((m) => m[1]!)
+      .toSet();
+  for (final name in source.difference(defined)) {
+    problems.add('tokens: $name is in design/tokens.css but not the bundle');
+  }
+  for (final name in defined.difference(source)) {
+    problems.add('tokens: $name is in the bundle but not design/tokens.css');
+  }
+
   final mapKit = File('$_out/map/map-kit.css').readAsStringSync();
   final classes = {
     ...RegExp(r'\.(text-[a-z-]+) \{').allMatches(css).map((m) => m[1]!),
     ...RegExp(r'\.(beacon-[a-z-]+)\b').allMatches(mapKit).map((m) => m[1]!),
   };
-  final problems = <String>[];
-
   void check(String where, String text) {
     // Only token families are checked: `--neighborhood` in
     // `.beacon-map--neighborhood` is a class modifier, not a variable.
@@ -711,13 +823,32 @@ void _validate(List<_Card> cards) {
     }
   }
 
-  for (final card in cards) {
-    if (!card.html.startsWith('<!-- @dsCard group="')) {
-      problems.add('${card.path}: first line is not a @dsCard marker');
+  final cards = {
+    for (final card in _cards) 'components/${card.name}/preview.html',
+    'components/Cover/preview.html',
+  };
+  for (final path in cards) {
+    final html = File('$_out/$path').readAsStringSync();
+    if (!html.startsWith('<!-- @dsCard ')) {
+      problems.add('$path: first line is not a @dsCard marker');
     }
-    check(card.path, card.html);
+    check(path, html);
+  }
+  final documented = Directory(_guidelines)
+      .listSync()
+      .map((f) => _name(f.path))
+      .where((name) => name.endsWith('.md'))
+      .toSet();
+  for (final name
+      in documented.difference({for (final c in _cards) '${c.name}.md'})) {
+    problems.add('$_guidelines/$name has no card');
+  }
+  for (final card in _cards) {
+    final path = 'components/${card.name}/README.md';
+    check(path, File('$_out/$path').readAsStringSync());
   }
   check('README.md', File('$_out/README.md').readAsStringSync());
+  check('tokens.json', File('$_out/tokens.json').readAsStringSync());
   check('map/map-kit.css', mapKit);
   for (final m in RegExp(r'url\("\./([^"]+)"\)').allMatches(mapKit)) {
     if (!File('$_out/map/${m[1]}').existsSync()) {

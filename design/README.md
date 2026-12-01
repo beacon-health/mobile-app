@@ -7,18 +7,21 @@ can't read Dart.
 
 | File | What it is |
 |---|---|
-| `tokens.json` | Every token value, light and dark color roles included. **Generated.** |
+| The [brand book](#brand-book) below | How to design with Beacon, for people and design agents |
+| `components/*.md` | Guidelines, one per card in Claude Design |
+| `tokens.json` | Every token value, light and dark color roles and usage notes included. **Generated.** |
 | `tokens.css` | The same tokens as CSS custom properties, `.text-*` type classes, and `@font-face` for Inter. **Generated.** |
 
-Both are rebuilt from the Dart tokens and checked in CI:
+The generated two are rebuilt from the Dart tokens and checked in CI:
 
 ```bash
 flutter test test/design_tokens_test.dart --update-goldens   # regenerate
 flutter test test/design_tokens_test.dart                    # what CI runs
 ```
 
-Never edit the generated files by hand. Change the Dart token, regenerate, and
-commit both together.
+Never edit them by hand. Change the Dart token, regenerate, and commit both
+together. A new token also needs a usage note in
+`test/helpers/design_token_usage.dart`; the test fails without one.
 
 ## Tokens
 
@@ -122,14 +125,126 @@ Each failure names the token to use instead.
 ## Claude Design
 
 Claude Design builds with React/HTML, so it can't run these Flutter widgets.
-Its design-system project ("Beacon Design System") holds the tokens, Inter,
-the design agent's instructions (`.design-sync/conventions.md`), and
-reference cards rendered from the real widgets and screens. Build it with
-`dart run tool/build_design_bundle.dart`; `.design-sync/NOTES.md` covers
-uploading and what can go stale.
+The "Beacon Design System" artifact holds the tokens, Inter, the brand book
+below, `components/*.md`, and reference cards rendered from the real widgets
+and screens, all generated from this repository:
 
-1. **Design → code:** mock the screen in Claude Design against the project,
+```bash
+dart run tool/build_design_bundle.dart
+```
+
+`.design-sync/NOTES.md` covers publishing and what can go stale. Its page on
+claude.ai is for reading: change the system here, then run `/design-sync`.
+
+1. **Design → code:** mock the screen in Claude Design against the system,
    then hand the link to Claude Code to rebuild it in Flutter with the same
    tokens.
-2. **Code → Design:** when a PR changes `lib/core/theme/` or a component's
-   look, rebuild the bundle and re-sync the project.
+2. **Code → Design:** after any change under `lib/core/theme/` or `design/`, or
+   to a component's look, re-sync before finishing.
+
+Between the two markers below is the artifact's README. It speaks the design
+agent's language (CSS names, the artifact's paths), and the bundle builder
+fails when it names a token or class that doesn't exist.
+`component-patterns` is where the builder puts the Usage sections of
+`components/*.md`.
+
+<!-- brand-book:start -->
+
+## Brand book
+
+Beacon is a mobile app (iOS and Android, built in Flutter) that helps people
+find free and low-cost healthcare and social services. Designs made here are
+blueprints: Claude Code rebuilds them in Flutter with these same tokens, so
+stay inside this system.
+
+## Setup
+
+- Link `styles.css`. It loads the tokens (`tokens.css`), the Inter
+  font, and Google's Material Icons; `body` already uses
+  `var(--font-family)`.
+- Design phone screens at **390×844**, portrait. Light mode first; add dark
+  mode with `<html data-theme="dark">` when it matters.
+- There are no importable web components. Build with plain HTML/React styled
+  only by these tokens, following the component patterns below. The cards in
+  `components/` are renders of the real app: match them.
+
+## Styling vocabulary
+
+Use these, never raw hex or pixel values:
+
+- **Color roles:** `--color-primary` (reseda green: filled buttons,
+  selection, switches), `--color-secondary` (Payne's gray: onboarding
+  titles, section headers, list icons, selected filter chips),
+  `--color-tertiary` (bittersweet: fills and icons only), `--color-error`
+  (destructive actions and error text), `--color-background`, `--color-card`,
+  `--color-facility-card` (facility rows and the facility sheet),
+  `--color-on-surface`, `--color-on-surface-variant` (secondary text),
+  `--color-outline` (input and chip borders), `--color-outline-variant`
+  (dividers). Text on a filled role uses its `--color-on-*` pair
+  (`--color-on-primary`, `--color-on-secondary`, …).
+- **Colored text** never uses a brand color directly — bittersweet is 2.7:1
+  on white. Use `--color-tertiary-text` (links, the active tab label, chip
+  text) and `--color-primary-text` (text buttons, outlined-button labels,
+  selected options, chip text). All text is at least 11px and 4.5:1.
+- **Facility categories** (map pins, quick-action icons, category tiles):
+  `--color-category-health-care`, `-mental-health`, `-basic-needs`,
+  `-housing-shelter`, `-community-resources`, `-specialized-services`. Icons
+  only: labels beside them stay `--color-on-surface`. Three are named for
+  older groups: `-basic-needs` is Food & Essentials, `-community-resources`
+  Money, Jobs & Legal Help, and `-specialized-services` Family & Community.
+- **Type classes:** `.text-headline-medium` (onboarding titles),
+  `.text-title-large` (section headings, app bar, dialogs),
+  `.text-title-medium`, `.text-title-small` (list-row titles),
+  `.text-body-large` / `-medium` / `-small`, `.text-label-large` (buttons),
+  `.text-label-medium` (links, quick-action labels), `.text-label-small`
+  (badges, hours), `.text-nav-label` (tab labels; the active one is 700).
+- **Spacing:** `--space-xxs` … `--space-huge` (2, 4, 8, 12, 16, 20, 24, 32,
+  48). Page gutter `--space-page-gutter`; onboarding
+  `--space-onboarding-gutter`.
+- **Radius:** `--radius-sm` (buttons, inputs), `--radius-md` (cards, chips),
+  `--radius-lg`, `--radius-xl` (sheets, dialogs), `--radius-pill`.
+- **Shadow:** `--shadow-card` (resting), `--shadow-raised` (floating over the
+  map), `--shadow-sheet` (casts upward). Everything else is flat.
+- **Tints:** selected and chip backgrounds are the color at 12%, outlines at
+  30%: `color-mix(in srgb, var(--color-primary) 12%, transparent)`.
+- **Icons:** Material Icons (`<span class="material-icons">home</span>`,
+  outlined via `material-icons-outlined`): 24px in rows, tabs and tiles, 20px
+  in chips and action links, 16px beside small text, 14px in tag chips.
+
+## Component patterns
+
+<!-- component-patterns -->
+
+## Rules
+
+- Touch targets are at least 48px (`--size-min-touch-target`), and every
+  icon-only control has a name.
+- Sentence case ("Open now", "Delete account"), except the category groups and
+  their chips, which are title case ("Food & Essentials"). "ZIP code" is always
+  spelled that way.
+- Dark mode: surfaces step up in lightness as they rise (background, card,
+  tab bar) and cards take a 1px `--color-outline-variant` outline, since
+  shadows don't show.
+- iOS and Android look the same, except the sign-in buttons.
+- Mobile only: no hover-only affordances, sidebars, or desktop navigation.
+- Copy is short and plain. The app ships in English, Spanish, and Chinese, so
+  leave room for strings about 30% longer.
+
+## Example
+
+```html
+<div style="background: var(--color-card); border-radius: var(--radius-md);
+            box-shadow: var(--shadow-card); padding: var(--space-lg);">
+  <div class="text-title-small">Near North Health Service</div>
+  <div class="text-body-small" style="color: var(--color-on-surface-variant)">
+    1276 N Clybourn Ave, Chicago, IL
+  </div>
+  <span class="text-label-small" style="color: var(--color-primary-text);
+      background: color-mix(in srgb, var(--color-primary-text) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-primary-text) 30%, transparent);
+      border-radius: var(--radius-md);
+      padding: var(--space-xs) var(--space-sm);">Walk-ins</span>
+</div>
+```
+
+<!-- brand-book:end -->

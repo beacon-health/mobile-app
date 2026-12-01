@@ -1,23 +1,27 @@
-# Claude Design sync — notes
+# Design system sync — notes
 
 ## Shape: Flutter, off-script
 
-Beacon's components are Flutter widgets, so the design-sync converter
-(`package-build.mjs`, which bundles a React library's `dist/`) and its
-validator don't apply: there is no `_ds_bundle.js`, no `components/`, and no
-`_ds_sync.json` anchor. The project is a tokens-and-references design system:
+The design system lives in the "Beacon Design System" artifact (it moved there
+from the claude.ai/design project in `config.json`). `artifact.json` names it
+as `{"url", "slug", "title"}`; that file is local and never committed, so a new
+checkout needs the link from the team before its first sync. Beacon's components
+are Flutter widgets, so the design-sync converter (`package-build.mjs`, which
+bundles a React library's `dist/`), its driver and `artifact-publish.mjs`
+(which takes only a build the driver checked) don't apply. The artifact is a
+tokens-and-references system, written as its type's own `SKILL.md` says:
 
-- `styles.css` → `tokens/tokens.css` (generated from `lib/core/theme/` via
-  `design/tokens.css`) + Inter (`fonts/`) + Material Icons (Google Fonts).
-- `README.md` = `.design-sync/conventions.md` (the design agent's
-  instructions) + a generated index.
-- `@dsCard` cards: `tokens/{colors,typography,spacing}.html` generated from
-  `design/tokens.json`; `guidelines/components/*` and `guidelines/screens/*`
-  showing real renders.
-- **Map kit** (`map/`): `map-kit.css` (source: `.design-sync/map-kit.css`,
-  imported by `styles.css` so designs receive it), real map backgrounds in
-  `map/backgrounds/`, and the app's pin bitmaps in `map/pins/`. Designs
-  compose map screens from these instead of drawing maps.
+| In the artifact, under `project/` | Comes from |
+|---|---|
+| `tokens.json`, `tokens.css` | `design/tokens.json` (`lib/core/theme/`, usage notes in `test/helpers/design_token_usage.dart`) |
+| `tokens/` | The same tokens in our own format, and the gradient and motion that the artifact's format has no place for |
+| `README.md` | The brand book in `design/README.md`, the Usage sections of `design/components/`, and a generated index |
+| `components/<Name>/README.md` | `design/components/<Name>.md` |
+| `components/<Name>/preview.html` | Reference renders of the real app: Flutter can't make a live bundle |
+| `components/Cover/preview.html` | The builder, from the tokens |
+| `fonts/`, `styles.css`, `components/bundle.css`, `guidelines/` | The builder |
+| `map/` | `map-kit.css` here, the backgrounds in `captures/`, the app's pin bitmaps |
+| `components/bundle.js`, `design-system.json` | Not built: an empty namespace, and the artifact's index |
 
 Build everything with:
 
@@ -28,8 +32,9 @@ dart run tool/build_design_bundle.dart   # add --skip-render to reuse renders
 It renders `tool/design/render_references_test.dart` (real Inter, Material
 Icons, SF Pro / Roboto for the sign-in buttons, real shadows, 2x; plus the
 map pins via `MarkerUtils.facilityMarkerPng` / `clusterMarkerPng`), copies
-`.design-sync/captures/`, writes `build/ds-bundle/`, and fails if the README,
-a card, or `map-kit.css` names a token, class, or image that doesn't exist.
+`.design-sync/captures/`, writes `build/ds-bundle/project/`, and fails if the
+README, the guidelines, a card, or `map-kit.css` names a token, class, or image
+that doesn't exist.
 
 Map backgrounds need a simulator, so they're captured separately and
 committed:
@@ -45,12 +50,17 @@ iPhone 17e simulator and writes `.design-sync/captures/map_bg_*.jpg`.
 
 1. Rebuild the bundle (above) and look over the cards — the built-in browser
    can't open local files, so render them with Quick Look:
-   `qlmanage -t -s 1400 -o <dir> build/ds-bundle/**/*.html`.
-2. Upload to the pinned project (`projectId` in `config.json`) through the
-   atomic path: sentinel `_ds_needs_recompile` first, then every file in
-   `build/ds-bundle/`, then delete remote files under `tokens/`, `fonts/`,
-   `guidelines/` that the bundle no longer has, then re-write the sentinel.
-   With no anchor, every sync re-uploads everything; the bundle is ~5 MB.
+   `qlmanage -t -s 1400 -o <dir> build/ds-bundle/project/**/*.html`.
+2. Read the artifact with the Artifact tool (its link alone, its file listing,
+   then the path `_files.json`), and run
+   `dart run tool/design/plan_design_sync.dart <_files.json>`. Read whatever it
+   would replace. A file that differs from the last sync for no reason in the
+   repo was edited on claude.ai: bring the edit into the repo or say it goes.
+3. Publish once, with `root` = `build/ds-bundle` and the `files` in
+   `build/ds-bundle/send.json`, plus `project/design-system.json`: read it
+   again right before, keep every key, and set only `lastChange`. Leave what
+   the plan says is in the artifact only; removing it needs a yes.
+4. Read `_files.json` again: the plan should come out empty.
 
 ## Known quirks
 
@@ -68,20 +78,22 @@ iPhone 17e simulator and writes `.design-sync/captures/map_bg_*.jpg`.
   25/31/36px). `test/features/map/presentation/widgets/marker_icon_factory_test.dart`
   guards the bitmap sizes; if it changes, update `.design-sync/map-kit.css`.
 - **Device captures go stale silently.** `.design-sync/captures/` (Home and Map
-  taken 2026-10-14 at version 1.1.0, on an iPhone 17 Pro simulator) can't be regenerated by the tool — Home and Map
-  need Google Maps and Supabase. Re-capture them when those screens change:
-  run the app as a guest with the simulator in dark appearance
-  (`xcrun simctl ui <udid> appearance dark`), screenshot Home in light and
-  dark and the Map tab with the list at its default height and again with a
-  pin selected, and save each 1200 px tall (`sips -Z 1200`). Fix the clock
-  first (`xcrun simctl status_bar <udid> override --time 9:41`), and check
-  Settings: with "Open Map as a list" on, the list opens raised.
+  at version 1.2.0, on a Pixel emulator) can't be regenerated by the tool —
+  Home and Map need Google Maps and Supabase. Re-capture them when those
+  screens change: run the app as a guest at a ZIP code, open three facilities
+  so Recently viewed fills, then screenshot Home in light and dark and the Map
+  tab in dark with the list at its default height and again with a pin
+  selected, and save each 1200 px tall (`sips -Z 1200`). Fix the clock first
+  (Android demo mode, or `xcrun simctl status_bar <udid> override --time
+  9:41`), and check Settings: with "Open Map as a list" on, the list opens
+  raised.
 - **Reference renders depend on the machine:** SF Pro from
   `/System/Library/Fonts/SFNS.ttf` and Roboto from the Flutter SDK's
   `material_fonts` cache. Without them the sign-in buttons render in a
   fallback font (the renderer skips missing files silently).
 - **Material Icons load from Google Fonts at runtime** (remote `@import` in
   `styles.css`), not from the bundle.
-- **`conventions.md` is hand-written.** The builder verifies every token and
-  class it names, but not that its prose still matches the app — reread it
-  when components change.
+- **The brand book and the guidelines are hand-written.** The builder verifies
+  every token and class they name, but not that the prose still matches the
+  app — reread `design/README.md` and `design/components/` when components
+  change.
