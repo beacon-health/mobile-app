@@ -548,10 +548,13 @@ class _FacilityCardState extends State<FacilityCard> {
   /// must not look alike.
   String _hoursRange(OperatingHours h) {
     final l10n = AppLocalizations.of(context)!;
-    if (h.opensAt != null && h.closesAt != null) {
-      return '${_formatTime(h.opensAt!)} - ${_formatTime(h.closesAt!)}';
-    }
-    return h.isClosed ? l10n.cardHoursClosed : l10n.cardHoursUnknown;
+    final range = h.opensAt != null && h.closesAt != null
+        ? '${_formatTime(h.opensAt!)} - ${_formatTime(h.closesAt!)}'
+        : h.isClosed
+            ? l10n.cardHoursClosed
+            : l10n.cardHoursUnknown;
+    // The source's own words, like a facility's name: not translated.
+    return h.note == null ? range : '$range (${h.note})';
   }
 
   /// The width the longest day and the longest time need side by side, at
@@ -589,7 +592,7 @@ class _FacilityCardState extends State<FacilityCard> {
         1: FlexColumnWidth(),
       },
       children: [
-        for (final h in hours)
+        for (final (index, h) in hours.indexed)
           TableRow(
             children: [
               Padding(
@@ -597,7 +600,13 @@ class _FacilityCardState extends State<FacilityCard> {
                   end: AppSpacing.md,
                   bottom: AppSpacing.xs,
                 ),
-                child: Text(_formatDay(h.day), style: style),
+                // Named once: a day that closes for lunch has two rows.
+                child: Text(
+                  index > 0 && hours[index - 1].day == h.day
+                      ? ''
+                      : _formatDay(h.day),
+                  style: style,
+                ),
               ),
               Text(
                 _hoursRange(h),

@@ -396,6 +396,31 @@ void main() {
       expect(rowOf(l10n.cardHoursClosed), rowOf('Sun'));
     });
 
+    testWidgets('a day that closes for lunch is named once, notes and all',
+        (tester) async {
+      await _pumpCard(
+        tester,
+        createTestFacility(
+          hours: const [
+            OperatingHours(day: 'mon', opensAt: '09:00', closesAt: '12:00'),
+            OperatingHours(day: 'mon', opensAt: '13:00', closesAt: '17:00'),
+            OperatingHours(
+              day: 'sat',
+              opensAt: '09:00',
+              closesAt: '12:00',
+              note: '1st Saturday only',
+            ),
+          ],
+        ),
+        isExpanded: true,
+      );
+
+      expect(find.text('Mon'), findsOneWidget);
+      expect(find.text('9:00am - 12:00pm'), findsOneWidget);
+      expect(find.text('1:00pm - 5:00pm'), findsOneWidget);
+      expect(find.text('9:00am - 12:00pm (1st Saturday only)'), findsOneWidget);
+    });
+
     testWidgets('a divider closes the section before the links under it',
         (tester) async {
       await _pumpCard(
