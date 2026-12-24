@@ -114,9 +114,14 @@ class MapLauncherService {
     return installed.contains(stored) ? stored : null;
   }
 
+  /// Tells Settings, which stays built behind the other tabs, that the
+  /// remembered app changed.
+  static final ValueNotifier<int> preferenceChanges = ValueNotifier(0);
+
   static Future<void> setPreferredApp(MapApp app) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefsKey, app._storageKey());
+    preferenceChanges.value++;
   }
 
   /// Forgets the remembered app — the next "Get Directions" tap shows the
@@ -124,6 +129,7 @@ class MapLauncherService {
   static Future<void> clearPreferredApp() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_prefsKey);
+    preferenceChanges.value++;
   }
 
   /// Map apps actually installed on this device, in menu order.

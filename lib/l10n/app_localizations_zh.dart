@@ -269,6 +269,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsZipNotFoundError => '找不到该邮政编码，请重试。';
 
   @override
+  String get settingsZipCheckFailed => '无法查询该邮政编码。请检查号码和网络连接，然后重试。';
+
+  @override
+  String get commonCheckConnection => '请检查网络连接，然后重试。';
+
+  @override
+  String get homeFavoritesLoadFailed => '无法加载您的收藏';
+
+  @override
+  String get ratingsLoadFailed => '无法加载您的评价';
+
+  @override
+  String get requestsLoadFailed => '无法加载您的请求';
+
+  @override
+  String get requestStatusPending => '待审核';
+
+  @override
+  String get requestStatusApproved => '已通过';
+
+  @override
+  String get requestStatusRejected => '未通过';
+
+  @override
+  String get locationNotFound => '无法找到您的位置。请重试，或使用邮政编码。';
+
+  @override
   String get ratingsEmptyTitle => '您还没有评价任何机构。';
 
   @override

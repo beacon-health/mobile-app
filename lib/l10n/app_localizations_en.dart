@@ -280,6 +280,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t find that ZIP code. Try again.';
 
   @override
+  String get settingsZipCheckFailed =>
+      'Couldn\'t look up that ZIP code. Check the number and your connection, then try again.';
+
+  @override
+  String get commonCheckConnection => 'Check your connection, then try again.';
+
+  @override
+  String get homeFavoritesLoadFailed => 'Couldn\'t load your favorites';
+
+  @override
+  String get ratingsLoadFailed => 'Couldn\'t load your ratings';
+
+  @override
+  String get requestsLoadFailed => 'Couldn\'t load your requests';
+
+  @override
+  String get requestStatusPending => 'Pending';
+
+  @override
+  String get requestStatusApproved => 'Approved';
+
+  @override
+  String get requestStatusRejected => 'Not approved';
+
+  @override
+  String get locationNotFound =>
+      'Couldn\'t find your location. Try again, or use a ZIP code.';
+
+  @override
   String get ratingsEmptyTitle => 'You haven\'t rated any facilities yet.';
 
   @override

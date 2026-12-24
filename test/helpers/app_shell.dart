@@ -53,6 +53,13 @@ class FakeFacilityRepository implements FacilityRepositoryBase {
   /// state.
   Completer<void>? gate;
 
+  /// While true, every read throws, as the real repository does offline.
+  bool offline = false;
+
+  void _checkOnline() {
+    if (offline) throw Exception('offline');
+  }
+
   @override
   Future<List<Facility>> loadFacilitiesWithDistance({
     required double latitude,
@@ -60,8 +67,11 @@ class FakeFacilityRepository implements FacilityRepositoryBase {
     required double radiusMiles,
   }) async {
     queries.add(LatLng(latitude, longitude));
+    // Read before waiting: a slow answer is about the place it was asked for.
+    final answer = List.of(facilities);
     await gate?.future;
-    return List.of(facilities);
+    _checkOnline();
+    return answer;
   }
 
   @override
@@ -90,6 +100,7 @@ class FakeFacilityRepository implements FacilityRepositoryBase {
     double? longitude,
     double? radiusMiles,
   }) async {
+    _checkOnline();
     final coveredStates = radiusMiles == null && latitude != null;
     if (coveredStates) searches.add(query);
     return [
@@ -99,14 +110,19 @@ class FakeFacilityRepository implements FacilityRepositoryBase {
   }
 
   @override
-  Future<List<Facility>> getFacilitiesByIds(List<String> ids) async => [
-        for (final f in facilities)
-          if (ids.contains(f.id)) f,
-      ];
+  Future<List<Facility>> getFacilitiesByIds(List<String> ids) async {
+    _checkOnline();
+    return [
+      for (final f in facilities)
+        if (ids.contains(f.id)) f,
+    ];
+  }
 
   @override
-  Future<Facility?> getFacilityById(String id) async =>
-      facilities.where((f) => f.id == id).firstOrNull;
+  Future<Facility?> getFacilityById(String id) async {
+    _checkOnline();
+    return facilities.where((f) => f.id == id).firstOrNull;
+  }
 }
 
 /// What the platform was told while a test ran.

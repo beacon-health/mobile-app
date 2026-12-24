@@ -28,11 +28,13 @@ void main() {
       expect(provider.facilities.first.isFavorite, isFalse);
     });
 
-    test('a facility that is not loaded cannot be toggled', () async {
+    test('a facility outside the loaded area can be toggled', () async {
       final provider = providerWith(['a']);
 
       await provider.toggleFavorite('elsewhere');
+      expect(provider.favoriteIds, {'elsewhere'});
 
+      await provider.toggleFavorite('elsewhere');
       expect(provider.favoriteIds, isEmpty);
     });
 

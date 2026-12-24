@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,6 +85,20 @@ void main() {
       expect(await zipService.setZipCode('60601'), ZipResult.notFound);
 
       expect(zipService.zipCode, isNull);
+    });
+
+    test('says so when the geocoder could not be asked', () async {
+      zipService.debugGeocode =
+          (_) async => throw PlatformException(code: 'IO_ERROR');
+      expect(await zipService.setZipCode('60601'), ZipResult.unavailable);
+      expect(zipService.zipCode, isNull);
+    });
+
+    testWidgets('gives up on a geocoder that never answers', (tester) async {
+      zipService.debugGeocode = (_) => Completer<List<Location>>().future;
+      final pending = zipService.setZipCode('60601');
+      await tester.pump(const Duration(minutes: 1));
+      expect(await pending, ZipResult.unavailable);
     });
 
     test('re-reads coverage before turning a ZIP away', () async {

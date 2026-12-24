@@ -4,6 +4,7 @@ import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +15,9 @@ enum ZipResult {
 
   /// Not a real ZIP, or the geocoder couldn't place it.
   notFound,
+
+  /// The geocoder couldn't be asked, usually for want of a connection.
+  unavailable,
 
   /// A valid ZIP in a state Beacon hasn't launched in.
   outsideCoverage,
@@ -127,7 +131,7 @@ class ZipCodeService extends ChangeNotifier {
     try {
       final locations = await (debugGeocode ?? Geocoding().locationFromAddress)(
         '$zip, USA',
-      );
+      ).timeout(_geocodeTimeout);
       if (locations.isEmpty) return ZipResult.notFound;
       await setZipAndLocation(
         zip,
@@ -136,10 +140,20 @@ class ZipCodeService extends ChangeNotifier {
         syncToCloud: syncToCloud,
       );
       return ZipResult.saved;
+    } on TimeoutException {
+      return ZipResult.unavailable;
+    } on PlatformException {
+      // How both platforms report a lookup that never got an answer. A ZIP
+      // they looked for and couldn't place arrives as an empty list or the
+      // plugin's own exception.
+      return ZipResult.unavailable;
     } catch (_) {
       return ZipResult.notFound;
     }
   }
+
+  /// The platform geocoder can leave a failed lookup unanswered.
+  static const Duration _geocodeTimeout = Duration(seconds: 10);
 
   /// Replaces the platform geocoder in tests.
   @visibleForTesting

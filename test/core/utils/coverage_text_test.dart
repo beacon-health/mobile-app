@@ -82,5 +82,12 @@ void main() {
         en.settingsZipNotFoundError,
       );
     });
+
+    test('a lookup that got no answer mentions the connection', () {
+      expect(
+        zipErrorMessage(en, ZipResult.unavailable),
+        en.settingsZipCheckFailed,
+      );
+    });
   });
 }

@@ -19,10 +19,8 @@ dependencies:
   geolocator: ^14.2.0
   google_maps_flutter: ^2.20.1
   google_sign_in: ^7.2.0
-  http: ^1.7.0
   intl: ^0.20.2
   package_info_plus: ^10.2.2
-  path_provider: ^2.1.7
   provider: ^6.1.6
   sentry_flutter: ^9.30.2
   shared_preferences: ^2.5.6
@@ -35,6 +33,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   google_maps_flutter_platform_interface: ^2.18.0
+  http: ^1.7.0
   sentry_dart_plugin: ^3.9.0
   very_good_analysis: ^11.0.0
 
