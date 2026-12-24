@@ -58,8 +58,9 @@ class FacilityRequestEntry {
 }
 
 /// Reads and writes the user's facility requests (adds + corrections) in the
-/// `facility_requests` staging table. Owner-only RLS; review happens in the
-/// Supabase dashboard.
+/// `facility_requests` staging table. The database lets people insert and read
+/// their own rows only, and a new insert column must be granted there first;
+/// review happens in the Supabase dashboard.
 class FacilityRequestService {
   FacilityRequestService({SupabaseClient? client}) : _injectedClient = client;
 
