@@ -9,6 +9,9 @@ Tag chips label facilities; filter chips drive the map; selection tiles are opti
   color, so eligibility uses `--color-primary-text`, services
   `--color-tertiary-text`, and a request's status `--color-secondary` — never a
   brand or category color.
+- **Edit status:** a tag chip that always has its icon: Pending `schedule`
+  `--color-secondary`, Approved `check` `--color-primary-text`, Declined `close`
+  `--color-tertiary-text`.
 - **Filter chip:** at least 48px tall, `.text-body-large`, `--color-card`
   fill, 1px `--color-outline` border, `--radius-md`, `--shadow-card`. Selected,
   it fills `--color-secondary` and its label goes to 600. One that needs an
