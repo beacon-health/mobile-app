@@ -18,6 +18,8 @@ void main() {
   const peoria = LatLng(40.7, -89.6);
   const springfield = LatLng(39.8, -89.6);
   const failed = 'Failed to load facilities. Please try again.';
+  const limited =
+      'Too many searches in a short time. Wait a minute, then try again.';
 
   late FakeFacilityRepository repository;
 
@@ -53,6 +55,44 @@ void main() {
     expect(find.byType(GoogleMap), findsOneWidget);
     expect(loadedNames(tester), ['Loop Clinic']);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('over the search limit, the Map says to wait', (tester) async {
+    await resetAppState(tester);
+    repository.limited = true;
+    await pumpAppShell(tester, repository: repository, home: const MapPage());
+
+    expect(find.text(limited), findsOneWidget);
+    expect(find.text(failed), findsNothing);
+
+    repository.limited = false;
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+
+    expect(find.text(limited), findsNothing);
+    expect(loadedNames(tester), ['Loop Clinic']);
+  });
+
+  testWidgets('over the search limit, Home says to wait', (tester) async {
+    await resetAppState(tester);
+    repository.limited = true;
+    await pumpAppShell(tester, repository: repository);
+
+    expect(find.widgetWithText(SnackBar, limited), findsOneWidget);
+  });
+
+  testWidgets('a search over the limit says to wait and keeps the map',
+      (tester) async {
+    await resetAppState(tester);
+    await pumpAppShell(tester, repository: repository, home: const MapPage());
+
+    repository.limited = true;
+    await tester.enterText(find.byType(TextField).first, 'Faraway');
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(find.widgetWithText(SnackBar, limited), findsOneWidget);
+    expect(find.byType(GoogleMap), findsOneWidget);
+    await settle(tester);
   });
 
   testWidgets('offline, a new ZIP code tries again', (tester) async {

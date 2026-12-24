@@ -310,6 +310,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCheckConnection => 'Check your connection, then try again.';
 
   @override
+  String get commonTooManySearches =>
+      'Too many searches in a short time. Wait a minute, then try again.';
+
+  @override
   String get homeFavoritesLoadFailed => 'Couldn\'t load your favorites';
 
   @override

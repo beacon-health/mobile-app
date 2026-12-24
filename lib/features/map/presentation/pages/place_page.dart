@@ -6,6 +6,7 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
+import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/services/facility_actions_service.dart';
@@ -31,7 +32,9 @@ class PlacePage extends StatefulWidget {
 class _PlacePageState extends State<PlacePage> {
   late Facility? _facility = widget.facility;
   bool _isLoading = false;
-  bool _failed = false;
+
+  /// Why the last load failed, or null.
+  Object? _error;
 
   @override
   void initState() {
@@ -44,7 +47,7 @@ class _PlacePageState extends State<PlacePage> {
     final recents = context.read<RecentFacilitiesService>();
     setState(() {
       _isLoading = true;
-      _failed = false;
+      _error = null;
     });
     try {
       final facility = await repository.getFacilityById(widget.facilityId);
@@ -59,7 +62,7 @@ class _PlacePageState extends State<PlacePage> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _failed = true;
+        _error = e;
       });
     }
   }
@@ -105,11 +108,15 @@ class _PlacePageState extends State<PlacePage> {
         child: _isLoading
             ? const CircularProgressIndicator()
             : SingleChildScrollView(
-                child: _failed
+                child: _error != null
                     ? EmptyState(
                         icon: Icons.cloud_off_outlined,
                         title: l10n.placeLoadFailed,
-                        message: l10n.commonCheckConnection,
+                        message: SearchLimitException.messageFor(
+                          _error,
+                          l10n,
+                          otherwise: l10n.commonCheckConnection,
+                        ),
                         action: FilledButton(
                           onPressed: _load,
                           child: Text(l10n.mapRetry),

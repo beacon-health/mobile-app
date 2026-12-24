@@ -317,6 +317,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Revisa tu conexión e inténtalo de nuevo.';
 
   @override
+  String get commonTooManySearches =>
+      'Demasiadas búsquedas en poco tiempo. Espera un minuto e inténtalo de nuevo.';
+
+  @override
   String get homeFavoritesLoadFailed => 'No se pudieron cargar tus favoritos';
 
   @override

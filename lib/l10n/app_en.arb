@@ -102,6 +102,7 @@
   "settingsZipNotFoundError": "Couldn't find that ZIP code. If it's for a PO box, try one for a street address nearby.",
   "settingsZipCheckFailed": "Couldn't look up that ZIP code. Check the number and your connection, then try again.",
   "commonCheckConnection": "Check your connection, then try again.",
+  "commonTooManySearches": "Too many searches in a short time. Wait a minute, then try again.",
   "homeFavoritesLoadFailed": "Couldn't load your favorites",
   "ratingsLoadFailed": "Couldn't load your ratings",
   "requestsLoadFailed": "Couldn't load your requests",

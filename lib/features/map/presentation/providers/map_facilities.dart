@@ -56,6 +56,10 @@ class MapFacilities {
   bool get loadFailed => _loadFailed;
   bool _loadFailed = false;
 
+  /// Why the latest load or search failed, for the message about it.
+  Object? get lastError => _lastError;
+  Object? _lastError;
+
   /// The text in the search bar.
   String searchText = '';
 
@@ -111,6 +115,7 @@ class MapFacilities {
       );
       if (request != _request) return FacilitiesResult.outdated;
       _loadFailed = true;
+      _lastError = e;
       _isLoading = false;
       return FacilitiesResult.failed;
     }
@@ -144,7 +149,9 @@ class MapFacilities {
         stackTrace,
         context: 'MapFacilities.searchCoveredStates',
       );
-      return isOutdated() ? FacilitiesResult.outdated : FacilitiesResult.failed;
+      if (isOutdated()) return FacilitiesResult.outdated;
+      _lastError = e;
+      return FacilitiesResult.failed;
     }
   }
 

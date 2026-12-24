@@ -205,6 +205,24 @@ void main() {
       expect(find.text('Loop Clinic'), findsOneWidget);
     });
 
+    testWidgets('a look-up over the search limit says to wait', (tester) async {
+      await resetAppState(tester);
+      repository = FakeFacilityRepository([])..limited = true;
+      await pumpAppShell(
+        tester,
+        repository: repository,
+        location: AppRoutes.place('a'),
+      );
+
+      expect(find.text("Couldn't load this place"), findsOneWidget);
+      expect(
+        find.text(
+          'Too many searches in a short time. Wait a minute, then try again.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a guest who saves it is asked to sign in', (tester) async {
       await open(tester, 'a');
       expect(find.byType(PlacePage), findsOneWidget);
