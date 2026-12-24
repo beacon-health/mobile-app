@@ -588,7 +588,7 @@ that depends on how a store build is signed (see "Releasing").
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `.github/workflows/ci.yml` | push / PR to `main` | format check, `flutter analyze --fatal-infos`, `flutter test`, a debug Android build, a web build, and a check that the Android build requests only the permissions in `android/permissions.txt`; uploads a `golden-failures` artifact when a golden test fails |
+| `.github/workflows/ci.yml` | push / PR to `main` | format check, `flutter analyze --fatal-infos`, `flutter test`, a debug Android build and the release build's lint, a web build, and a check that the Android build requests only the permissions in `android/permissions.txt`; uploads a `golden-failures` artifact when a golden test fails |
 | `.github/workflows/ios-build.yml` | push to `main` (docs ignored), or manual | builds and uploads to TestFlight via Fastlane |
 | `.github/workflows/android-build.yml` | push to `main` (docs ignored), or manual | builds a signed AAB and uploads to the Play internal track via Fastlane |
 | `.github/workflows/web-preview.yml` | manual only | builds the web version and publishes it to GitHub Pages for testing, hidden from search engines; Pages must be on, with GitHub Actions as its source |
