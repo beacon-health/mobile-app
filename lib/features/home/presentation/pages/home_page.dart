@@ -190,6 +190,9 @@ class _HomePageState extends State<HomePage>
           SnackBar(
             content: Text(l10n.mapLoadFailed),
             action: SnackBarAction(label: l10n.mapRetry, onPressed: _loadData),
+            // It shows over every tab, so it goes by itself; the Map keeps
+            // its own Retry.
+            persist: false,
           ),
         );
       }

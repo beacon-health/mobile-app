@@ -83,6 +83,17 @@ void main() {
     expect(repository.queries.length, before + 1);
   });
 
+  testWidgets('the message on Home goes away by itself', (tester) async {
+    await resetAppState(tester);
+    repository.offline = true;
+    await pumpAppShell(tester, repository: repository);
+    expect(find.byType(SnackBar), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('a search that fails says so and keeps the map', (tester) async {
     await resetAppState(tester);
     await pumpAppShell(tester, repository: repository, home: const MapPage());
