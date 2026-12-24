@@ -21,6 +21,10 @@ class FakeSupabase {
   /// Answers the next requests. Defaults to an empty table.
   Future<Object?> Function(http.Request request) respond = (_) async => [];
 
+  /// HTTP status of the next answers. Anything from 400 up is the server
+  /// refusing, which reaches the app as a `PostgrestException`.
+  int status = 200;
+
   static final FakeSupabase _instance = FakeSupabase._();
   static bool _started = false;
 
@@ -44,6 +48,7 @@ class FakeSupabase {
     }
     _instance
       ..requests.clear()
+      ..status = 200
       ..respond = (_) async => [];
     await Supabase.instance.client.auth.recoverSession(_session(userId));
     return _instance;
@@ -54,7 +59,7 @@ class FakeSupabase {
     final body = await respond(request);
     return http.Response(
       jsonEncode(body),
-      200,
+      status,
       headers: {'content-type': 'application/json; charset=utf-8'},
       request: request,
     );

@@ -22,7 +22,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
-  final Function(int, Facility?, {String? categoryFilter})? onNavigateToMap;
+  final void Function(int, Facility?, {String? categoryFilter})?
+      onNavigateToMap;
 
   const HomePage({super.key, this.onNavigateToMap});
 
@@ -163,7 +164,7 @@ class _HomePageState extends State<HomePage>
         _currentLocation = newLocation;
       });
 
-      await Future.delayed(const Duration(milliseconds: 300));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
       // Re-checked after the delay, not before: the user can leave the tab
       // while it's pending, disposing the controller mid-flight.
       if (!mounted || _mapController == null) return;
@@ -229,7 +230,7 @@ class _HomePageState extends State<HomePage>
       return;
     }
 
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
 
     if (!mounted) return;
 

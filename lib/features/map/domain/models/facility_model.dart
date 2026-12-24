@@ -379,7 +379,7 @@ class Facility {
     if (hoursData is! List) return [];
 
     return hoursData
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((h) => OperatingHours.fromJson(Map<String, dynamic>.from(h)))
         .toList();
   }
@@ -399,7 +399,7 @@ class Facility {
     if (servicesData is! List) return [];
 
     return servicesData
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((s) => s['name']?.toString())
         .whereType<String>()
         .where((name) => name.isNotEmpty)

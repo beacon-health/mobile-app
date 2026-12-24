@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:beacon_app/core/services/coverage_service.dart';
+import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
+import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
@@ -33,6 +36,8 @@ void main() {
     await zipService.clear();
     await zipService.setZipAndLocation('60601', 41.9, -87.6,
         syncToCloud: false);
+    await LocaleProvider().setLocale(const Locale('en'), syncToCloud: false);
+    await EligibilityPreferencesService().clear();
     geocoded = [];
     zipService.debugGeocode = (address) async {
       geocoded.add(address);
@@ -87,4 +92,80 @@ void main() {
 
     expect(ThemeModeProvider().themeMode, ThemeMode.system);
   });
+
+  test('settings saved on another device arrive here', () async {
+    server.respond = (_) async => [
+          {
+            ...row(),
+            'locale': 'es',
+            'location_search_enabled': true,
+            'eligibility': const EligibilityState(proofOfIncome: true).toJson(),
+            'preferences':
+                const PreferencesState(acceptsWalkIns: true).toJson(),
+          },
+        ];
+    await service.syncOnSignIn();
+
+    expect(LocaleProvider().locale, const Locale('es'));
+    expect(zipService.locationSearchEnabled, isTrue);
+    final answers = EligibilityPreferencesService();
+    expect(answers.eligibility.proofOfIncome, isTrue);
+    expect(answers.eligibility.insuranceRequired, isFalse);
+    expect(answers.preferences.acceptsWalkIns, isTrue);
+    // Reading them is not a change to send back.
+    expect(server.requests.map((r) => r.method), ['GET']);
+  });
+
+  test('a value this build does not know is left alone', () async {
+    server.respond = (_) async => [row(theme: 'sepia')];
+    await service.syncOnSignIn();
+    expect(ThemeModeProvider().themeMode, ThemeMode.light);
+  });
+
+  test("a first sign-in saves this device's settings", () async {
+    await service.syncOnSignIn();
+
+    expect(server.requests.map((r) => r.method), ['GET', 'POST']);
+    final sent = _sent(server);
+    expect(sent['user_id'], 'user-1');
+    expect(sent['zip_code'], '60601');
+    expect(sent['theme_mode'], 'light');
+    expect(sent['locale'], 'en');
+    expect(sent, contains('created_at'));
+    // Another device may have made the row first; it wins.
+    expect(
+      server.requests.last.headers['Prefer'],
+      contains('resolution=ignore-duplicates'),
+    );
+  });
+
+  test('a GPS location is never saved as a ZIP code', () async {
+    await zipService.setCurrentLocation(
+      latitude: 41.9,
+      longitude: -87.6,
+      syncToCloud: false,
+    );
+    await service.pushLocal();
+
+    final sent = _sent(server);
+    expect(sent['zip_code'], isNull);
+    expect(sent['location_search_enabled'], isTrue);
+    // Nor are the coordinates themselves.
+    expect(server.requests.last.body, isNot(contains('41.9')));
+  });
+
+  test('offline, this device keeps its own settings', () async {
+    server.respond = (_) async => throw Exception('offline');
+    await service.syncOnSignIn();
+    await service.pushLocal();
+
+    expect(zipService.zipCode, '60601');
+    expect(ThemeModeProvider().themeMode, ThemeMode.light);
+  });
+}
+
+/// The row in the last request.
+Map<String, dynamic> _sent(FakeSupabase server) {
+  final body = jsonDecode(server.requests.last.body);
+  return (body is List ? body.single : body) as Map<String, dynamic>;
 }
