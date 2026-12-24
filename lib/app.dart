@@ -44,9 +44,9 @@ class _BeaconAppState extends State<BeaconApp> {
             repository: context.read<FacilityRepositoryBase>(),
           ),
         ),
-        // Swap in SupabaseListingRepository once its database functions exist.
-        // Until then nobody is shown that facilities can be managed.
-        Provider<ListingRepository>(create: (_) => const NoListingBackend()),
+        Provider<ListingRepository>(
+          create: (_) => SupabaseListingRepository(),
+        ),
         ChangeNotifierProvider<ListingAccessProvider>(
           create: (context) => ListingAccessProvider(
             repository: context.read<ListingRepository>(),

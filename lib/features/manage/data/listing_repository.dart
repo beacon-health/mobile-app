@@ -115,8 +115,8 @@ abstract class ListingRepository {
   Future<void> removeManager(FacilityManager manager);
 }
 
-/// Stands in until the database side exists: nobody manages anything, so
-/// nobody is shown a way in.
+/// Turns the feature off: nobody manages anything, so nobody is shown a way
+/// in. What tests start from.
 class NoListingBackend implements ListingRepository {
   const NoListingBackend();
 

@@ -340,8 +340,8 @@ right with a new edit.
 `ListingField` is the list of what a manager may change, and `ListingInput`
 turns what they type into the values the database takes. The database makes
 every decision and answers with a status; an answer the app doesn't know
-throws, so it can never pass for success. While `ListingRepository.isAvailable`
-is false (`NoListingBackend` in `app.dart`), none of this shows.
+throws, so it can never pass for success. With `NoListingBackend`, whose
+`isAvailable` is false, none of this shows; tests start from it.
 
 **Tabs and map overlays are not routes, so Android's back button is handled by
 hand.** `MainNavBar` wraps the shell in a `PopScope`: back first asks
@@ -472,6 +472,8 @@ Supabase Postgres with PostGIS. The app talks to:
 | `facilities_by_ids(ids)` | Full records by id, up to 100 a call — favorites, ratings, recently viewed, and links to a place. Same state allow-list as `facilities_near` |
 | `facilities_near(...)` | PostGIS RPC — bounded, distance-sorted proximity search; enforces the state allow-list. Must return the same facility and eligibility columns as the view |
 | `search_facilities(q, lat, lng, max_results)` | Text search across every launched state (name, street, city, ZIP, `category_detail`), nearest `lat`/`lng` first. Same columns and state allow-list as `facilities_near`, plus `distance_m` |
+| `facility_closures` | Listings that are temporarily or permanently closed. The view and the RPCs return `closure` and `reopens_on`; the map and search leave out permanently closed places |
+| `my_access`, `request_facility_access`, `managed_listing`, `submit_facility_edits`, … | What facility managers and Beacon Admins may see and do. Managers, requests, and edits are in tables the API doesn't expose, so a new screen needs a function |
 | `launched_states` | Allow-list of live states (`ALL` = nationwide). Enforced by the RPCs and by row-level security, and read by the app |
 | `user_favorites`, `user_settings`, `facility_feedback`, `facility_requests` | Per-user data, all protected by owner-only RLS |
 
