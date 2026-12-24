@@ -11,8 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class FacilityListPanel extends StatelessWidget {
-  /// The facilities to list: the ones on screen, nearest the middle of the
-  /// map first.
+  /// The facilities to list: the ones on screen, nearest first.
   final List<Facility> facilities;
 
   /// How many facilities match the current filters across the whole loaded

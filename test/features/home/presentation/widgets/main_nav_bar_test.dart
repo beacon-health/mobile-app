@@ -181,14 +181,18 @@ void main() {
   testWidgets('back collapses an expanded list row', (tester) async {
     await pumpShell(tester);
     await openTab(tester, 'Map');
+    final resting = panelHeight(tester);
 
     await tester.tap(find.text('Near Clinic'));
     await settle(tester);
     expect(find.text('Directions'), findsOneWidget);
+    expect(panelHeight(tester), greaterThan(resting));
 
     await pressBack(tester);
 
+    // Opening the row raised the list, so one press undoes both.
     expect(find.text('Directions'), findsNothing);
+    expect(panelHeight(tester), resting);
     expect(selectedTab(tester), NavTab.map);
   });
 

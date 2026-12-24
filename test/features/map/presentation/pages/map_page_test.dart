@@ -84,6 +84,10 @@ void main() {
           f.id,
       ];
 
+  bool raised(WidgetTester tester) => tester
+      .widget<FacilityListPanel>(find.byType(FacilityListPanel))
+      .isFullyExpanded;
+
   Future<void> userMoves(
     WidgetTester tester,
     LatLng target,
@@ -109,14 +113,30 @@ void main() {
       expect(find.text('4 resources in this area'), findsOneWidget);
     });
 
-    testWidgets('re-sorts around the new center when the map moves',
+    testWidgets('sorts from the saved location while it is on screen',
         (tester) async {
+      // Rows show the distance from there, so the order has to agree with it.
       await pumpMap(tester);
 
       await userMoves(tester, mid.location, 15);
 
-      expect(listed(tester).first, 'mid');
-      expect(listed(tester), contains('near'));
+      expect(listed(tester).first, 'near');
+      expect(listed(tester), contains('mid'));
+    });
+
+    testWidgets('sorts from the middle of the map once it is off screen',
+        (tester) async {
+      final between = createTestFacility(
+        id: 'between',
+        name: 'Between Clinic',
+        location: offset(0.0220, 0),
+      );
+      await pumpMap(tester, facilities: [...everything, between]);
+
+      await userMoves(tester, far.location, 15);
+
+      // `between` is the closer one to the saved location.
+      expect(listed(tester), ['far', 'between']);
     });
 
     testWidgets('drops what leaves the view and picks up what enters it',
@@ -408,6 +428,86 @@ void main() {
       expect(map.camera, before);
     });
 
+    testWidgets('opening a row raises the list, and closing it lowers it',
+        (tester) async {
+      await pumpMap(tester);
+      expect(raised(tester), isFalse);
+
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      expect(raised(tester), isTrue);
+      expect(find.text('Before you go').hitTestable(), findsOneWidget);
+
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      expect(raised(tester), isFalse);
+    });
+
+    testWidgets('closing a row leaves a list the user raised where it was',
+        (tester) async {
+      await pumpMap(tester);
+
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      await tester.fling(
+        find.text('4 resources in this area'),
+        const Offset(0, -200),
+        1500,
+      );
+      await settle(tester);
+      expect(raised(tester), isTrue);
+
+      // Raised by hand, so it isn't the row's to lower.
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      expect(raised(tester), isTrue);
+    });
+
+    testWidgets('going from row to row keeps the list raised', (tester) async {
+      await pumpMap(tester);
+
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      await tester.dragUntilVisible(
+        find.text('Twin A'),
+        find.byType(ListView).last,
+        const Offset(0, -100),
+      );
+      await settle(tester);
+      await tester.tap(find.text('Twin A'));
+      await settle(tester);
+      expect(find.text('Directions'), findsOneWidget);
+      expect(raised(tester), isTrue);
+      // The row above it closed, which used to carry this one off the top.
+      expect(find.text('Twin A').hitTestable(), findsOneWidget);
+
+      // By now the raised list is what they are reading.
+      await tester.tap(find.text('Twin A'));
+      await settle(tester);
+      expect(find.text('Directions'), findsNothing);
+      expect(raised(tester), isTrue);
+    });
+
+    testWidgets('a row opened while typing raises the list too',
+        (tester) async {
+      await pumpMap(tester);
+
+      await tester.enterText(find.byType(TextField), 'clinic');
+      await settle(tester);
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+
+      final panel =
+          tester.widget<FacilityListPanel>(find.byType(FacilityListPanel));
+      expect(panel.isFullyExpanded, isTrue);
+      expect(panel.isSearchActive, isFalse);
+      expect(find.text('Before you go').hitTestable(), findsOneWidget);
+    });
+
     testWidgets('moving the map yourself closes the expanded row',
         (tester) async {
       await pumpMap(tester);
@@ -417,7 +517,8 @@ void main() {
       await userMoves(tester, mid.location, 16);
 
       expect(find.text('Directions'), findsNothing);
-      expect(listed(tester).first, 'mid');
+      expect(raised(tester), isFalse);
+      expect(listed(tester), contains('mid'));
     });
 
     testWidgets('tapping the map closes the card', (tester) async {

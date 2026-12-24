@@ -85,6 +85,24 @@ class _FacilityCardState extends State<FacilityCard> {
         _scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
+    if (oldWidget.facility.id == widget.facility.id &&
+        widget.isExpanded &&
+        !oldWidget.isExpanded) {
+      _keepHeaderInView();
+    }
+  }
+
+  /// Opening a row closes the one that was open. When that one was further up
+  /// the list, everything under it moves up, which can carry the header the
+  /// user just tapped off the top.
+  void _keepHeaderInView() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
   }
 
   @override

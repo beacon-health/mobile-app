@@ -8,8 +8,9 @@ The core unit of the Map list: a short row that opens in place, the whole of the
   icon on an 18% tint of its color (`--radius-sm`); the name in
   `.text-title-medium` on one line; under it "0.4 mi • Health center • Open" in
   `.text-body-medium` `--color-on-surface-variant`. A 48px heart sits top right
-  (`--color-status-favorite` when saved). The whole row opens and closes it; the
-  arrow under the heart is only a cue.
+  (`--color-status-favorite` when saved). The whole row opens and closes it,
+  raising the list to make room and lowering it again; the arrow under the heart
+  is only a cue.
 - **Facts on a row:** at most three, in this order: cost, access, papers to
   bring. Each is a 16px icon and a word or two in `.text-title-small`:
   `--color-primary-text` for what makes a visit easier (Free services, Walk in),

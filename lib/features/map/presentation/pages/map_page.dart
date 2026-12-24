@@ -121,7 +121,7 @@ class MapPageState extends State<MapPage>
   List<Facility> _filteredFacilities = [];
 
   /// What the list panel shows: the filtered facilities on screen, nearest
-  /// the middle of the map first. Markers still draw all of
+  /// first (see [_listCenter]). Markers still draw all of
   /// [_filteredFacilities].
   List<Facility> _listFacilities = [];
 
@@ -131,6 +131,10 @@ class MapPageState extends State<MapPage>
 
   bool _isPanelOpen = false;
   bool _isFullyExpanded = false;
+
+  /// Whether opening a row is what raised the list, so closing that row
+  /// lowers it again. A list the user raised stays up.
+  bool _raisedForRow = false;
 
   /// Settings → Accessibility → "Open Map as a list", as last applied.
   bool _openMapAsList = false;
@@ -268,6 +272,7 @@ class MapPageState extends State<MapPage>
         setState(() {
           _isPanelOpen = true;
           _isFullyExpanded = _openMapAsList;
+          _raisedForRow = false;
         });
       }
     }
@@ -680,7 +685,7 @@ class MapPageState extends State<MapPage>
     _forgetFocus();
     setState(() {
       _isSearchingArea = true;
-      _expandedFacilityId = null;
+      _clearExpandedRow();
       _currentLatitude = center.latitude;
       _currentLongitude = center.longitude;
       _currentLocation = MapConstants.mapAreaSentinel;
@@ -709,7 +714,7 @@ class MapPageState extends State<MapPage>
       // reshuffle under the row the user just opened.
       if (_isCameraAtFocus()) return;
       // Anything else was the user moving the map: the row gives way.
-      setState(() => _expandedFacilityId = null);
+      setState(_clearExpandedRow);
       _forgetFocus();
     }
     unawaited(_syncListToViewport());
@@ -760,6 +765,16 @@ class MapPageState extends State<MapPage>
     }
   }
 
+  /// Where the list counts "nearest" from. Rows say how far they are from the
+  /// saved location, so it orders them while it is on screen; looking
+  /// somewhere else, the middle of the map does.
+  LatLng _listCenter(LatLngBounds bounds) {
+    final origin = _distanceOrigin;
+    return origin != null && bounds.contains(origin)
+        ? origin
+        : _mapCenter ?? MapGeometry.centerOf(bounds);
+  }
+
   /// Recomputes the list from the filtered facilities and the map's view.
   void _rebuildList() {
     final bounds = _visibleBounds;
@@ -771,8 +786,7 @@ class MapPageState extends State<MapPage>
 
     final next = FacilityFilterService.nearestFirst(
       _filteredFacilities,
-      center:
-          bounds == null ? null : _mapCenter ?? MapGeometry.centerOf(bounds),
+      center: bounds == null ? null : _listCenter(bounds),
       within: asksAboutWholeArea ? null : bounds,
     );
 
@@ -1190,7 +1204,7 @@ class MapPageState extends State<MapPage>
         _selectedFacility = facility;
         _isPanelOpen = false;
         _isFullyExpanded = false;
-        _expandedFacilityId = null;
+        _clearExpandedRow();
       });
 
       context.read<RecentFacilitiesService>().addFacility(facility);
@@ -1231,7 +1245,7 @@ class MapPageState extends State<MapPage>
       _searchController.clear();
       _showSingleFacility = false;
       _selectedFacility = null;
-      _expandedFacilityId = null;
+      _clearExpandedRow();
       if (hadCard) _isPanelOpen = true;
     });
     _forgetFocus();
@@ -1266,7 +1280,7 @@ class MapPageState extends State<MapPage>
           : ZipCodeService.currentLocationSentinel;
       _showSingleFacility = false;
       _selectedFacility = null;
-      _expandedFacilityId = null;
+      _clearExpandedRow();
     });
     await _loadFacilities();
     final controller = _googleMapController;
@@ -1526,10 +1540,33 @@ class MapPageState extends State<MapPage>
 
   String? _expandedFacilityId;
 
+  /// Closes the open row, and lowers the list if the row had raised it. Call
+  /// inside [setState].
+  void _clearExpandedRow() {
+    _expandedFacilityId = null;
+    if (!_raisedForRow) return;
+    _raisedForRow = false;
+    _isFullyExpanded = false;
+    // Only a raised list scrolls, so a lowered one starts from its top.
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+  }
+
   void _toggleFacilityExpansion(String facilityId) {
     final isOpening = _expandedFacilityId != facilityId;
+    // Picking a result ends the typing, and a focused search would hold the
+    // list at its default height.
+    if (isOpening) _searchFocusNode.unfocus();
     setState(() {
-      _expandedFacilityId = isOpening ? facilityId : null;
+      if (!isOpening) {
+        _clearExpandedRow();
+        return;
+      }
+      _expandedFacilityId = facilityId;
+      _isSearchActive = false;
+      // At its default height the list has no room for "Before you go".
+      _raisedForRow = !_isFullyExpanded;
+      _isPanelOpen = true;
+      _isFullyExpanded = true;
     });
 
     if (!isOpening) {
@@ -1699,6 +1736,7 @@ class MapPageState extends State<MapPage>
                               setState(() {
                                 _isPanelOpen = isPanelOpen;
                                 _isFullyExpanded = isFullyExpanded;
+                                _raisedForRow = false;
                               });
                             },
                           ),
