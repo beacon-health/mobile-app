@@ -29,6 +29,12 @@ The core unit of the Map list: a short row that opens in place, the whole of the
   under the map, and its rows end in a `chevron_right`. A tapped row or pin opens
   there, under a "Back to list" text button: `--radius-xl` top corners, 640px at
   most, with the details page's sections in place of "View more details".
+- **Closed for now or for good:** above the actions, on the open card and the
+  details page, a box in `--color-tertiary-text`: 12% as its fill, 30% as its
+  outline, `--radius-md`, a 24px `do_not_disturb_on` (outlined) icon, a
+  `.text-title-medium` line ("Temporarily closed", with the day it reopens when
+  known, or "Permanently closed"), and what to do next in `.text-body-medium`.
+  The row says it too, where "Open" would stand.
 - **Before you go:** a `--color-card` card, `--radius-md`, `--shadow-card`,
   titled in `.text-title-large`. Under it, between dividers and only when there
   is something to list: You don't need, You'll need, Cost, Good to know, each in
