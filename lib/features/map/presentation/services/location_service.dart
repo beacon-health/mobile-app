@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:geolocator/geolocator.dart';
@@ -16,7 +18,7 @@ enum LocationStatus {
   /// Location services are disabled at the OS level.
   serviceDisabled,
 
-  /// An unexpected error occurred (e.g. plugin/IO failure).
+  /// No position could be found: the lookup failed, or ran out of time.
   error,
 }
 
@@ -47,15 +49,17 @@ class LocationService {
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
+          timeLimit: _timeLimit,
         ),
       );
-
-      return LocationResult(
-        latitude: position.latitude,
-        longitude: position.longitude,
-        locationName: ZipCodeService.currentLocationSentinel,
-        status: LocationStatus.granted,
-      );
+      return _granted(position);
+    } on TimeoutException {
+      // Indoors a fix can take minutes, or never come. Where the phone last
+      // was is close enough to look around.
+      final last = await _lastKnownPosition();
+      return last == null
+          ? LocationResult._fromFallback(LocationStatus.error)
+          : _granted(last);
     } on PermissionDeniedException {
       // The OS can still refuse after the checks above — e.g. the user
       // declines a prompt raised by getCurrentPosition itself, which is how
@@ -71,6 +75,28 @@ class LocationService {
         context: '$_logContext.getCurrentLocation',
       );
       return LocationResult._fromFallback(LocationStatus.error);
+    }
+  }
+
+  static const Duration _timeLimit = Duration(seconds: 15);
+
+  static LocationResult _granted(Position position) => LocationResult(
+        latitude: position.latitude,
+        longitude: position.longitude,
+        locationName: ZipCodeService.currentLocationSentinel,
+        status: LocationStatus.granted,
+      );
+
+  static Future<Position?> _lastKnownPosition() async {
+    try {
+      return await Geolocator.getLastKnownPosition();
+    } catch (e, stackTrace) {
+      ErrorReporter.instance.report(
+        e,
+        stackTrace,
+        context: '$_logContext._lastKnownPosition',
+      );
+      return null;
     }
   }
 

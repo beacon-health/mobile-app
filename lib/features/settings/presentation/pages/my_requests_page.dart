@@ -25,6 +25,7 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
       widget.requestService ?? FacilityRequestService();
 
   bool _loading = true;
+  bool _failed = false;
   List<FacilityRequestEntry> _entries = const [];
 
   @override
@@ -40,6 +41,7 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
       if (!mounted) return;
       setState(() {
         _entries = entries;
+        _failed = false;
         _loading = false;
       });
     } catch (e, stackTrace) {
@@ -49,7 +51,10 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
         context: 'MyRequestsPage._load',
       );
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() {
+        _failed = true;
+        _loading = false;
+      });
     }
   }
 
@@ -75,8 +80,8 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _load,
-              child: _entries.isEmpty
-                  ? _buildEmptyState()
+              child: _failed || _entries.isEmpty
+                  ? _buildMessage(_failed ? _failedState() : _emptyState())
                   : ListView.separated(
                       itemCount: _entries.length,
                       separatorBuilder: (_, __) => const Divider(height: 1),
@@ -140,29 +145,46 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-      trailing: TagChip(label: entry.status, color: color),
+      trailing: TagChip(
+        label: switch (entry.status) {
+          'approved' => l10n.requestStatusApproved,
+          'rejected' => l10n.requestStatusRejected,
+          _ => l10n.requestStatusPending,
+        },
+        color: color,
+      ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _emptyState() => EmptyState(
+        icon: Icons.add_business_outlined,
+        title: AppLocalizations.of(context)!.requestsEmptyTitle,
+        message: AppLocalizations.of(context)!.requestsEmptyHint,
+        action: FilledButton.icon(
+          onPressed: _newRequest,
+          icon: const Icon(Icons.add, size: AppIconSize.md),
+          label: Text(AppLocalizations.of(context)!.mapRequestFacility),
+        ),
+      );
+
+  Widget _failedState() => EmptyState(
+        icon: Icons.cloud_off_outlined,
+        title: AppLocalizations.of(context)!.requestsLoadFailed,
+        message: AppLocalizations.of(context)!.commonCheckConnection,
+        action: FilledButton(
+          onPressed: _load,
+          child: Text(AppLocalizations.of(context)!.mapRetry),
+        ),
+      );
+
+  Widget _buildMessage(Widget message) {
     // Wrapped in a scroll view so RefreshIndicator still works when empty.
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Center(
-            child: EmptyState(
-              icon: Icons.add_business_outlined,
-              title: AppLocalizations.of(context)!.requestsEmptyTitle,
-              message: AppLocalizations.of(context)!.requestsEmptyHint,
-              action: FilledButton.icon(
-                onPressed: _newRequest,
-                icon: const Icon(Icons.add, size: AppIconSize.md),
-                label: Text(AppLocalizations.of(context)!.mapRequestFacility),
-              ),
-            ),
-          ),
+          child: Center(child: message),
         ),
       ),
     );

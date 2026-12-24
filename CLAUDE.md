@@ -85,6 +85,8 @@ commands, or make text edits with the file tools instead of the shell.
 - Every `onAuthStateChange` listener passes
   `onError: onAuthStreamError(...)`, and async code reads what it needs from a
   `BuildContext` before its first await (README → Key services).
+- **A failed read is never an empty one**: let repository errors reach the
+  screen, which reports them and offers Retry (README → Architecture).
 - No hardcoded user-facing strings: add the key to all three ARB files in
   `lib/l10n/`, then `make l10n`.
 - Gate every Supabase write on `GuestModeService.isGuest` and call

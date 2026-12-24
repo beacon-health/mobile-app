@@ -22,13 +22,13 @@ class UserSettingsService {
 
   StreamSubscription<AuthState>? _authSubscription;
 
-  /// Starts listening to auth state changes. Idempotent.
+  /// Starts listening to auth state changes, and syncs a signed-in user in
+  /// the background: the first screen shows this device's own settings rather
+  /// than waiting on the network. Idempotent.
   Future<void> init() async {
     try {
       final client = Supabase.instance.client;
-      if (client.auth.currentUser != null) {
-        await syncOnSignIn();
-      }
+      if (client.auth.currentUser != null) unawaited(syncOnSignIn());
       _authSubscription?.cancel();
       _authSubscription = client.auth.onAuthStateChange.listen((state) {
         if (state.event == AuthChangeEvent.signedIn ||
@@ -54,10 +54,15 @@ class UserSettingsService {
 
   Future<void>? _syncing;
 
+  /// Counts changes made on this device, so a sync that was already under way
+  /// doesn't put the old value back.
+  int _localChanges = 0;
+
   Future<void> _syncOnSignIn() async {
     final userId = _currentUserId();
     if (userId == null) return;
 
+    final localChanges = _localChanges;
     try {
       final client = Supabase.instance.client;
       final row = await client
@@ -71,6 +76,7 @@ class UserSettingsService {
         return;
       }
 
+      if (_localChanges != localChanges) return;
       await _applyToLocal(row);
     } catch (e, stackTrace) {
       ErrorReporter.instance.report(
@@ -87,6 +93,7 @@ class UserSettingsService {
   Future<void> pushLocal() async {
     final userId = _currentUserId();
     if (userId == null) return;
+    _localChanges++;
     try {
       await Supabase.instance.client.from(_table).upsert(
             _payload(userId),
@@ -130,19 +137,23 @@ class UserSettingsService {
 
     // Lat/lng are re-derived by geocoding the ZIP, so the cloud row holds no
     // device-derived coordinates that could go stale. Anything that isn't five
-    // digits is a GPS label written by an older build, not a ZIP.
-    if (zip != null && ZipState.isWellFormed(zip)) {
+    // digits is a GPS label written by an older build, not a ZIP. The ZIP
+    // this device already has needs no second lookup.
+    if (zip != null &&
+        ZipState.isWellFormed(zip) &&
+        zip != ZipCodeService().zipCode) {
       // syncToCloud false: this value came from the cloud, so re-uploading it
       // would be a redundant write.
       final result = await ZipCodeService().setZipCode(
         zip,
         syncToCloud: false,
       );
-      // A ZIP saved before its state was gated is expected, not a fault; the
-      // device keeps the location it already has.
+      // A ZIP saved before its state was gated is expected, not a fault, and
+      // so is being offline; the device keeps the location it already has.
+      // The ZIP itself stays out of the report: it says where someone lives.
       if (result == ZipResult.notFound) {
         ErrorReporter.instance.report(
-          Exception('Could not geocode cloud-stored ZIP: $zip'),
+          Exception('Could not geocode the cloud-stored ZIP'),
           StackTrace.current,
           context: '$_logContext._applyToLocal',
         );

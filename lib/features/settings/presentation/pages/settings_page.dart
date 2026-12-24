@@ -42,9 +42,19 @@ class _SettingsPageState extends State<SettingsPage> {
         setState(() => _versionString = info.version);
       }
     });
-    MapLauncherService.preferredApp().then((app) {
-      if (mounted) setState(() => _preferredMapApp = app);
-    });
+    MapLauncherService.preferenceChanges.addListener(_loadPreferredMapApp);
+    _loadPreferredMapApp();
+  }
+
+  @override
+  void dispose() {
+    MapLauncherService.preferenceChanges.removeListener(_loadPreferredMapApp);
+    super.dispose();
+  }
+
+  Future<void> _loadPreferredMapApp() async {
+    final app = await MapLauncherService.preferredApp();
+    if (mounted) setState(() => _preferredMapApp = app);
   }
 
   @override
@@ -345,10 +355,8 @@ class _SettingsPageState extends State<SettingsPage> {
     if (choice == null || !mounted) return;
     if (choice is MapApp) {
       await MapLauncherService.setPreferredApp(choice);
-      if (mounted) setState(() => _preferredMapApp = choice);
     } else {
       await MapLauncherService.clearPreferredApp();
-      if (mounted) setState(() => _preferredMapApp = null);
     }
   }
 
@@ -388,6 +396,12 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
 
+    if (result.status == LocationStatus.error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.locationNotFound)),
+      );
+      return;
+    }
     await _showLocationDeniedDialog(l10n);
   }
 

@@ -228,7 +228,7 @@ void main() {
       expect(calls.single['radius_m'], closeTo(8046.7, 0.1));
     });
 
-    test('a failed query is an empty list, not a crash', () async {
+    test('a failed query throws, so it never looks like an empty area', () {
       final repository = FacilityRepository(
         service: SupabaseFacilityService(
           nearbyQuery: (_) async => throw Exception('network down'),
@@ -236,12 +236,12 @@ void main() {
       );
 
       expect(
-        await repository.loadFacilitiesWithDistance(
+        repository.loadFacilitiesWithDistance(
           latitude: 41.88,
           longitude: -87.63,
           radiusMiles: 5,
         ),
-        isEmpty,
+        throwsException,
       );
     });
   });

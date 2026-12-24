@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:beacon_app/core/services/auth_stream_errors.dart';
+import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/user_favorites_service.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
@@ -25,10 +26,15 @@ class FacilityProvider extends ChangeNotifier {
   /// Ids of every favorite known right now, in the current region or not.
   final Set<String> _favoriteIds = {};
   bool _isLoading = false;
+  bool _favoritesFailed = false;
   StreamSubscription<AuthState>? _authSubscription;
 
   List<Facility> get facilities => _facilities;
   bool get isLoading => _isLoading;
+
+  /// Whether the last read of the user's favorites failed, so a screen with
+  /// none to show can say why.
+  bool get favoritesFailed => _favoritesFailed;
 
   /// Ids of the user's favorites. A screen that holds its own facility list
   /// (the map) uses this to keep its hearts in step, since the favorites
@@ -74,43 +80,54 @@ class FacilityProvider extends ChangeNotifier {
 
   /// Optimistically flips the favorite, syncing to Supabase for signed-in
   /// users and reverting on failure. Guests stay in-memory only.
+  ///
+  /// The facility need not be in the loaded area: search and Home both open
+  /// places from outside it.
   Future<void> toggleFavorite(String facilityId) async {
-    final index = _facilities.indexWhere((f) => f.id == facilityId);
-    if (index == -1) return;
-
-    final previous = _facilities[index];
-    final updated = previous.copyWith(isFavorite: !previous.isFavorite);
-    _facilities[index] = updated;
-    _syncFavoriteFacility(updated);
-    notifyListeners();
+    final wasFavorite = _favoriteIds.contains(facilityId);
+    final known = _facilities
+        .followedBy(_favoriteFacilities)
+        .where((f) => f.id == facilityId)
+        .firstOrNull;
+    _setFavorite(facilityId, isFavorite: !wasFavorite, facility: known);
 
     if (UserFavoritesService.instance.currentUserId == null) return;
 
-    final ok = updated.isFavorite
-        ? await UserFavoritesService.instance.addFavorite(facilityId)
-        : await UserFavoritesService.instance.removeFavorite(facilityId);
+    final ok = wasFavorite
+        ? await UserFavoritesService.instance.removeFavorite(facilityId)
+        : await UserFavoritesService.instance.addFavorite(facilityId);
 
     if (!ok) {
-      final stillSameSlot =
-          index < _facilities.length && _facilities[index].id == facilityId;
-      if (stillSameSlot) {
-        _facilities[index] = previous;
-        _syncFavoriteFacility(previous);
-        notifyListeners();
-      }
+      _setFavorite(facilityId, isFavorite: wasFavorite, facility: known);
+    } else if (!wasFavorite && known == null) {
+      // Home lists the whole record, which nothing here has yet.
+      await _loadFavoriteFacilities(Set.of(_favoriteIds));
     }
   }
 
-  /// Mirrors a favorite toggle into [_favoriteFacilities] so the Home Favorites
-  /// list updates immediately, without waiting for a refetch.
-  void _syncFavoriteFacility(Facility facility) {
-    _favoriteFacilities.removeWhere((f) => f.id == facility.id);
-    if (facility.isFavorite) {
-      _favoriteFacilities.add(facility.copyWith(isFavorite: true));
-      _favoriteIds.add(facility.id);
+  /// Marks [id] everywhere it is held: the id set, the loaded area, and —
+  /// when its record is known as [facility] — the Home Favorites list, which
+  /// then updates without waiting for a refetch.
+  void _setFavorite(
+    String id, {
+    required bool isFavorite,
+    Facility? facility,
+  }) {
+    if (isFavorite) {
+      _favoriteIds.add(id);
     } else {
-      _favoriteIds.remove(facility.id);
+      _favoriteIds.remove(id);
     }
+    final index = _facilities.indexWhere((f) => f.id == id);
+    if (index != -1) {
+      _facilities[index] = _facilities[index].copyWith(isFavorite: isFavorite);
+    }
+    _favoriteFacilities = [
+      for (final f in _favoriteFacilities)
+        if (f.id != id) f,
+      if (isFavorite && facility != null) facility.copyWith(isFavorite: true),
+    ];
+    notifyListeners();
   }
 
   /// Replaces in-memory `isFavorite` flags by intersecting with
@@ -133,10 +150,18 @@ class FacilityProvider extends ChangeNotifier {
 
   /// Loads the signed-in user's favorites: flags any in-region facilities and
   /// fetches the full favorited set by id (region-independent). No-op if the
-  /// user is not signed in.
+  /// user is not signed in. When the read fails, the favorites already shown
+  /// stay and [favoritesFailed] is set.
   Future<void> loadRemoteFavorites() async {
-    if (UserFavoritesService.instance.currentUserId == null) return;
+    final userId = UserFavoritesService.instance.currentUserId;
+    if (userId == null) return;
     final ids = await UserFavoritesService.instance.loadFavoriteIds();
+    // Signed out, or in as someone else, while the answer was on its way.
+    if (UserFavoritesService.instance.currentUserId != userId) return;
+    if (ids == null) {
+      _setFavoritesFailed(true);
+      return;
+    }
     applyFavoriteIds(ids);
     await _loadFavoriteFacilities(ids);
   }
@@ -144,27 +169,37 @@ class FacilityProvider extends ChangeNotifier {
   /// Resolves favorite ids to full facility records via the repository so the
   /// Home Favorites list shows favorites anywhere, not just the current region.
   Future<void> _loadFavoriteFacilities(Set<String> ids) async {
-    if (ids.isEmpty) {
-      if (_favoriteFacilities.isNotEmpty) {
-        _favoriteFacilities = [];
-        notifyListeners();
-      }
-      return;
-    }
     try {
-      final fetched = await _repository.getFacilitiesByIds(ids.toList());
+      final fetched = ids.isEmpty
+          ? const <Facility>[]
+          : await _repository.getFacilitiesByIds(ids.toList());
       _favoriteFacilities = [
-        for (final f in fetched) f.copyWith(isFavorite: true),
+        for (final f in fetched)
+          // Anything un-hearted while this was loading stays gone.
+          if (_favoriteIds.contains(f.id)) f.copyWith(isFavorite: true),
       ];
+      _favoritesFailed = false;
       notifyListeners();
-    } catch (_) {
-      // Keep the previous favorites list on a transient fetch failure.
+    } catch (e, stackTrace) {
+      ErrorReporter.instance.report(
+        e,
+        stackTrace,
+        context: 'FacilityProvider._loadFavoriteFacilities',
+      );
+      _setFavoritesFailed(true);
     }
+  }
+
+  void _setFavoritesFailed(bool failed) {
+    if (_favoritesFailed == failed) return;
+    _favoritesFailed = failed;
+    notifyListeners();
   }
 
   /// Clears all favorite state. Called on sign-out.
   void clearFavorites() {
-    var changed = false;
+    var changed = _favoritesFailed;
+    _favoritesFailed = false;
     if (_favoriteFacilities.isNotEmpty) {
       _favoriteFacilities = [];
       changed = true;

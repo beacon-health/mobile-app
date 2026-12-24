@@ -159,6 +159,12 @@ load-everything-and-filter-on-device; the table is far too large for it. Home
 and Map read the repository from a `Provider<FacilityRepositoryBase>`, which is
 also how tests hand them a fake.
 
+**A failed read is never an empty one.** The repository throws, and
+`UserFavoritesService.loadFavoriteIds` returns null, so each screen can say
+that loading failed and offer Retry instead of claiming there is nothing
+there. Home and the Map number their loads and drop an answer that a newer
+one has overtaken.
+
 **The search bar reaches past the loaded area.** Typing filters the loaded
 facilities at once; when typing pauses (`MapConstants.searchDebounce`), the
 `search_facilities` RPC searches every launched state by name, street, city,
@@ -228,10 +234,10 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 | `CoverageService` | Which states are live, from `launched_states`; drives the ZIP gate and coverage notice |
 | `AppleSignInService` | Native Sign in with Apple (iOS) → `signInWithIdToken` |
 | `GoogleSignInService` | Native Sign in with Google (Android: Credential Manager; iOS: Google's sign-in sheet) → `signInWithIdToken` |
-| `ZipCodeService` | ZIP ↔ coordinates (covered ZIPs only), GPS toggle, onboarding flag |
+| `ZipCodeService` | ZIP ↔ coordinates (covered ZIPs only), GPS toggle, onboarding flag; tells an unknown ZIP from a lookup that got no answer |
 | `EligibilityPreferencesService` | What the person can provide (income, address, insurance, referral, Medicaid) and whether it filters the map; account-only: guests aren't asked and are never filtered by it |
 | `AccessibilitySettings` | Beacon's own accessibility options (open Map as a list, larger pins); device-only |
-| `UserSettingsService` | Mirrors settings to the `user_settings` Supabase row |
+| `UserSettingsService` | Mirrors settings to the `user_settings` Supabase row, in the background: startup never waits on the network |
 | `UserFavoritesService` | Favorites sync, region-independent |
 | `FacilityFeedbackService` | Ratings: read / upsert / delete |
 | `FacilityRequestService` | New-facility requests, corrections, and "permanently closed" reports |
@@ -437,6 +443,9 @@ render widgets with the real theme, localizations, and providers.
   (`test/helpers/fake_google_maps.dart`) stands in for the Maps SDK and lets a
   test move the camera or tap a marker. `pressBack(tester)` presses Android's
   back button.
+- **Signed-in services** that read the Supabase session directly are tested
+  over `FakeSupabase` (`test/helpers/fake_supabase.dart`), a real client whose
+  server is a function in the test.
 - **Guard tests** fail CI on drift that no build catches:
   `test/core/config/platform_config_test.dart` (native manifest and plist
   entries the Dart code relies on), `test/l10n_lint_test.dart` (the three ARB

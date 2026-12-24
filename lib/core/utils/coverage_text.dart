@@ -29,10 +29,11 @@ String localizedStateList(AppLocalizations l10n, List<String> stateCodes) {
 /// What to tell someone whose ZIP [ZipCodeService.setZipCode] turned down.
 /// An uncovered ZIP names the states that are live, so the reason is clear.
 String zipErrorMessage(AppLocalizations l10n, ZipResult result) {
-  if (result == ZipResult.outsideCoverage) {
-    return l10n.zipOutsideCoverage(
-      localizedStateList(l10n, CoverageService().launchedStates),
-    );
-  }
-  return l10n.settingsZipNotFoundError;
+  return switch (result) {
+    ZipResult.outsideCoverage => l10n.zipOutsideCoverage(
+        localizedStateList(l10n, CoverageService().launchedStates),
+      ),
+    ZipResult.unavailable => l10n.settingsZipCheckFailed,
+    ZipResult.notFound || ZipResult.saved => l10n.settingsZipNotFoundError,
+  };
 }
