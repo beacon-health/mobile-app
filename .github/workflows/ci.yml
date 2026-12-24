@@ -21,7 +21,7 @@ jobs:
       # build with no code change — a newer analyzer flags new lints.
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.4
           channel: stable
           cache: true
 
@@ -59,7 +59,7 @@ jobs:
       # Pinned to match the analyze job and both release workflows.
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.4
           channel: stable
           cache: true
 
@@ -94,7 +94,7 @@ jobs:
       # Pinned to match the analyze job and the other workflows.
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.4
           channel: stable
           cache: true
 
