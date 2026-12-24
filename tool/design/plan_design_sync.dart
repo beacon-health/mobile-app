@@ -1,10 +1,10 @@
 // Compares build/ds-bundle/ with what the "Beacon Design System" artifact
 // holds, and prints what a sync would send.
 //
-//   dart run tool/design/plan_design_sync.dart <_files.json>
+//   dart run tool/design/plan_design_sync.dart <dir>
 //
-// <_files.json> is the artifact's own list of its files and their hashes, read
-// with the Artifact tool (path "_files.json"). Writes build/ds-bundle/send.json,
+// <dir> holds the artifact's `project/` files, downloaded with the Artifact
+// tool (read with `paths` and `out_dir`). Writes build/ds-bundle/send.json,
 // the `files` argument of the publish. See .design-sync/NOTES.md.
 import 'dart:convert';
 import 'dart:io';
@@ -23,22 +23,11 @@ const _notOurs = {
 
 void main(List<String> args) {
   if (args.length != 1) {
-    stderr.writeln('usage: plan_design_sync.dart <_files.json>');
+    stderr.writeln('usage: plan_design_sync.dart <dir>');
     exit(64);
   }
-  final listing =
-      json.decode(File(args.single).readAsStringSync()) as Map<String, dynamic>;
-  final remote = {
-    for (final e in (listing['files'] as Map<String, dynamic>).entries)
-      e.key: (e.value as Map<String, dynamic>)['sha256'] as String,
-  };
-  final local = {
-    for (final file in Directory('$_bundle/project')
-        .listSync(recursive: true)
-        .whereType<File>())
-      file.path.substring(_bundle.length + 1):
-          sha256.convert(file.readAsBytesSync()).toString(),
-  };
+  final remote = _hashes(args.single);
+  final local = _hashes(_bundle);
 
   final added = <String>[];
   final changed = <String>[];
@@ -70,3 +59,12 @@ void main(List<String> args) {
     }),
   );
 }
+
+/// Every file under `<root>/project/`, by its path from `<root>`.
+Map<String, String> _hashes(String root) => {
+      for (final file in Directory('$root/project')
+          .listSync(recursive: true)
+          .whereType<File>())
+        file.path.substring(root.length + 1):
+            sha256.convert(file.readAsBytesSync()).toString(),
+    };

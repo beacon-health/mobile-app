@@ -75,7 +75,7 @@ Build from these before writing a new widget:
 | `TagChip` | Tinted label: services, eligibility attributes, request status. Its color is its text color, so pass a `*Text` role |
 | `SectionHeader` | Group label above a card of settings rows, with an optional note |
 | `VisitOverview`, `VisitFactsLine` | "Before you go" on an open facility, and the same facts, at most three, on a result row |
-| `OnboardingScaffold`, `OnboardingHeading` | The frame of an onboarding step: gradient, back, step count |
+| `OnboardingScaffold`, `OnboardingHeading` | The frame of an onboarding step: gradient, back button, title and subtitle |
 | `CategoryIcon` | A category's icon on its tinted tile, in the tone for the current mode |
 | `EmptyState` | Icon + title + message (+ optional action) for an empty page |
 | `DragHandle` | Grab handle for custom sheets and panels |
@@ -233,17 +233,25 @@ Use these, never raw hex or pixel values:
 ## Example
 
 ```html
-<div style="background: var(--color-card); border-radius: var(--radius-md);
+<div style="background: var(--color-facility-card); border-radius: var(--radius-md);
             box-shadow: var(--shadow-card); padding: var(--space-lg);">
-  <div class="text-title-small">Near North Health Service</div>
-  <div class="text-body-small" style="color: var(--color-on-surface-variant)">
-    1276 N Clybourn Ave, Chicago, IL
+  <div class="text-title-medium">Near North Health Service</div>
+  <div class="text-body-medium" style="color: var(--color-on-surface-variant)">
+    0.4 mi • Health center • Open
   </div>
-  <span class="text-label-small" style="color: var(--color-primary-text);
-      background: color-mix(in srgb, var(--color-primary-text) 12%, transparent);
-      border: 1px solid color-mix(in srgb, var(--color-primary-text) 30%, transparent);
-      border-radius: var(--radius-md);
-      padding: var(--space-xs) var(--space-sm);">Walk-ins</span>
+  <div class="text-title-small" style="display: flex; flex-wrap: wrap;
+      gap: var(--space-md); margin-top: var(--space-sm);">
+    <span style="color: var(--color-primary-text); display: flex;
+        align-items: center; gap: var(--space-xs);">
+      <span class="material-icons" style="font-size: var(--icon-sm)">directions_walk</span>
+      Walk in
+    </span>
+    <span style="color: var(--color-secondary); display: flex;
+        align-items: center; gap: var(--space-xs);">
+      <span class="material-icons-outlined" style="font-size: var(--icon-sm)">description</span>
+      Bring 1 paper
+    </span>
+  </div>
 </div>
 ```
 
