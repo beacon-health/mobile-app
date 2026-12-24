@@ -184,6 +184,8 @@ void main() {
               ],
             ),
           ),
+          // Tall enough for the open card, down to "View more details".
+          size: const Size(390, 940),
           brightness: brightness,
         );
         await expectLater(
