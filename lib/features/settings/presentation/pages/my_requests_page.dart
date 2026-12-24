@@ -1,6 +1,7 @@
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/facility_request_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/facility_request_dialog.dart';
 import 'package:beacon_app/core/widgets/tag_chip.dart';
@@ -84,8 +85,11 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
                   ? _buildMessage(_failed ? _failedState() : _emptyState())
                   : ListView.separated(
                       itemCount: _entries.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (context, i) => _buildRow(_entries[i]),
+                      separatorBuilder: (_, __) =>
+                          const ContentWidth(child: Divider(height: 1)),
+                      itemBuilder: (context, i) => ContentWidth(
+                        child: _buildRow(_entries[i]),
+                      ),
                     ),
             ),
     );

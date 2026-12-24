@@ -18,6 +18,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Logical size of an iPhone 13/14 — the common phone size in Sentry data.
 const phoneSize = Size(390, 844);
 
+/// A laptop's browser window: wide enough for the list beside the map.
+const wideSize = Size(1280, 800);
+
 /// Golden images are canonical on Linux (CI's runner): macOS rasterizes
 /// glyphs with CoreText and Linux with FreeType, so the same widget differs
 /// by a few percent of pixels between them. Elsewhere golden tests skip —

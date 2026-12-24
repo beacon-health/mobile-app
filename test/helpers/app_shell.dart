@@ -330,16 +330,26 @@ Future<void> pressBack(WidgetTester tester) async {
   await settle(tester);
 }
 
-/// Opens a tab by its bottom-bar label.
+/// Opens a tab by its label, in the bottom bar or a wide window's side rail.
 Future<void> openTab(WidgetTester tester, String label) async {
   await tester.tap(
-    find.descendant(
-      of: find.byType(NavigationBar),
-      matching: find.text(label),
-    ),
+    find.descendant(of: _tabs, matching: find.text(label)),
   );
   await settle(tester);
 }
 
-int selectedTab(WidgetTester tester) =>
-    tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+int selectedTab(WidgetTester tester) => switch (tester.widget(_tabs)) {
+      final NavigationBar bar => bar.selectedIndex,
+      final NavigationRail rail => rail.selectedIndex!,
+      _ => throw StateError('No tabs on screen'),
+    };
+
+final Finder _tabs =
+    find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail);
+
+/// Resizes the window under a running app, as dragging a browser's edge or
+/// unfolding a phone does.
+Future<void> resizeWindow(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  await settle(tester);
+}

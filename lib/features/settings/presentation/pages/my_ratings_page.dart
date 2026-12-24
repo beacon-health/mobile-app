@@ -1,6 +1,7 @@
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/facility_feedback_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/facility_rating_dialog.dart';
 import 'package:beacon_app/features/map/data/supabase_facility_service.dart';
@@ -103,8 +104,11 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
                   ? _buildMessage(_failed ? _failedState() : _emptyState())
                   : ListView.separated(
                       itemCount: _entries.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (context, i) => _buildRow(_entries[i]),
+                      separatorBuilder: (_, __) =>
+                          const ContentWidth(child: Divider(height: 1)),
+                      itemBuilder: (context, i) => ContentWidth(
+                        child: _buildRow(_entries[i]),
+                      ),
                     ),
             ),
     );

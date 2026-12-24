@@ -244,6 +244,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get mapRetry;
 
+  /// No description provided for @mapBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to list'**
+  String get mapBackToList;
+
   /// No description provided for @placeLoadFailed.
   ///
   /// In en, this message translates to:

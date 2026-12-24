@@ -8,6 +8,7 @@ import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/local_user_data.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/apple_mark.dart';
+import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/eligibility_checklist.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
 import 'package:beacon_app/core/widgets/section_header.dart';
@@ -40,23 +41,26 @@ class _ProfilePageState extends State<ProfilePage> {
       body: isGuest
           ? _buildGuestState(l10n)
           : ListView(
-              children: [
+              children: _limitWidth([
                 _buildIdentitySection(l10n),
                 _buildAccountLinksSection(l10n),
                 _buildEligibilitySection(l10n),
                 _buildSignOutButton(l10n),
                 _buildDeleteAccountButton(l10n),
                 const SizedBox(height: AppSpacing.xxxl),
-              ],
+              ]),
             ),
     );
   }
+
+  static List<Widget> _limitWidth(List<Widget> sections) =>
+      [for (final section in sections) ContentWidth(child: section)];
 
   // --- Guest ---------------------------------------------------------------
 
   Widget _buildGuestState(AppLocalizations l10n) {
     return ListView(
-      children: [
+      children: _limitWidth([
         SectionHeader(l10n.settingsAccount),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
@@ -110,7 +114,7 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
         ),
-      ],
+      ]),
     );
   }
 

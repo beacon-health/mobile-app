@@ -1,14 +1,18 @@
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
+import 'package:beacon_app/core/services/recent_facilities_service.dart';
+import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/sign_in_prompt_dialog.dart';
 import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
+import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/domain/models/eligibility_model.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
+import 'package:beacon_app/features/map/presentation/pages/place_page.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_card.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
@@ -18,6 +22,7 @@ import 'package:beacon_app/features/settings/presentation/pages/settings_page.da
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:provider/provider.dart';
 
 import '../helpers/app_shell.dart';
 import '../helpers/pump_app.dart';
@@ -106,6 +111,30 @@ void main() {
             expect(tester.takeException(), isNull, reason: '$page');
           }
         }, variant: shippingPlatforms);
+
+        testWidgets('a facility link that leads nowhere fits ($language)',
+            (tester) async {
+          await resetAppState(tester);
+          final repository = FakeFacilityRepository([]);
+          Future<void> pumpPlace() async {
+            await pumpPage(
+              tester,
+              Provider<FacilityRepositoryBase>.value(
+                value: repository,
+                child: ChangeNotifierProvider<RecentFacilitiesService>.value(
+                  value: RecentFacilitiesService(),
+                  child: PlacePage(key: UniqueKey(), facilityId: 'gone'),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(find.byType(EmptyState), findsOneWidget);
+          }
+
+          await pumpPlace();
+          repository.offline = true;
+          await pumpPlace();
+        });
 
         testWidgets('Settings fits ($language)', (tester) async {
           await resetAppState(tester);

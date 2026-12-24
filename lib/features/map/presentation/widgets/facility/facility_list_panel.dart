@@ -49,6 +49,10 @@ class FacilityListPanel extends StatelessWidget {
   /// listing has no answer for.
   final Map<PreferenceRequirement, bool?> preferences;
 
+  /// Beside the map rather than over its bottom edge: it fills the height it
+  /// is given and there is nothing to drag. Pass it fully expanded.
+  final bool isSidePane;
+
   const FacilityListPanel({
     super.key,
     required this.facilities,
@@ -69,6 +73,7 @@ class FacilityListPanel extends StatelessWidget {
     this.onPanelStateChange,
     this.onRequestFacility,
     this.origin,
+    this.isSidePane = false,
   });
 
   /// How much taller than usual the header's one line of title is at the
@@ -105,6 +110,12 @@ class FacilityListPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isSidePane) {
+      return Column(
+        children: [_buildPanelHeader(context), _buildFacilityList(context)],
+      );
+    }
+
     final targetHeight = heightFor(
       MediaQuery.of(context),
       isPanelOpen: isPanelOpen,
@@ -167,8 +178,10 @@ class FacilityListPanel extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: AppSpacing.sm),
-          const DragHandle(),
-          const SizedBox(height: AppSpacing.sm),
+          if (!isSidePane) ...const [
+            DragHandle(),
+            SizedBox(height: AppSpacing.sm),
+          ],
           // The header is one line tall at the person's text size. A line
           // too long for the width shrinks to fit rather than wrapping or
           // spilling out — in a language that runs long, or at the very

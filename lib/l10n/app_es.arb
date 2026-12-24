@@ -24,6 +24,7 @@
   "mapRequestFacility": "Solicitar un centro",
   "mapLoadFailed": "No se pudieron cargar los centros. Inténtalo de nuevo.",
   "mapRetry": "Reintentar",
+  "mapBackToList": "Volver a la lista",
   "placeLoadFailed": "No se pudo cargar este lugar",
   "placeNotFound": "Este lugar no está en Beacon",
   "placeNotFoundDetail": "Puede que haya cerrado o que el enlace ya no sea válido.",

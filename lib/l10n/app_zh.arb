@@ -24,6 +24,7 @@
   "mapRequestFacility": "请求添加机构",
   "mapLoadFailed": "加载机构失败，请重试。",
   "mapRetry": "重试",
+  "mapBackToList": "返回列表",
   "placeLoadFailed": "无法加载此地点",
   "placeNotFound": "Beacon 中没有此地点",
   "placeNotFoundDetail": "该地点可能已关闭，或者链接已失效。",

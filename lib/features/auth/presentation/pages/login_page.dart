@@ -4,6 +4,7 @@ import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/beacon_logo.dart';
+import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
 import 'package:beacon_app/features/map/presentation/services/url_launcher_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -134,141 +135,145 @@ class _LoginPageState extends State<LoginPage> {
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.onboardingGutter,
                 ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        children: [
-                          // First thing on the first screen, and in the
-                          // language itself, so nobody has to read English to
-                          // find it.
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: TextButton.icon(
-                              onPressed:
-                                  _isLoading ? null : _showLanguagePicker,
-                              icon: const Icon(Icons.language),
-                              label: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      language,
-                                      // "Language: English. Change language"
-                                      semanticsLabel:
-                                          l10n.authLanguageButton(language),
+                child: ContentWidth(
+                  maxWidth: ContentWidth.form,
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          children: [
+                            // First thing on the first screen, and in the
+                            // language itself, so nobody has to read English to
+                            // find it.
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton.icon(
+                                onPressed:
+                                    _isLoading ? null : _showLanguagePicker,
+                                icon: const Icon(Icons.language),
+                                label: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        language,
+                                        // "Language: English. Change language"
+                                        semanticsLabel:
+                                            l10n.authLanguageButton(language),
+                                      ),
                                     ),
-                                  ),
-                                  const Icon(Icons.arrow_drop_down),
-                                ],
+                                    const Icon(Icons.arrow_drop_down),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          const BeaconLogo(width: AppSizes.logoHero),
-                          const SizedBox(height: AppSpacing.sm),
-                          // Live text, not part of the logo artwork: it is
-                          // translated, scales, and is read aloud.
-                          Text(
-                            l10n.brandTagline,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: theme.colorScheme.secondary,
+                            const SizedBox(height: AppSpacing.sm),
+                            const BeaconLogo(width: AppSizes.logoHero),
+                            const SizedBox(height: AppSpacing.sm),
+                            // Live text, not part of the logo artwork: it is
+                            // translated, scales, and is read aloud.
+                            Text(
+                              l10n.brandTagline,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: theme.colorScheme.secondary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: AppSpacing.xl),
-                          Text(
-                            l10n.onboardingTagline,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: theme.colorScheme.secondary,
+                            const SizedBox(height: AppSpacing.xl),
+                            Text(
+                              l10n.onboardingTagline,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: theme.colorScheme.secondary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: AppSpacing.huge),
-                          NativeSignInButtons(
-                            onSuccess: _goToLocationChoice,
-                            onFailure: (message) =>
-                                setState(() => _errorMessage = message),
-                            onLoadingChanged: (loading) => setState(() {
-                              _isLoading = loading;
-                              if (loading) {
-                                _errorMessage = null;
-                                _signInFailed = false;
-                              }
-                            }),
-                          ),
-                          if (errorMessage != null) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                errorMessage,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.error,
+                            const SizedBox(height: AppSpacing.huge),
+                            NativeSignInButtons(
+                              onSuccess: _goToLocationChoice,
+                              onFailure: (message) =>
+                                  setState(() => _errorMessage = message),
+                              onLoadingChanged: (loading) => setState(() {
+                                _isLoading = loading;
+                                if (loading) {
+                                  _errorMessage = null;
+                                  _signInFailed = false;
+                                }
+                              }),
+                            ),
+                            if (errorMessage != null) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  errorMessage,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                            const SizedBox(height: AppSpacing.xl),
+                            Row(
+                              children: [
+                                const Expanded(child: Divider()),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.lg,
+                                  ),
+                                  child: Text(
+                                    l10n.authOr,
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      color: muted,
+                                    ),
+                                  ),
+                                ),
+                                const Expanded(child: Divider()),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.xl),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton(
+                                onPressed: _isLoading ? null : _continueAsGuest,
+                                child: Text(l10n.authContinueAsGuest),
                               ),
                             ),
                           ],
-                          const SizedBox(height: AppSpacing.xl),
-                          Row(
-                            children: [
-                              const Expanded(child: Divider()),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.lg,
-                                ),
-                                child: Text(
-                                  l10n.authOr,
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    color: muted,
-                                  ),
-                                ),
-                              ),
-                              const Expanded(child: Divider()),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.xl),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed: _isLoading ? null : _continueAsGuest,
-                              child: Text(l10n.authContinueAsGuest),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.xxl,
                         ),
-                        child: Text.rich(
-                          TextSpan(
-                            text: l10n.authTermsPrefix,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: muted,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: l10n.authTermsOfService,
-                                style: legalLink,
-                                recognizer: _termsTap,
-                              ),
-                              TextSpan(text: l10n.authAnd),
-                              TextSpan(
-                                text: l10n.authPrivacyPolicy,
-                                style: legalLink,
-                                recognizer: _privacyTap,
-                              ),
-                              TextSpan(text: l10n.authTermsSuffix),
-                            ],
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxl,
                           ),
-                          textAlign: TextAlign.center,
+                          child: Text.rich(
+                            TextSpan(
+                              text: l10n.authTermsPrefix,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: muted,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: l10n.authTermsOfService,
+                                  style: legalLink,
+                                  recognizer: _termsTap,
+                                ),
+                                TextSpan(text: l10n.authAnd),
+                                TextSpan(
+                                  text: l10n.authPrivacyPolicy,
+                                  style: legalLink,
+                                  recognizer: _privacyTap,
+                                ),
+                                TextSpan(text: l10n.authTermsSuffix),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );

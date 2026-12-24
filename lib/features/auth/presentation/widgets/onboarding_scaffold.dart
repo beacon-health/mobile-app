@@ -1,5 +1,6 @@
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -58,7 +59,10 @@ class OnboardingScaffold extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _StepHeader(step: step, onBack: onBack),
+              ContentWidth(
+                maxWidth: ContentWidth.form,
+                child: _StepHeader(step: step, onBack: onBack),
+              ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(
@@ -67,9 +71,12 @@ class OnboardingScaffold extends StatelessWidget {
                     AppSpacing.onboardingGutter,
                     AppSpacing.xxl,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
+                  child: ContentWidth(
+                    maxWidth: ContentWidth.form,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: children,
+                    ),
                   ),
                 ),
               ),
@@ -81,7 +88,10 @@ class OnboardingScaffold extends StatelessWidget {
                     AppSpacing.onboardingGutter,
                     AppSpacing.lg,
                   ),
-                  child: footer,
+                  child: ContentWidth(
+                    maxWidth: ContentWidth.form,
+                    child: footer!,
+                  ),
                 ),
             ],
           ),

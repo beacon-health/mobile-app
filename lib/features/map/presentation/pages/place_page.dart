@@ -66,7 +66,7 @@ class _PlacePageState extends State<PlacePage> {
 
   /// The way out for someone who arrived by link, with no screen beneath.
   Widget? _buildLeading() {
-    if (context.canPop()) return null;
+    if (Navigator.of(context).canPop()) return null;
     return IconButton(
       icon: const Icon(Icons.arrow_back),
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,

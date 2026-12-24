@@ -1,4 +1,6 @@
 import 'package:beacon_app/core/constants/app_routes.dart';
+import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/core/utils/window_size.dart';
 import 'package:beacon_app/features/home/presentation/pages/home_page.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
@@ -97,68 +99,128 @@ class _MainNavBarState extends State<MainNavBar> {
   }
 
   Widget _buildScaffold(BuildContext context) {
+    final isWide = isWideWindow(context);
     return Scaffold(
-      body: PageStorage(
-        bucket: _bucket,
-        child: IndexedStack(
-          index: widget.selectedTab,
-          children: [
-            HomePage(
-              key: const PageStorageKey('home_page'),
-              onNavigateToMap: _handleNavigateToMap,
-            ),
-            if (_isMapBuilt)
-              _MapPageWrapper(key: _mapPageKey)
-            else
-              const SizedBox.shrink(),
-            const ProfilePage(),
-            const SettingsPage(),
-          ],
-        ),
-      ),
-      bottomNavigationBar: Builder(
-        builder: (context) {
-          final l10n = AppLocalizations.of(context)!;
-          // Colors, the indicator pill, and label styles come from
-          // navigationBarTheme. Each tab pairs an outlined icon with a filled
-          // one, so the active tab differs in shape as well as color.
-          return DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Always two children, so the pages keep their place (and the map
+          // its state) when the window widens or a phone unfolds.
+          if (isWide) _buildRail(context) else const SizedBox.shrink(),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: isWide,
+              child: PageStorage(
+                bucket: _bucket,
+                child: IndexedStack(
+                  index: widget.selectedTab,
+                  children: [
+                    HomePage(
+                      key: const PageStorageKey('home_page'),
+                      onNavigateToMap: _handleNavigateToMap,
+                    ),
+                    if (_isMapBuilt)
+                      _MapPageWrapper(key: _mapPageKey)
+                    else
+                      const SizedBox.shrink(),
+                    const ProfilePage(),
+                    const SettingsPage(),
+                  ],
                 ),
               ),
             ),
-            child: NavigationBar(
-              selectedIndex: widget.selectedTab,
-              onDestinationSelected: _openTab,
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home),
-                  label: l10n.navHome,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.map_outlined),
-                  selectedIcon: const Icon(Icons.map),
-                  label: l10n.navMap,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.person_outline),
-                  selectedIcon: const Icon(Icons.person),
-                  label: l10n.navProfile,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.settings_outlined),
-                  selectedIcon: const Icon(Icons.settings),
-                  label: l10n.navSettings,
-                ),
-              ],
+          ),
+        ],
+      ),
+      bottomNavigationBar: isWide ? null : _buildBar(context),
+    );
+  }
+
+  /// Each tab pairs an outlined icon with a filled one, so the active tab
+  /// differs in shape as well as color.
+  static List<({IconData icon, IconData selectedIcon, String label})> _tabs(
+    BuildContext context,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      (
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home,
+        label: l10n.navHome,
+      ),
+      (icon: Icons.map_outlined, selectedIcon: Icons.map, label: l10n.navMap),
+      (
+        icon: Icons.person_outline,
+        selectedIcon: Icons.person,
+        label: l10n.navProfile,
+      ),
+      (
+        icon: Icons.settings_outlined,
+        selectedIcon: Icons.settings,
+        label: l10n.navSettings,
+      ),
+    ];
+  }
+
+  /// The tabs along the bottom. Colors, the indicator pill, and label styles
+  /// come from navigationBarTheme.
+  Widget _buildBar(BuildContext context) => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
-          );
-        },
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: widget.selectedTab,
+          onDestinationSelected: _openTab,
+          destinations: [
+            for (final tab in _tabs(context))
+              NavigationDestination(
+                icon: Icon(tab.icon),
+                selectedIcon: Icon(tab.selectedIcon),
+                label: tab.label,
+              ),
+          ],
+        ),
+      );
+
+  /// The same tabs down the side of a wide window, in the bar's own style.
+  Widget _buildRail(BuildContext context) {
+    final bar = NavigationBarTheme.of(context);
+    const selected = {WidgetState.selected};
+    const unselected = <WidgetState>{};
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+          end: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+      ),
+      child: NavigationRail(
+        // A phone browser on its side is wide but short.
+        scrollable: true,
+        labelType: NavigationRailLabelType.all,
+        backgroundColor: bar.backgroundColor,
+        indicatorColor: bar.indicatorColor,
+        selectedIconTheme: bar.iconTheme?.resolve(selected),
+        unselectedIconTheme: bar.iconTheme?.resolve(unselected),
+        selectedLabelTextStyle: bar.labelTextStyle?.resolve(selected),
+        unselectedLabelTextStyle: bar.labelTextStyle?.resolve(unselected),
+        selectedIndex: widget.selectedTab,
+        onDestinationSelected: _openTab,
+        destinations: [
+          for (final tab in _tabs(context))
+            NavigationRailDestination(
+              icon: Icon(tab.icon),
+              selectedIcon: Icon(tab.selectedIcon),
+              label: Text(tab.label),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            ),
+        ],
       ),
     );
   }

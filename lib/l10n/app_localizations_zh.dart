@@ -81,6 +81,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mapRetry => '重试';
 
   @override
+  String get mapBackToList => '返回列表';
+
+  @override
   String get placeLoadFailed => '无法加载此地点';
 
   @override

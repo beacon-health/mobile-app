@@ -85,6 +85,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapRetry => 'Retry';
 
   @override
+  String get mapBackToList => 'Back to list';
+
+  @override
   String get placeLoadFailed => 'Couldn\'t load this place';
 
   @override

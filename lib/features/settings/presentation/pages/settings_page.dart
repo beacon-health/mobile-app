@@ -6,6 +6,7 @@ import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/coverage_text.dart';
+import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/section_header.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
 import 'package:beacon_app/features/map/presentation/services/url_launcher_service.dart';
@@ -68,9 +69,9 @@ class _SettingsPageState extends State<SettingsPage> {
         appBar: AppBar(title: Text(l10n.settingsTitle)),
         body: ListView(
           children: [
-            _buildAppSection(l10n),
-            _buildAccessibilitySection(l10n),
-            _buildAboutSection(l10n),
+            ContentWidth(child: _buildAppSection(l10n)),
+            ContentWidth(child: _buildAccessibilitySection(l10n)),
+            ContentWidth(child: _buildAboutSection(l10n)),
             // The version is information, not a row to tap.
             if (_versionString.isNotEmpty)
               Padding(
