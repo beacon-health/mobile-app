@@ -102,8 +102,12 @@ class _HomePageState extends State<HomePage>
     super.dispose();
   }
 
+  /// Counts loads, so an answer for a location already left is dropped.
+  int _loadRequest = 0;
+
   Future<void> _loadData() async {
     if (!mounted) return;
+    final request = ++_loadRequest;
 
     final facilityProvider = context.read<FacilityProvider>();
 
@@ -116,20 +120,13 @@ class _HomePageState extends State<HomePage>
 
       final facilities = await _facilityRepository
           .loadFacilitiesWithDistance(
-        latitude: latitude,
-        longitude: longitude,
-        radiusMiles: MapConstants.defaultRadiusMiles,
-      )
-          .timeout(
-        MapConstants.facilityQueryTimeout,
-        onTimeout: () {
-          return [];
-        },
-      );
+            latitude: latitude,
+            longitude: longitude,
+            radiusMiles: MapConstants.defaultRadiusMiles,
+          )
+          .timeout(MapConstants.facilityQueryTimeout);
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted || request != _loadRequest) return;
 
       final newLocation = LatLng(latitude, longitude);
 
@@ -160,7 +157,7 @@ class _HomePageState extends State<HomePage>
           ),
         );
       }
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
       setState(() {
         _markers = markers;
         _currentLocation = newLocation;
@@ -186,11 +183,16 @@ class _HomePageState extends State<HomePage>
     } catch (e, stackTrace) {
       ErrorReporter.instance
           .report(e, stackTrace, context: 'HomePage._loadData');
-      if (mounted) {
+      if (mounted && request == _loadRequest) {
+        final l10n = AppLocalizations.of(context)!;
         facilityProvider.setLoading(false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.mapLoadFailed),
+            content: Text(l10n.mapLoadFailed),
+            action: SnackBarAction(label: l10n.mapRetry, onPressed: _loadData),
+            // It shows over every tab, so it goes by itself; the Map keeps
+            // its own Retry.
+            persist: false,
           ),
         );
       }
@@ -613,8 +615,16 @@ class _HomePageState extends State<HomePage>
   /// among what the Map has loaded, else from the database. Offline, the
   /// short record still opens, with its name and directions.
   Future<void> _openRecentFacility(Facility recent) async {
-    final full = context.read<FacilityProvider>().getFacilityById(recent.id) ??
-        await _facilityRepository.getFacilityById(recent.id);
+    var full = context.read<FacilityProvider>().getFacilityById(recent.id);
+    try {
+      full ??= await _facilityRepository.getFacilityById(recent.id);
+    } catch (e, stackTrace) {
+      ErrorReporter.instance.report(
+        e,
+        stackTrace,
+        context: 'HomePage._openRecentFacility',
+      );
+    }
     if (!mounted) return;
     _navigateToFacility(full ?? recent);
   }
@@ -674,6 +684,14 @@ class _HomePageState extends State<HomePage>
         }
 
         final favoriteFacilities = facilityProvider.favoriteFacilities;
+
+        if (favoriteFacilities.isEmpty && facilityProvider.favoritesFailed) {
+          return _buildEmptyStateRow(
+            icon: Icons.cloud_off_outlined,
+            title: l10n.homeFavoritesLoadFailed,
+            hint: l10n.commonCheckConnection,
+          );
+        }
 
         if (favoriteFacilities.isEmpty) {
           // Kept short: available height shrinks a lot when Recently Viewed

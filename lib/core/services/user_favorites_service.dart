@@ -12,8 +12,9 @@ class UserFavoritesService {
 
   /// Returns the set of facility IDs the signed-in user has favorited.
   ///
-  /// Empty set if the user is not signed in or the query fails.
-  Future<Set<String>> loadFavoriteIds() async {
+  /// Null when the query fails, so a lost connection is never mistaken for
+  /// having no favorites. Empty if the user is not signed in.
+  Future<Set<String>?> loadFavoriteIds() async {
     final userId = _currentUserId();
     if (userId == null) return <String>{};
     try {
@@ -32,7 +33,7 @@ class UserFavoritesService {
         stackTrace,
         context: '$_logContext.loadFavoriteIds',
       );
-      return <String>{};
+      return null;
     }
   }
 

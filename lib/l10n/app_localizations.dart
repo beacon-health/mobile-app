@@ -616,6 +616,60 @@ abstract class AppLocalizations {
   /// **'Couldn\'t find that ZIP code. Try again.'**
   String get settingsZipNotFoundError;
 
+  /// No description provided for @settingsZipCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t look up that ZIP code. Check the number and your connection, then try again.'**
+  String get settingsZipCheckFailed;
+
+  /// No description provided for @commonCheckConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection, then try again.'**
+  String get commonCheckConnection;
+
+  /// No description provided for @homeFavoritesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your favorites'**
+  String get homeFavoritesLoadFailed;
+
+  /// No description provided for @ratingsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your ratings'**
+  String get ratingsLoadFailed;
+
+  /// No description provided for @requestsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your requests'**
+  String get requestsLoadFailed;
+
+  /// No description provided for @requestStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get requestStatusPending;
+
+  /// No description provided for @requestStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get requestStatusApproved;
+
+  /// No description provided for @requestStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get requestStatusRejected;
+
+  /// No description provided for @locationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find your location. Try again, or use a ZIP code.'**
+  String get locationNotFound;
+
   /// No description provided for @ratingsEmptyTitle.
   ///
   /// In en, this message translates to:

@@ -459,6 +459,8 @@ class MapPageState extends State<MapPage>
   }
 
   Future<void> _onMapCreated(GoogleMapController controller) async {
+    // A load that failed first has already put the error view in its place.
+    if (_loadFailed) return;
     try {
       _googleMapController = controller;
 
@@ -507,6 +509,8 @@ class MapPageState extends State<MapPage>
         }
       }
     } catch (e, stackTrace) {
+      // The map went away while it was being set up; there is nothing to fix.
+      if (_googleMapController != controller) return;
       ErrorReporter.instance.report(
         e,
         stackTrace,
@@ -515,7 +519,12 @@ class MapPageState extends State<MapPage>
     }
   }
 
+  /// Counts loads, so an answer for an area already left is dropped rather
+  /// than drawn over the current one.
+  int _loadRequest = 0;
+
   Future<void> _loadFacilities() async {
+    final request = ++_loadRequest;
     // Deliberately no provider-cache short-circuit: `facilities` holds the
     // current region, not everything, so each location change must re-query.
     setState(() {
@@ -542,7 +551,7 @@ class MapPageState extends State<MapPage>
         },
       );
 
-      if (mounted) {
+      if (mounted && request == _loadRequest) {
         _facilityProvider.setFacilities(facilities);
 
         setState(() {
@@ -570,10 +579,13 @@ class MapPageState extends State<MapPage>
         stackTrace,
         context: 'MapPage._loadFacilities',
       );
-      if (mounted) {
+      if (mounted && request == _loadRequest) {
         setState(() {
           _loadFailed = true;
           _isLoading = false;
+          // The error view takes the map's place; Retry builds a new one.
+          _googleMapController = null;
+          _isMapCreated = false;
         });
       }
     }
@@ -643,9 +655,9 @@ class MapPageState extends State<MapPage>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          l10n?.locationPermissionDenied ??
-              'Location access denied. Enable it in Settings > Privacy > '
-                  'Location Services.',
+          result.status == LocationStatus.error
+              ? l10n!.locationNotFound
+              : l10n!.locationPermissionDenied,
         ),
         backgroundColor: AppColors.warning,
       ),
@@ -1032,11 +1044,27 @@ class MapPageState extends State<MapPage>
 
   Future<void> _searchCoveredStates(String query) async {
     final center = _mapCenter ?? LatLng(_currentLatitude, _currentLongitude);
-    final results = await _facilityRepository.searchFacilities(
-      query,
-      latitude: center.latitude,
-      longitude: center.longitude,
-    );
+    final List<Facility> results;
+    try {
+      results = await _facilityRepository.searchFacilities(
+        query,
+        latitude: center.latitude,
+        longitude: center.longitude,
+      );
+    } catch (e, stackTrace) {
+      ErrorReporter.instance.report(
+        e,
+        stackTrace,
+        context: 'MapPage._searchCoveredStates',
+      );
+      if (!mounted || _searchController.text.trim() != query) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.mapLoadFailed)),
+        );
+      return;
+    }
     // The person kept typing (or cleared it): this answer is for old words.
     if (!mounted || _searchController.text.trim() != query) return;
     final favoriteIds = _facilityProvider.favoriteIds;

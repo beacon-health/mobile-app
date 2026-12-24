@@ -1,9 +1,9 @@
-import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/features/map/data/supabase_facility_service.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 
 /// Abstract interface for facility data access, kept as a seam so the Supabase
-/// implementation can be swapped (e.g. for an offline cache).
+/// implementation can be swapped (e.g. for an offline cache). Every method
+/// throws when the data can't be read.
 abstract class FacilityRepositoryBase {
   Future<List<Facility>> loadFacilities();
 
@@ -33,8 +33,9 @@ abstract class FacilityRepositoryBase {
   Future<Facility?> getFacilityById(String id);
 }
 
-/// Facility data from Supabase. Every method degrades to an empty result
-/// rather than throwing; failures still reach [ErrorReporter].
+/// Facility data from Supabase. Failures reach the caller, who reports them
+/// and says so on screen: an empty list means there is nothing there, never
+/// that the question couldn't be asked.
 class FacilityRepository implements FacilityRepositoryBase {
   FacilityRepository({SupabaseFacilityService? service})
       : _service = service ?? SupabaseFacilityService();
@@ -43,29 +44,10 @@ class FacilityRepository implements FacilityRepositoryBase {
 
   static const double _milesToKm = 1.60934;
 
-  /// Runs [operation], returning [fallback] and reporting if it throws.
-  Future<T> _guard<T>(
-    String context,
-    Future<T> Function() operation,
-    T fallback,
-  ) async {
-    try {
-      return await operation();
-    } catch (e, stackTrace) {
-      ErrorReporter.instance.report(
-        e,
-        stackTrace,
-        context: 'FacilityRepository.$context',
-      );
-      return fallback;
-    }
-  }
-
   /// A capped page with no proximity filter. Real queries should use
   /// [loadFacilitiesWithDistance]; this only satisfies the interface.
   @override
-  Future<List<Facility>> loadFacilities() =>
-      _guard('loadFacilities', () => _service.searchFacilities(''), const []);
+  Future<List<Facility>> loadFacilities() => _service.searchFacilities('');
 
   @override
   Future<List<Facility>> loadFacilitiesWithDistance({
@@ -73,14 +55,10 @@ class FacilityRepository implements FacilityRepositoryBase {
     required double longitude,
     required double radiusMiles,
   }) =>
-      _guard(
-        'loadFacilitiesWithDistance',
-        () => _service.getFacilitiesNearLocation(
-          latitude: latitude,
-          longitude: longitude,
-          radiusKm: radiusMiles * _milesToKm,
-        ),
-        const [],
+      _service.getFacilitiesNearLocation(
+        latitude: latitude,
+        longitude: longitude,
+        radiusKm: radiusMiles * _milesToKm,
       );
 
   @override
@@ -89,14 +67,10 @@ class FacilityRepository implements FacilityRepositoryBase {
     required double longitude,
     double radiusInKm = 50.0,
   }) =>
-      _guard(
-        'loadFacilitiesNearLocation',
-        () => _service.getFacilitiesNearLocation(
-          latitude: latitude,
-          longitude: longitude,
-          radiusKm: radiusInKm,
-        ),
-        const [],
+      _service.getFacilitiesNearLocation(
+        latitude: latitude,
+        longitude: longitude,
+        radiusKm: radiusInKm,
       );
 
   /// Returns a single-shot stream wrapping [loadFacilities] (bounded slice).
@@ -114,29 +88,18 @@ class FacilityRepository implements FacilityRepositoryBase {
     double? longitude,
     double? radiusMiles,
   }) =>
-      _guard(
-        'searchFacilities',
-        () => _service.searchFacilities(
-          query,
-          latitude: latitude,
-          longitude: longitude,
-          radiusKm: radiusMiles == null ? null : radiusMiles * _milesToKm,
-        ),
-        const [],
+      _service.searchFacilities(
+        query,
+        latitude: latitude,
+        longitude: longitude,
+        radiusKm: radiusMiles == null ? null : radiusMiles * _milesToKm,
       );
 
   /// Gets multiple facilities by ID (used for region-independent Favorites).
   @override
-  Future<List<Facility>> getFacilitiesByIds(List<String> ids) => _guard(
-        'getFacilitiesByIds',
-        () => _service.getFacilitiesByIds(ids),
-        const [],
-      );
+  Future<List<Facility>> getFacilitiesByIds(List<String> ids) =>
+      _service.getFacilitiesByIds(ids);
 
   @override
-  Future<Facility?> getFacilityById(String id) => _guard(
-        'getFacilityById',
-        () => _service.getFacilityById(id),
-        null,
-      );
+  Future<Facility?> getFacilityById(String id) => _service.getFacilityById(id);
 }

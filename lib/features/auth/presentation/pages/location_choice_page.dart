@@ -43,6 +43,11 @@ class _LocationChoicePageState extends State<LocationChoicePage> {
     setState(() => _isResolvingLocation = false);
     if (granted) {
       finishLocationOnboarding(context);
+    } else if (result.status == LocationStatus.error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.locationNotFound)),
+      );
+      _goToZipEntry();
     } else {
       _goToZipEntry(locationOff: true);
     }

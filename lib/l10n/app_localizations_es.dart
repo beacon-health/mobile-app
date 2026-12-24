@@ -286,6 +286,36 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se encontró ese código postal. Inténtalo de nuevo.';
 
   @override
+  String get settingsZipCheckFailed =>
+      'No se pudo buscar ese código postal. Revisa el número y tu conexión, e inténtalo de nuevo.';
+
+  @override
+  String get commonCheckConnection =>
+      'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get homeFavoritesLoadFailed => 'No se pudieron cargar tus favoritos';
+
+  @override
+  String get ratingsLoadFailed => 'No se pudieron cargar tus calificaciones';
+
+  @override
+  String get requestsLoadFailed => 'No se pudieron cargar tus solicitudes';
+
+  @override
+  String get requestStatusPending => 'Pendiente';
+
+  @override
+  String get requestStatusApproved => 'Aprobada';
+
+  @override
+  String get requestStatusRejected => 'No aprobada';
+
+  @override
+  String get locationNotFound =>
+      'No se pudo encontrar tu ubicación. Inténtalo de nuevo o usa un código postal.';
+
+  @override
   String get ratingsEmptyTitle => 'Aún no has calificado ningún centro.';
 
   @override

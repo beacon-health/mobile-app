@@ -1,5 +1,7 @@
+import 'package:beacon_app/core/services/facility_feedback_service.dart';
 import 'package:beacon_app/core/services/facility_request_service.dart';
 import 'package:beacon_app/core/widgets/tag_chip.dart';
+import 'package:beacon_app/features/settings/presentation/pages/my_ratings_page.dart';
 import 'package:beacon_app/features/settings/presentation/pages/my_requests_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,9 +12,17 @@ class _FakeRequests extends FacilityRequestService {
   _FakeRequests(this.entries);
 
   final List<FacilityRequestEntry> entries;
+  bool offline = false;
 
   @override
-  Future<List<FacilityRequestEntry>> getMine() async => entries;
+  Future<List<FacilityRequestEntry>> getMine() async =>
+      offline ? throw Exception('offline') : entries;
+}
+
+class _OfflineRatings extends FacilityFeedbackService {
+  @override
+  Future<List<FacilityFeedbackEntry>> getMine() async =>
+      throw Exception('offline');
 }
 
 void main() {
@@ -77,8 +87,35 @@ void main() {
       ),
     ]);
 
-    expect(find.widgetWithText(TagChip, 'approved'), findsOneWidget);
-    expect(find.widgetWithText(TagChip, 'rejected'), findsOneWidget);
+    expect(find.widgetWithText(TagChip, 'Approved'), findsOneWidget);
+    expect(find.widgetWithText(TagChip, 'Not approved'), findsOneWidget);
+  });
+
+  testWidgets('a failed load says so, and Retry loads them', (tester) async {
+    final requests = _FakeRequests(const [
+      FacilityRequestEntry(
+        facilityName: 'A',
+        status: 'approved',
+        requestType: 'new',
+      ),
+    ])
+      ..offline = true;
+    await pumpThemed(tester, MyRequestsPage(requestService: requests));
+
+    expect(find.text("Couldn't load your requests"), findsOneWidget);
+    expect(find.text('No requests yet'), findsNothing);
+
+    requests.offline = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('A'), findsOneWidget);
+  });
+
+  testWidgets('Your ratings says so too', (tester) async {
+    await pumpThemed(tester, MyRatingsPage(feedbackService: _OfflineRatings()));
+
+    expect(find.text("Couldn't load your ratings"), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets('with no requests, invites one', (tester) async {

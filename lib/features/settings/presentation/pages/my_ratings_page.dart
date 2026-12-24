@@ -12,17 +12,23 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 /// The user's submitted ratings, editable in place. Rows store only a
 /// `facility_id`, so names are resolved by id from the view.
 class MyRatingsPage extends StatefulWidget {
-  const MyRatingsPage({super.key});
+  const MyRatingsPage({super.key, this.feedbackService});
+
+  /// Where the ratings come from. Defaults to the real service; tests pass
+  /// one that answers without a database.
+  final FacilityFeedbackService? feedbackService;
 
   @override
   State<MyRatingsPage> createState() => _MyRatingsPageState();
 }
 
 class _MyRatingsPageState extends State<MyRatingsPage> {
-  final FacilityFeedbackService _feedbackService = FacilityFeedbackService();
+  late final FacilityFeedbackService _feedbackService =
+      widget.feedbackService ?? FacilityFeedbackService();
   final SupabaseFacilityService _facilityService = SupabaseFacilityService();
 
   bool _loading = true;
+  bool _failed = false;
   List<FacilityFeedbackEntry> _entries = const [];
 
   /// facility_id → resolved facility (for display + the edit dialog).
@@ -44,6 +50,7 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
       setState(() {
         _entries = entries;
         _facilitiesById = {for (final f in facilities) f.id: f};
+        _failed = false;
         _loading = false;
       });
     } catch (e, stackTrace) {
@@ -53,7 +60,10 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
         context: 'MyRatingsPage._load',
       );
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() {
+        _failed = true;
+        _loading = false;
+      });
     }
   }
 
@@ -89,8 +99,8 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _load,
-              child: _entries.isEmpty
-                  ? _buildEmptyState()
+              child: _failed || _entries.isEmpty
+                  ? _buildMessage(_failed ? _failedState() : _emptyState())
                   : ListView.separated(
                       itemCount: _entries.length,
                       separatorBuilder: (_, __) => const Divider(height: 1),
@@ -145,20 +155,30 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _emptyState() => EmptyState(
+        icon: Icons.thumbs_up_down_outlined,
+        title: AppLocalizations.of(context)!.ratingsEmptyTitle,
+        message: AppLocalizations.of(context)!.ratingsEmptyHint,
+      );
+
+  Widget _failedState() => EmptyState(
+        icon: Icons.cloud_off_outlined,
+        title: AppLocalizations.of(context)!.ratingsLoadFailed,
+        message: AppLocalizations.of(context)!.commonCheckConnection,
+        action: FilledButton(
+          onPressed: _load,
+          child: Text(AppLocalizations.of(context)!.mapRetry),
+        ),
+      );
+
+  Widget _buildMessage(Widget message) {
     // Wrapped in a scroll view so RefreshIndicator still works when empty.
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Center(
-            child: EmptyState(
-              icon: Icons.thumbs_up_down_outlined,
-              title: AppLocalizations.of(context)!.ratingsEmptyTitle,
-              message: AppLocalizations.of(context)!.ratingsEmptyHint,
-            ),
-          ),
+          child: Center(child: message),
         ),
       ),
     );
