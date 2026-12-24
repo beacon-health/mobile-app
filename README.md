@@ -331,10 +331,10 @@ the first pin, because signing in or out replaces the whole shell mid-loop.
 
 **Sign-in providers by platform:** Sign in with Apple, then Sign in with
 Google on iOS (Apple first, the option the App Store asks to see beside any
-other); Sign in with Google alone on Android; Google, then Apple, on the web.
-`nativeSignInProvidersFor` is the
-only place the rule lives (unit-tested), and every sign-in surface uses
-`NativeSignInButtons`. Supabase links an Apple and a Google sign-in with the
+other); Sign in with Google alone on Android; Google, then Apple, on the web
+(Apple only once `appleWebSignInReady` says its web setup is done).
+`nativeSignInProvidersFor` is the only place the rule lives (unit-tested), and
+every sign-in surface uses `NativeSignInButtons`. Supabase links an Apple and a Google sign-in with the
 same verified email into one account; someone who chose Apple's "Hide My
 Email" gets a second account if they later use Google.
 
