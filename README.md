@@ -352,7 +352,9 @@ dart format .                         # CI fails on unformatted code
 ```
 
 **Linting** is `very_good_analysis` with a few rules relaxed in
-`analysis_options.yaml`. Note that `require_trailing_commas` is **off**: it
+`analysis_options.yaml`, and the analyzer's strict type checks are on: spell
+out a type it can't work out (`void Function(String)`, `Future<void>.delayed`).
+Note that `require_trailing_commas` is **off**: it
 fights Dart 3.7+'s "tall style" formatter, which owns line breaking.
 
 ### Design system
@@ -445,7 +447,7 @@ render widgets with the real theme, localizations, and providers.
   back button.
 - **Signed-in services** that read the Supabase session directly are tested
   over `FakeSupabase` (`test/helpers/fake_supabase.dart`), a real client whose
-  server is a function in the test.
+  server is a function in the test: account deletion, settings sync, favorites.
 - **Guard tests** fail CI on drift that no build catches:
   `test/core/config/platform_config_test.dart` (native manifest and plist
   entries the Dart code relies on), `test/l10n_lint_test.dart` (the three ARB

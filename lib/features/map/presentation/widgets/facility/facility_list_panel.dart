@@ -26,11 +26,12 @@ class FacilityListPanel extends StatelessWidget {
   /// covered states, rather than what's on screen.
   final bool isShowingSearchResults;
   final String? expandedFacilityId;
-  final Function(String) onToggleFacilityExpansion;
-  final Function(String) onToggleFavorite;
+  final void Function(String) onToggleFacilityExpansion;
+  final void Function(String) onToggleFavorite;
   final Future<void> Function(String) onLaunchUrl;
   final Widget Function(String?) buildCategoryIcon;
-  final Function(bool isPanelOpen, bool isFullyExpanded)? onPanelStateChange;
+  final void Function(bool isPanelOpen, bool isFullyExpanded)?
+      onPanelStateChange;
 
   /// Opens the "request a facility" flow from the empty state ("Can't find a
   /// facility? Submit a request to add one").
