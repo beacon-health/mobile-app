@@ -19,6 +19,9 @@ class MapConstants {
   static const double panelMinHeight = 80.0;
   static const double panelDefaultHeightRatio = 0.30;
 
+  /// Share of the height the map takes when the list has the rest, below it.
+  static const double mapAboveListHeightRatio = 0.45;
+
   /// Collapsed height of the single-facility card, as a fraction of screen
   /// height. Expanded height is computed to stop below the search/filter bars.
   static const double singleCardDefaultHeightRatio = 0.45;

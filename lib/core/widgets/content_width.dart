@@ -21,6 +21,9 @@ class ContentWidth extends StatelessWidget {
   /// For a short form or a few buttons, which look lost any wider.
   static const double form = 480;
 
+  /// For a page that puts two columns beside each other in a wide window.
+  static const double twoColumns = 960;
+
   final double maxWidth;
   final Widget child;
 

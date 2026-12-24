@@ -201,7 +201,7 @@ void main() {
         expect(map.camera, camera, reason: next.name);
         expect(selectedTab(tester), NavTab.map, reason: next.name);
       }
-      expect(maps.maps, hasLength(2), reason: 'Home and Map, neither rebuilt');
+      expect(maps.tabMaps, hasLength(1), reason: 'the Map was not rebuilt');
     },
     variant: onIPhone,
   );

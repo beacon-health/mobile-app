@@ -26,8 +26,16 @@ class FacilityCard extends StatefulWidget {
   final Future<void> Function(String) onLaunchUrl;
   final bool showExpandButton;
 
+  /// Whether a row grows to show its details. Where they open in the list's
+  /// stead, its arrow points sideways instead of down.
+  final bool opensInPlace;
+
   /// Opens the page with everything else about the facility.
   final VoidCallback onViewDetails;
+
+  /// Everything else about the facility, shown here in place of the button
+  /// that calls [onViewDetails]. For a card with a pane to itself.
+  final Widget? details;
 
   /// Where distances are measured from: the person's location or ZIP code.
   /// Null until they have given one; the city stands in for the distance.
@@ -58,7 +66,9 @@ class FacilityCard extends StatefulWidget {
     required this.buildCategoryIcon,
     required this.onLaunchUrl,
     required this.onViewDetails,
+    this.details,
     this.showExpandButton = true,
+    this.opensInPlace = true,
     this.origin,
     this.unconfirmed = const [],
     this.margin,
@@ -226,7 +236,7 @@ class _FacilityCardState extends State<FacilityCard> {
         Semantics(
           container: true,
           button: true,
-          expanded: widget.isExpanded,
+          expanded: widget.opensInPlace ? widget.isExpanded : null,
           onTapHint:
               widget.isExpanded ? l10n.cardHideDetails : l10n.cardShowDetails,
           // GestureDetector, not InkWell — an InkWell ripple would fire
@@ -253,9 +263,11 @@ class _FacilityCardState extends State<FacilityCard> {
                       end: (AppSizes.minTouchTarget - AppIconSize.lg) / 2,
                       child: ExcludeSemantics(
                         child: Icon(
-                          widget.isExpanded
-                              ? Icons.expand_less
-                              : Icons.expand_more,
+                          !widget.opensInPlace
+                              ? Icons.chevron_right
+                              : widget.isExpanded
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
                           size: AppIconSize.lg,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -340,22 +352,23 @@ class _FacilityCardState extends State<FacilityCard> {
             onLaunchUrl: widget.onLaunchUrl,
           ),
           const SizedBox(height: AppSpacing.md),
-          OutlinedButton(
-            onPressed: widget.onViewDetails,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    AppLocalizations.of(context)!.cardViewMoreDetails,
-                    textAlign: TextAlign.center,
-                  ),
+          widget.details ??
+              OutlinedButton(
+                onPressed: widget.onViewDetails,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        AppLocalizations.of(context)!.cardViewMoreDetails,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    const Icon(Icons.chevron_right, size: AppIconSize.md),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                const Icon(Icons.chevron_right, size: AppIconSize.md),
-              ],
-            ),
-          ),
+              ),
         ],
       ),
     );

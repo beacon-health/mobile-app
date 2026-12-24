@@ -1,4 +1,5 @@
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/core/utils/window_size.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
 import 'package:beacon_app/core/widgets/drag_handle.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
@@ -281,42 +282,66 @@ class FacilityListPanel extends StatelessWidget {
                       : totalMatches > 0
                           ? _buildNothingInView(context)
                           : _buildEmptyState(context))
-                  : ListView.builder(
-                      controller: scrollController,
-                      physics: isFullyExpanded
-                          ? const ClampingScrollPhysics(
-                              parent: AlwaysScrollableScrollPhysics(),
-                            )
-                          : const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.only(
-                        top: AppSpacing.sm,
-                        bottom: MapConstants.listBottomInset,
-                      ),
-                      itemCount: facilities.length,
-                      itemBuilder: (context, index) {
-                        final facility = facilities[index];
-                        final isExpanded = facility.id == expandedFacilityId;
-                        return FacilityCard(
-                          facility: facility,
-                          isExpanded: isExpanded,
-                          onToggleExpand: () =>
-                              onToggleFacilityExpansion(facility.id),
-                          onToggleFavorite: () => onToggleFavorite(facility.id),
-                          onLaunchUrl: onLaunchUrl,
-                          buildCategoryIcon: buildCategoryIcon,
-                          onViewDetails: () => onViewDetails(facility),
-                          origin: origin,
-                          unconfirmed: FacilityFilterService.unconfirmed(
-                            facility,
-                            preferences,
-                          ),
-                        );
-                      },
-                    ),
+                  : _buildRows(context),
         ),
       ),
     );
   }
+
+  Widget _buildRows(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          // Every row is closed here: beside or under the map, a place opens
+          // in the list's stead.
+          final columns = isSidePane &&
+                  constraints.maxWidth >= twoColumnWidth &&
+                  MediaQuery.textScalerOf(context).scale(1) <= 1.3
+              ? 2
+              : 1;
+          return ListView.builder(
+            controller: scrollController,
+            physics: isFullyExpanded
+                ? const ClampingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  )
+                : const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(
+              top: AppSpacing.sm,
+              bottom: MapConstants.listBottomInset,
+            ),
+            itemCount: (facilities.length / columns).ceil(),
+            itemBuilder: (context, index) {
+              if (columns == 1) return _buildRow(facilities[index]);
+              final first = index * columns;
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = first; i < first + columns; i++)
+                      Expanded(
+                        child: i < facilities.length
+                            ? _buildRow(facilities[i])
+                            : const SizedBox(),
+                      ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      );
+
+  Widget _buildRow(Facility facility) => FacilityCard(
+        facility: facility,
+        isExpanded: facility.id == expandedFacilityId,
+        opensInPlace: !isSidePane,
+        onToggleExpand: () => onToggleFacilityExpansion(facility.id),
+        onToggleFavorite: () => onToggleFavorite(facility.id),
+        onLaunchUrl: onLaunchUrl,
+        buildCategoryIcon: buildCategoryIcon,
+        onViewDetails: () => onViewDetails(facility),
+        origin: origin,
+        unconfirmed: FacilityFilterService.unconfirmed(facility, preferences),
+      );
 
   /// Short enough that Retry shows without scrolling in the list's default
   /// height on a phone.
