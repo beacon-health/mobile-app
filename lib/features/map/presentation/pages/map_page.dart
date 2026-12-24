@@ -36,6 +36,7 @@ import 'package:beacon_app/features/map/presentation/widgets/filters/components/
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
 import 'package:beacon_app/features/map/presentation/widgets/markers/marker_icon_factory.dart';
 import 'package:beacon_app/features/map/presentation/widgets/search/facility_search.dart';
+import 'package:beacon_app/features/map/presentation/widgets/search/search_pill.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/map/utils/map_geometry.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -1195,6 +1196,18 @@ class MapPageState extends State<MapPage>
     _filterFacilities();
   }
 
+  /// Puts the cursor in the search bar, with whatever was open put away.
+  /// Called when the user taps the search bar on Home. An earlier search
+  /// stays, selected, so typing replaces it.
+  void startSearch() {
+    _backToList();
+    _searchController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _searchController.text.length,
+    );
+    _searchFocusNode.requestFocus();
+  }
+
   /// Centers the map on [facility] and shows its detail card. Called when the
   /// user taps a facility in the Home Favorites list — works even when the
   /// facility isn't in the current region, since we pass the full object.
@@ -1729,27 +1742,20 @@ class MapPageState extends State<MapPage>
   }
 
   Widget _buildSearchBar() {
-    return Container(
-      margin: const EdgeInsets.symmetric(
+    return Padding(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadii.pillAll,
-        boxShadow: AppShadows.raised,
-      ),
-      child: FacilitySearch(
-        controller: _searchController,
-        focusNode: _searchFocusNode,
-        onChanged: _onSearchChanged,
-        onClear: _onSearchChanged,
-        onUseMyLocation: _useMyLocation,
-        isLocatingUser: _isLocatingUser,
+      child: SearchPill(
+        child: FacilitySearch(
+          controller: _searchController,
+          focusNode: _searchFocusNode,
+          onChanged: _onSearchChanged,
+          onClear: _onSearchChanged,
+          onUseMyLocation: _useMyLocation,
+          isLocatingUser: _isLocatingUser,
+        ),
       ),
     );
   }

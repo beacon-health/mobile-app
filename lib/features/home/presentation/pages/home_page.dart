@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
@@ -6,6 +7,7 @@ import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/core/utils/window_size.dart';
 import 'package:beacon_app/core/widgets/beacon_logo.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
@@ -19,6 +21,7 @@ import 'package:beacon_app/features/map/presentation/providers/facility_provider
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
 import 'package:beacon_app/features/map/presentation/services/map_style_service.dart';
 import 'package:beacon_app/features/map/presentation/widgets/markers/marker_icon_factory.dart';
+import 'package:beacon_app/features/map/presentation/widgets/search/search_pill.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -29,7 +32,10 @@ class HomePage extends StatefulWidget {
   final void Function(int, Facility?, {String? categoryFilter})?
       onNavigateToMap;
 
-  const HomePage({super.key, this.onNavigateToMap});
+  /// Opens the Map ready to type a search.
+  final VoidCallback? onSearch;
+
+  const HomePage({super.key, this.onNavigateToMap, this.onSearch});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -282,10 +288,79 @@ class _HomePageState extends State<HomePage>
     final l10n = AppLocalizations.of(context)!;
     final statusBarHeight = MediaQuery.of(context).padding.top;
     final isGuest = context.watch<GuestModeService>().isGuest;
-    Widget sectionTitle(String text) => Semantics(
-          header: true,
-          child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+    final layout = _HomeLayout.of(context);
+    // The preview's controller goes with the preview.
+    if (layout != _HomeLayout.oneColumn) _mapController = null;
+    final search = SearchPillButton(onTap: () => widget.onSearch?.call());
+
+    Widget section(String title, Widget body) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            body,
+          ],
         );
+    final recents =
+        section(l10n.homeRecentlyViewed, _buildRecentlyViewedSection());
+    final favorites = section(
+      l10n.homeFavorites,
+      _buildFavoritesSection(l10n, isGuest: isGuest),
+    );
+
+    // The map cutout is only for a phone: a larger window has the lists to
+    // show in its place, and the Map a tap away.
+    final sections = switch (layout) {
+      _HomeLayout.oneColumn => [
+          search,
+          const SizedBox(height: AppSpacing.md),
+          _buildMapPreview(l10n),
+          const SizedBox(height: AppSpacing.sm),
+          _buildCategoryGrid(l10n, columns: 3),
+          const SizedBox(height: AppSpacing.xl),
+          recents,
+          const SizedBox(height: AppSpacing.xl),
+          favorites,
+        ],
+      _HomeLayout.listsAbreast => [
+          search,
+          const SizedBox(height: AppSpacing.lg),
+          _buildCategoryGrid(l10n, columns: 3, minHeight: _tallTileMinHeight),
+          const SizedBox(height: AppSpacing.xl),
+          _abreast(recents, favorites),
+        ],
+      _HomeLayout.twoColumns => [
+          _abreast(
+            section(
+              l10n.homeGreeting,
+              Column(
+                children: [
+                  search,
+                  const SizedBox(height: AppSpacing.lg),
+                  _buildCategoryGrid(
+                    l10n,
+                    columns: 2,
+                    minHeight: _tallTileMinHeight,
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              children: [
+                recents,
+                const SizedBox(height: AppSpacing.xl),
+                favorites,
+              ],
+            ),
+          ),
+        ],
+    };
 
     return Scaffold(
       // One page-level scroll view avoids nested-scroll conflicts between
@@ -293,27 +368,27 @@ class _HomePageState extends State<HomePage>
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
         child: ContentWidth(
+          maxWidth: layout == _HomeLayout.oneColumn
+              ? ContentWidth.reading
+              : ContentWidth.twoColumns,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: statusBarHeight + AppSpacing.sm),
+              SizedBox(
+                height: statusBarHeight +
+                    (layout == _HomeLayout.oneColumn
+                        ? AppSpacing.sm
+                        : AppSpacing.xxl),
+              ),
               const Center(
                 child: BeaconLogo(height: AppSizes.logoCompact),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              sectionTitle(l10n.homeGreeting),
-              const SizedBox(height: AppSpacing.md),
-              _buildMapPreview(l10n),
-              const SizedBox(height: AppSpacing.sm),
-              _buildCategoryGrid(l10n),
-              const SizedBox(height: AppSpacing.xl),
-              sectionTitle(l10n.homeRecentlyViewed),
-              const SizedBox(height: AppSpacing.md),
-              _buildRecentlyViewedSection(),
-              const SizedBox(height: AppSpacing.xl),
-              sectionTitle(l10n.homeFavorites),
-              const SizedBox(height: AppSpacing.md),
-              _buildFavoritesSection(l10n, isGuest: isGuest),
+              SizedBox(
+                height: layout == _HomeLayout.oneColumn
+                    ? AppSpacing.lg
+                    : AppSpacing.xxl,
+              ),
+              ...sections,
               const SizedBox(height: AppSpacing.lg),
             ],
           ),
@@ -322,9 +397,21 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  /// Height of the map preview, and the least a quick-action tile stands.
-  static const double _mapPreviewHeight = 120;
+  /// Two halves of a larger window, each starting at the top.
+  Widget _abreast(Widget start, Widget end) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: start),
+          const SizedBox(width: AppSpacing.xxl),
+          Expanded(child: end),
+        ],
+      );
+
+  /// Height of the map preview, and the least a quick-action tile stands: on
+  /// a phone, and where there is room for a taller one.
+  static const double _mapPreviewHeight = 104;
   static const double _tileMinHeight = 76;
+  static const double _tallTileMinHeight = 104;
 
   /// The map as a button: a live preview with an "Open map" label, so it
   /// reads as something to tap and has a name for screen readers.
@@ -420,12 +507,17 @@ class _HomePageState extends State<HomePage>
   /// The six quick actions. Driven off the shared taxonomy so labels, icons,
   /// and the resulting map filter stay in sync with the markers.
   ///
-  /// Three across at ordinary text sizes; fewer as the text grows, so a label
-  /// gets the width it needs instead of breaking mid-word.
-  Widget _buildCategoryGrid(AppLocalizations l10n) {
+  /// At most [columns] across at ordinary text sizes; fewer as the text grows,
+  /// so a label gets the width it needs instead of breaking mid-word.
+  Widget _buildCategoryGrid(
+    AppLocalizations l10n, {
+    required int columns,
+    double minHeight = _tileMinHeight,
+  }) {
     final brightness = Theme.of(context).brightness;
     final textScale = MediaQuery.textScalerOf(context).scale(100) / 100;
-    final columns = textScale < 1.25 ? 3 : (textScale < 1.8 ? 2 : 1);
+    final fitting = textScale < 1.25 ? 3 : (textScale < 1.8 ? 2 : 1);
+    final across = math.min(columns, fitting);
     final actions = [
       for (final group in FacilityCategories.quickActionGroups)
         _QuickAction(
@@ -438,18 +530,18 @@ class _HomePageState extends State<HomePage>
 
     return Column(
       children: [
-        for (var start = 0; start < actions.length; start += columns) ...[
+        for (var start = 0; start < actions.length; start += across) ...[
           if (start > 0) const SizedBox(height: AppSpacing.sm),
           // Tiles in a row share the height of the tallest label.
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = start; i < start + columns; i++) ...[
+                for (var i = start; i < start + across; i++) ...[
                   if (i > start) const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: i < actions.length
-                        ? _buildCategoryButton(actions[i])
+                        ? _buildCategoryButton(actions[i], minHeight)
                         : const SizedBox.shrink(),
                   ),
                 ],
@@ -461,7 +553,7 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  Widget _buildCategoryButton(_QuickAction action) {
+  Widget _buildCategoryButton(_QuickAction action, double minHeight) {
     final theme = Theme.of(context);
     return Material(
       color: action.color.tint,
@@ -470,7 +562,7 @@ class _HomePageState extends State<HomePage>
       child: InkWell(
         onTap: () => _navigateToMapWithCategory(action.category),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: _tileMinHeight),
+          constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.xs,
@@ -745,6 +837,28 @@ class _HomePageState extends State<HomePage>
         );
       },
     );
+  }
+}
+
+/// How Home uses the window.
+enum _HomeLayout {
+  /// A phone, or an open iPhone Duo held upright.
+  oneColumn,
+
+  /// A tablet held upright: the two lists share the width.
+  listsAbreast,
+
+  /// A computer, or anything on its side: finding on the left, returning on
+  /// the right.
+  twoColumns;
+
+  static _HomeLayout of(BuildContext context) {
+    // Large text needs the whole width.
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) return oneColumn;
+    if (isWideWindow(context)) return twoColumns;
+    return MediaQuery.sizeOf(context).width >= twoColumnWidth
+        ? listsAbreast
+        : oneColumn;
   }
 }
 

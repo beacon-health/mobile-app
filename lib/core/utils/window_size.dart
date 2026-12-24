@@ -11,6 +11,10 @@ const double wideWindowWidth = 840;
 /// held upright. No closed phone is this wide unless it is on its side.
 const double mediumWindowWidth = 600;
 
+/// From this width up, a list has room for two columns. An iPad held upright
+/// has it; an open iPhone Duo held upright doesn't.
+const double twoColumnWidth = 720;
+
 /// Shorter than this, as a phone on its side is, a window can't stack things:
 /// a map above a list would leave too little of either.
 const double tallWindowHeight = 600;

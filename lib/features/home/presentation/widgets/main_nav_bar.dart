@@ -77,6 +77,13 @@ class _MainNavBarState extends State<MainNavBar> {
     }
   }
 
+  void _handleSearch() {
+    _openTab(NavTab.map);
+    Future.delayed(MapConstants.navSettleDelay, () {
+      _mapPageKey.currentState?.startSearch();
+    });
+  }
+
   /// A back press the system did not act on, because [PopScope] below said it
   /// couldn't. The tabs share one page, so going "back one step" is ours to
   /// define: first whatever is open on the map, then the Home tab.
@@ -161,6 +168,7 @@ class _MainNavBarState extends State<MainNavBar> {
                 HomePage(
                   key: const PageStorageKey('home_page'),
                   onNavigateToMap: _handleNavigateToMap,
+                  onSearch: _handleSearch,
                 ),
                 if (_isMapBuilt)
                   _MapPageWrapper(key: _mapPageKey)
@@ -298,6 +306,8 @@ class _MapPageWrapperState extends State<_MapPageWrapper> {
   void filterByCategory(String category) {
     _mapPageKey.currentState?.filterByCategory(category);
   }
+
+  void startSearch() => _mapPageKey.currentState?.startSearch();
 
   void recenterOnUserLocation() {
     _mapPageKey.currentState?.recenterOnUserLocation();
