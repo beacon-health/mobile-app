@@ -376,6 +376,9 @@
     }
   },
   "cardWebsite": "Sitio web",
+  "cardShare": "Compartir",
+  "shareCopied": "Datos del lugar copiados",
+  "shareFailed": "No se pudo compartir. Inténtalo de nuevo.",
   "cardSave": "Guardar {name}",
   "@cardSave": {
     "placeholders": {

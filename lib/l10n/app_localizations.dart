@@ -1675,6 +1675,24 @@ abstract class AppLocalizations {
   /// **'Website'**
   String get cardWebsite;
 
+  /// No description provided for @cardShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get cardShare;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Details copied'**
+  String get shareCopied;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t share this. Please try again.'**
+  String get shareFailed;
+
   /// No description provided for @cardSave.
   ///
   /// In en, this message translates to:

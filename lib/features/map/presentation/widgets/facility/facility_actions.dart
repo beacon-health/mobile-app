@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:beacon_app/core/services/facility_share_service.dart';
 import 'package:beacon_app/core/services/map_launcher_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/phone_format.dart';
@@ -5,10 +8,10 @@ import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Directions, Call, Website — what people came for, directly under the
-/// name rather than below the fold. Call and Website appear only when the
-/// facility has them. Side by side at ordinary text sizes; stacked once the
-/// labels would no longer fit.
+/// Directions, Call, Website, Share — what people came for, directly under
+/// the name rather than below the fold. Call and Website appear only when the
+/// facility has them. Side by side where every label fits on its line, in rows
+/// of two where it doesn't, and stacked at large text sizes.
 class FacilityActions extends StatelessWidget {
   const FacilityActions({
     super.key,
@@ -111,6 +114,18 @@ class FacilityActions extends StatelessWidget {
           ),
           child: label(Icons.language, l10n.cardWebsite),
         ),
+      // Its own context, so the share sheet can point at the button.
+      Builder(
+        builder: (context) => OutlinedButton(
+          onPressed: () => FacilityShareService.share(context, facility),
+          style: OutlinedButton.styleFrom(
+            padding: padding,
+            minimumSize: minimumSize,
+            textStyle: textStyle,
+          ),
+          child: label(Icons.ios_share, l10n.cardShare),
+        ),
+      ),
     ];
 
     if (stacked) {
@@ -124,13 +139,67 @@ class FacilityActions extends StatelessWidget {
         ],
       );
     }
-    return Row(
-      children: [
-        for (final (index, action) in actions.indexed) ...[
-          if (index > 0) const SizedBox(width: AppSpacing.sm),
-          Expanded(child: action),
-        ],
+
+    final widestLabel = _widestWord(
+      context,
+      textStyle,
+      [
+        l10n.cardDirections,
+        if (hasPhone) l10n.cardCall,
+        if (hasWebsite) l10n.cardWebsite,
+        l10n.cardShare,
       ],
     );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        bool fits(double gap) {
+          final gaps = gap * (actions.length - 1);
+          final each = (constraints.maxWidth - gaps) / actions.length;
+          return each - padding.horizontal >= widestLabel;
+        }
+
+        if (fits(AppSpacing.sm)) return _row(actions, AppSpacing.sm);
+        if (fits(AppSpacing.xs)) return _row(actions, AppSpacing.xs);
+        final half = (actions.length / 2).ceil();
+        return Column(
+          children: [
+            _row(actions.sublist(0, half), AppSpacing.sm),
+            const SizedBox(height: AppSpacing.sm),
+            _row(actions.sublist(half), AppSpacing.sm),
+          ],
+        );
+      },
+    );
+  }
+
+  static Widget _row(List<Widget> actions, double gap) => Row(
+        children: [
+          for (final (index, action) in actions.indexed) ...[
+            if (index > 0) SizedBox(width: gap),
+            Expanded(child: action),
+          ],
+        ],
+      );
+
+  /// How wide the longest single word among [labels] is at the person's text
+  /// size. A label may wrap between words but never inside one.
+  static double _widestWord(
+    BuildContext context,
+    TextStyle? style,
+    List<String> labels,
+  ) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    var widest = 0.0;
+    for (final word in labels.expand((label) => label.split(' '))) {
+      painter
+        ..text = TextSpan(text: word, style: style)
+        ..layout();
+      widest = math.max(widest, painter.width);
+    }
+    painter.dispose();
+    return widest;
   }
 }

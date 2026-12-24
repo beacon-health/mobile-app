@@ -12,6 +12,7 @@ import 'package:beacon_app/features/map/presentation/services/location_service.d
 import 'package:beacon_app/features/map/presentation/services/url_launcher_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:duo_kit/duo_kit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -273,14 +274,16 @@ class _SettingsPageState extends State<SettingsPage> {
                 value: locationEnabled,
                 onChanged: (value) => _onUseMyLocationChanged(value, l10n),
               ),
-              const Divider(height: 1),
-              _valueTile(
-                icon: Icons.directions_outlined,
-                title: l10n.settingsDirectionsApp,
-                value:
-                    _preferredMapApp?.displayName ?? l10n.settingsAskEachTime,
-                onTap: _pickDirectionsApp,
-              ),
+              if (MapLauncherService.offersChoice(defaultTargetPlatform)) ...[
+                const Divider(height: 1),
+                _valueTile(
+                  icon: Icons.directions_outlined,
+                  title: l10n.settingsDirectionsApp,
+                  value:
+                      _preferredMapApp?.displayName ?? l10n.settingsAskEachTime,
+                  onTap: _pickDirectionsApp,
+                ),
+              ],
             ],
           ),
         ),
