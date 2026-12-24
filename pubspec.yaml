@@ -50,6 +50,7 @@ flutter:
     - assets/beacon-logo-dark.png
     - assets/google-g-logo.png
     - assets/map_styles/
+    - assets/zip_locations.bin
 
   # Bundled so iOS and Android render the same typeface (otherwise SF Pro vs
   # Roboto). Inter 4.1, SIL Open Font License — see assets/fonts/inter/OFL.txt.

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:beacon_app/core/utils/zip_locations.dart';
@@ -30,5 +31,27 @@ void main() {
 
   test('an empty list has nothing in it', () {
     expect(ZipLocations.find(Uint8List(0), '60601'), isNull);
+  });
+
+  group('the list that ships', () {
+    final shipped = File(ZipLocations.asset).readAsBytesSync();
+
+    void expectNear(String zip, double latitude, double longitude) {
+      final place = ZipLocations.find(shipped, zip);
+      expect(place, isNotNull, reason: zip);
+      expect(place!.latitude, closeTo(latitude, 0.1), reason: zip);
+      expect(place.longitude, closeTo(longitude, 0.1), reason: zip);
+    }
+
+    test('puts well-known ZIPs where they are', () {
+      expectNear('60601', 41.885, -87.622); // Chicago
+      expectNear('74103', 36.155, -95.995); // Tulsa
+      expectNear('00601', 18.181, -66.750); // Puerto Rico, a leading zero
+      expectNear('99501', 61.217, -149.876); // Anchorage
+    });
+
+    test("doesn't have PO box ZIPs, which the screen explains", () {
+      expect(ZipLocations.find(shipped, '60690'), isNull);
+    });
   });
 }
