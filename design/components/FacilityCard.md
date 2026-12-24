@@ -25,6 +25,10 @@ The core unit of the Map list: a short row that opens in place, the whole of the
   longest word won't fit, they take two rows of two; at 1.5× text and up they
   stack. Then Before you go; then
   "View more details", outlined and full width.
+- **In the list's place:** on tablets and computers the list stands beside or
+  under the map, and its rows end in a `chevron_right`. A tapped row or pin opens
+  there, under a "Back to list" text button: `--radius-xl` top corners, 640px at
+  most, with the details page's sections in place of "View more details".
 - **Before you go:** a `--color-card` card, `--radius-md`, `--shadow-card`,
   titled in `.text-title-large`. Under it, between dividers and only when there
   is something to list: You don't need, You'll need, Cost, Good to know, each in

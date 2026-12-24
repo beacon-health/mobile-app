@@ -10,7 +10,7 @@ void main() {
   setUp(mockPlatformServices);
 
   /// Opens the modal the way the map does and returns whatever it pops with.
-  Future<Map<String, dynamic>? Function()> openModal(
+  Future<FilterSelection? Function()> openModal(
     WidgetTester tester, {
     required bool isGuest,
     bool showFavoritesOnly = false,
@@ -18,14 +18,14 @@ void main() {
     VoidCallback? onLockedTap,
     int Function(FilterSelection)? resultCount,
   }) async {
-    Map<String, dynamic>? result;
+    FilterSelection? result;
     await pumpThemed(
       tester,
       Scaffold(
         body: Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              result = await showModalBottomSheet<Map<String, dynamic>>(
+              result = await showModalBottomSheet<FilterSelection>(
                 context: context,
                 isScrollControlled: true,
                 builder: (_) => FilterModal(
@@ -149,10 +149,10 @@ void main() {
 
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
-      expect(result()!['showOpenNowOnly'], isTrue);
-      expect(result()!['categories'], {'medical_clinic'});
+      expect(result()!.showOpenNowOnly, isTrue);
+      expect(result()!.categories, {'medical_clinic'});
       expect(
-        result()!['preferenceRequirements'],
+        result()!.preferenceRequirements,
         {PreferenceRequirement.noProofOfIncome: true},
       );
     });
@@ -168,7 +168,7 @@ void main() {
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
 
-      expect(result()!['showFavoritesOnly'], isFalse);
+      expect(result()!.showFavoritesOnly, isFalse);
     });
   });
 
@@ -181,7 +181,7 @@ void main() {
 
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
-      expect(result()!['showFavoritesOnly'], isTrue);
+      expect(result()!.showFavoritesOnly, isTrue);
     });
 
     testWidgets('preferences are switches under "Only show places that"',
@@ -199,8 +199,7 @@ void main() {
 
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
-      final preferences = result()!['preferenceRequirements']
-          as Map<PreferenceRequirement, bool?>;
+      final preferences = result()!.preferenceRequirements;
       expect(preferences[PreferenceRequirement.acceptsWalkins], isTrue);
     });
 
@@ -216,8 +215,7 @@ void main() {
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
 
-      final preferences = result()!['preferenceRequirements']
-          as Map<PreferenceRequirement, bool?>;
+      final preferences = result()!.preferenceRequirements;
       // Off means "no filter", never "must not".
       expect(preferences[PreferenceRequirement.acceptsWalkins], isNull);
     });

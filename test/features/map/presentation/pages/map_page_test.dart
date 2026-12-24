@@ -881,8 +881,10 @@ void main() {
         bool row = false,
         bool search = false,
         bool panel = false,
+        bool filters = false,
       }) =>
           mapBackTarget(
+            filtersOpen: filters,
             cardOpen: card,
             rowExpanded: row,
             hasSearchText: search,
@@ -901,6 +903,7 @@ void main() {
         target(panel: true, search: true, row: true, card: true),
         MapBackTarget.facilityCard,
       );
+      expect(target(card: true, filters: true), MapBackTarget.filters);
     });
   });
 }
