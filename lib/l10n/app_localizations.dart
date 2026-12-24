@@ -670,6 +670,12 @@ abstract class AppLocalizations {
   /// **'Check your connection, then try again.'**
   String get commonCheckConnection;
 
+  /// No description provided for @commonTooManySearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many searches in a short time. Wait a minute, then try again.'**
+  String get commonTooManySearches;
+
   /// No description provided for @homeFavoritesLoadFailed.
   ///
   /// In en, this message translates to:

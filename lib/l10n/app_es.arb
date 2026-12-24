@@ -102,6 +102,7 @@
   "settingsZipNotFoundError": "No se encontró ese código postal. Si es de un apartado postal, prueba con el de una dirección cercana.",
   "settingsZipCheckFailed": "No se pudo buscar ese código postal. Revisa el número y tu conexión, e inténtalo de nuevo.",
   "commonCheckConnection": "Revisa tu conexión e inténtalo de nuevo.",
+  "commonTooManySearches": "Demasiadas búsquedas en poco tiempo. Espera un minuto e inténtalo de nuevo.",
   "homeFavoritesLoadFailed": "No se pudieron cargar tus favoritos",
   "ratingsLoadFailed": "No se pudieron cargar tus calificaciones",
   "requestsLoadFailed": "No se pudieron cargar tus solicitudes",

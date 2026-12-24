@@ -296,6 +296,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonCheckConnection => '请检查网络连接，然后重试。';
 
   @override
+  String get commonTooManySearches => '短时间内搜索次数过多。请等一分钟后重试。';
+
+  @override
   String get homeFavoritesLoadFailed => '无法加载您的收藏';
 
   @override

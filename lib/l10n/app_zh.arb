@@ -102,6 +102,7 @@
   "settingsZipNotFoundError": "找不到该邮政编码。如果是邮政信箱的编码，请尝试附近街道地址的邮政编码。",
   "settingsZipCheckFailed": "无法查询该邮政编码。请检查号码和网络连接，然后重试。",
   "commonCheckConnection": "请检查网络连接，然后重试。",
+  "commonTooManySearches": "短时间内搜索次数过多。请等一分钟后重试。",
   "homeFavoritesLoadFailed": "无法加载您的收藏",
   "ratingsLoadFailed": "无法加载您的评价",
   "requestsLoadFailed": "无法加载您的请求",

@@ -19,6 +19,7 @@ import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
+import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/features/map/presentation/providers/map_facilities.dart';
@@ -1016,7 +1017,7 @@ class MapPageState extends State<MapPage>
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text(AppLocalizations.of(context)!.mapLoadFailed),
+              content: Text(_loadFailedMessage()),
             ),
           );
       case FacilitiesResult.loaded:
@@ -1503,6 +1504,15 @@ class MapPageState extends State<MapPage>
     await UrlLauncherService.launchUrlString(url, context);
   }
 
+  String _loadFailedMessage() {
+    final l10n = AppLocalizations.of(context)!;
+    return SearchLimitException.messageFor(
+      _facilities.lastError,
+      l10n,
+      otherwise: l10n.mapLoadFailed,
+    );
+  }
+
   Widget _buildError() {
     return Center(
       child: Column(
@@ -1515,8 +1525,9 @@ class MapPageState extends State<MapPage>
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            AppLocalizations.of(context)!.mapLoadFailed,
+            _loadFailedMessage(),
             style: Theme.of(context).textTheme.bodyLarge,
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.lg),
           ElevatedButton(

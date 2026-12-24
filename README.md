@@ -317,7 +317,8 @@ calls `ErrorReporter.instance.report(e, stack, context: 'WhereItHappened')`.
 Report bugs, not user choices: expected outcomes such as a declined location
 prompt, a phone with no Google account, an iPhone that won't open Google's
 sign-in page, or an offline session refresh return
-a status (or are dropped) instead of reaching Sentry. The deliberate exception
+a status (or are dropped) instead of reaching Sentry. One that has to be
+thrown implements `ExpectedFailure`, which `ErrorReporter` drops. The deliberate exception
 is `GoogleSignInService`, which on Android reports a Credential Manager
 `canceled` because configuration failures arrive with that same code; only
 its own "cancelled by the user" message is let through as a choice
@@ -397,14 +398,22 @@ Supabase Postgres with PostGIS. The app talks to:
 | `FCT_Supabase` | Facility master table (geocoded, `geom` + GiST index) |
 | `DM_Supabase_Eligibility` | Per-facility eligibility attributes |
 | `facility_last_checked` | When each listing was last checked (`last_checked_at`); the view and the RPC both return it |
-| `fct_supabase_full` | View joining the facility, eligibility, and last-checked tables — used for favorites, recently viewed, and single-facility lookups by id |
+| `fct_supabase_full` | View joining the facility, eligibility, and last-checked tables; its columns are what `facilities_by_ids` returns |
+| `facilities_by_ids(ids)` | Full records by id, up to 100 a call — favorites, ratings, recently viewed, and links to a place. Same state allow-list as `facilities_near` |
 | `facilities_near(...)` | PostGIS RPC — bounded, distance-sorted proximity search; enforces the state allow-list. Must return the same facility and eligibility columns as the view |
 | `search_facilities(q, lat, lng, max_results)` | Text search across every launched state (name, street, city, ZIP, `category_detail`), nearest `lat`/`lng` first. Same columns and state allow-list as `facilities_near`, plus `distance_m` |
-| `launched_states` | Allow-list of live states (`ALL` = nationwide). Enforced by the RPC and read by the app |
+| `launched_states` | Allow-list of live states (`ALL` = nationwide). Enforced by the RPCs and by row-level security, and read by the app |
 | `user_favorites`, `user_settings`, `facility_feedback`, `facility_requests` | Per-user data, all protected by owner-only RLS |
 
 Every user table has RLS with `using (auth.uid() = user_id)` **and** a matching
 `with check` clause — omitting `with check` makes inserts fail with a 42501.
+
+The app reads facilities only through the three RPCs. They run as their owner,
+because row-level security would keep the spatial index from being used, so
+each one checks `launched_states` itself. They also count calls per network
+address: over the limit they answer 429 with the code `rate_limited`, which the
+app turns into a `SearchLimitException` and a message to wait. Counting writes a
+row, so they are `volatile` and answer `POST` only.
 
 `facility_requests` holds new-facility requests and corrections
 (`request_type`); a correction with `reported_closed = true` is a user saying
