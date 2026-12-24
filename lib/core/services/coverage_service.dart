@@ -92,8 +92,9 @@ class CoverageService extends ChangeNotifier {
       }
       return true;
     } on PostgrestException catch (e, stackTrace) {
-      // The server answered and refused — a missing table or grant, which is
-      // ours to fix.
+      if (isGatewayFailure(e)) return false;
+      // The database answered and refused — a missing table or grant, which
+      // is ours to fix.
       ErrorReporter.instance.report(
         e,
         stackTrace,
@@ -106,6 +107,14 @@ class CoverageService extends ChangeNotifier {
       return false;
     }
   }
+
+  /// Whether [error] came from a gateway on the way to the database, which
+  /// answers with a bare 502, 503, or 504 when it can't get through in time.
+  /// That passes on its own, like any other network failure. The database's
+  /// own errors carry their own codes, such as `42501` or `PGRST205`.
+  @visibleForTesting
+  static bool isGatewayFailure(PostgrestException error) =>
+      const {'502', '503', '504'}.contains(error.code);
 
   static Future<List<String>> _fetchFromSupabase() async {
     final rows = await Supabase.instance.client

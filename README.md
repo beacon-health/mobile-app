@@ -332,7 +332,8 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 calls `ErrorReporter.instance.report(e, stack, context: 'WhereItHappened')`.
 Report bugs, not user choices: expected outcomes such as a declined location
 prompt, a phone with no Google account, an iPhone that won't open Google's
-sign-in page, or an offline session refresh return
+sign-in page, an offline session refresh, or a coverage refresh that a
+gateway on the way to the database gave up on (a bare 502, 503, or 504) return
 a status (or are dropped) instead of reaching Sentry. One that has to be
 thrown implements `ExpectedFailure`, which `ErrorReporter` drops. The deliberate exception
 is `GoogleSignInService`, which on Android reports a Credential Manager

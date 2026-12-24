@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   final coverage = CoverageService();
@@ -69,6 +70,35 @@ void main() {
       coverage.debugFetch = () async => [];
       expect(await coverage.refresh(), isFalse);
       expect(coverage.launchedStates, ['IL', 'OK']);
+    });
+
+    test('a gateway that timed out keeps the list and is not a bug', () async {
+      const timedOut = PostgrestException(
+        message: '',
+        code: '504',
+        details: 'Gateway Timeout',
+      );
+      coverage
+        ..debugSetStates(['IL', 'OK'])
+        ..debugFetch = () async => throw timedOut;
+
+      expect(await coverage.refresh(), isFalse);
+      expect(coverage.launchedStates, ['IL', 'OK']);
+      expect(CoverageService.isGatewayFailure(timedOut), isTrue);
+    });
+
+    test('a database that refuses the read still is', () {
+      // A missing grant, a missing table, a slow query the database stopped,
+      // and a schema it could not load.
+      for (final code in ['42501', 'PGRST205', '57014', 'PGRST002', null]) {
+        expect(
+          CoverageService.isGatewayFailure(
+            PostgrestException(message: 'refused', code: code),
+          ),
+          isFalse,
+          reason: '$code',
+        );
+      }
     });
 
     test('ALL switches the gate off', () async {
