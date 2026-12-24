@@ -2,8 +2,10 @@ import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
+import 'package:beacon_app/features/map/presentation/widgets/facility/facility_details.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_chip.dart';
+import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -199,6 +201,183 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     // An iPhone Duo, open and turned sideways.
     await pumpMap(tester, size: const Size(951, 669));
+    maps.tapMarker(map, const MarkerId('near'));
+    await settle(tester);
+
+    expect(find.text('Directions'), findsOneWidget);
+  });
+
+  /// An iPad held upright.
+  const upright = Size(834, 1194);
+
+  /// An iPhone Duo, open and upright.
+  const openDuo = Size(669, 951);
+
+  for (final (size, columns) in [(upright, 2), (openDuo, 1)]) {
+    testWidgets('$size: the list is under the map, in $columns column(s)',
+        (tester) async {
+      await pumpMap(tester, size: size);
+
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(listRect(tester).top, mapRect(tester).bottom);
+      expect(listRect(tester).width, size.width);
+      expect(
+        tester.getRect(find.byType(TextField)).bottom,
+        lessThan(mapRect(tester).bottom),
+      );
+      final first = tester.getRect(find.text('Near Clinic'));
+      final second = tester.getRect(find.text('Mid Pantry'));
+      if (columns == 2) {
+        expect(second.top, first.top);
+        expect(second.left, greaterThan(size.width / 2));
+      } else {
+        expect(second.top, greaterThan(first.top));
+      }
+    });
+  }
+
+  testWidgets('a window as short as a phone on its side keeps them abreast',
+      (tester) async {
+    await pumpMap(tester, size: const Size(700, 390));
+
+    expect(listRect(tester).right, mapRect(tester).left);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final size in [wideSize, upright, openDuo]) {
+    testWidgets("$size: a row opens in the list's place, with everything",
+        (tester) async {
+      await pumpMap(tester, size: size);
+
+      await tester.tap(find.text('Mid Pantry'));
+      await settle(tester);
+
+      expect(find.byType(FacilityListPanel), findsNothing);
+      expect(find.byType(FacilityDetails), findsOneWidget);
+      expect(find.text('View more details'), findsNothing);
+      // Under the search bar, "centered" is centered in what it leaves.
+      if (size == wideSize) expectCenteredOn(mid.location);
+
+      // Looking around the map doesn't close it.
+      maps.userMovesCamera(
+        map,
+        CameraPosition(target: near.location, zoom: map.camera.zoom),
+      );
+      await settle(tester);
+      expect(find.byType(FacilityDetails), findsOneWidget);
+
+      await tester.tap(find.text('Back to list'));
+      await settle(tester);
+      expect(find.byType(FacilityListPanel), findsOneWidget);
+    });
+
+    testWidgets("$size: the filters open in the list's place", (tester) async {
+      await pumpMap(tester, size: size);
+      final list = listRect(tester);
+
+      await tester.tap(find.text('Filters').first);
+      await settle(tester);
+      expect(find.byType(FilterModal), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(FacilityListPanel), findsNothing);
+      final filters = tester.getRect(find.byType(FilterModal));
+      expect(filters.left, greaterThanOrEqualTo(list.left));
+      expect(filters.right, lessThanOrEqualTo(list.right));
+
+      // Back closes them and nothing else.
+      await pressBack(tester);
+      expect(find.byType(FilterModal), findsNothing);
+      expect(find.text('Near Clinic'), findsOneWidget);
+      expect(selectedTab(tester), NavTab.map);
+
+      await tester.tap(find.text('Filters').first);
+      await settle(tester);
+      await tester.tap(find.widgetWithText(SwitchListTile, 'Open now'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('No results'));
+      await settle(tester);
+      expect(find.byType(FilterModal), findsNothing);
+      expect(find.text('Near Clinic'), findsNothing);
+    });
+  }
+
+  testWidgets('choices not yet applied survive a change of size',
+      (tester) async {
+    await pumpMap(tester);
+    await tester.tap(find.text('Filters'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Open now'));
+    await tester.pumpAndSettle();
+
+    for (final size in [phoneSize, upright, wideSize]) {
+      await resizeWindow(tester, size);
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.widgetWithText(SwitchListTile, 'Open now'),
+            )
+            .value,
+        isTrue,
+        reason: '$size',
+      );
+    }
+    await pressBack(tester);
+    expect(find.byType(FacilityListPanel), findsOneWidget);
+  });
+
+  testWidgets("a search takes the list's place back from an open facility",
+      (tester) async {
+    await pumpMap(tester, size: upright);
+    await tester.tap(find.text('Mid Pantry'));
+    await settle(tester);
+
+    await tester.enterText(find.byType(TextField), 'Near');
+    await settle(tester);
+
+    expect(find.byType(FacilityListPanel), findsOneWidget);
+    expect(find.text('Near Clinic'), findsOneWidget);
+    expect(find.text('Mid Pantry'), findsNothing);
+  });
+
+  testWidgets('the list is where it was after a place is closed',
+      (tester) async {
+    await resetAppState(tester);
+    await saveLocation(home);
+    maps = await pumpAppShell(
+      tester,
+      repository: FakeFacilityRepository([
+        for (var i = 0; i < 30; i++)
+          createTestFacility(
+            id: 'f$i',
+            name: 'Place $i',
+            location: LatLng(home.latitude + i * 0.0001, home.longitude),
+          ),
+      ]),
+      size: wideSize,
+    );
+    await openTab(tester, 'Map');
+    await tester.drag(find.byType(FacilityListPanel), const Offset(0, -900));
+    await settle(tester);
+    final row = find.textContaining('Place ').hitTestable().at(3);
+    final name = tester.widget<Text>(row).data!;
+    final before = tester.getTopLeft(row);
+
+    await tester.tap(row);
+    await settle(tester);
+    await tester.tap(find.text('Back to list'));
+    await settle(tester);
+
+    expect(tester.getTopLeft(find.text(name)), before);
+  });
+
+  testWidgets('nothing overflows under the map with large text',
+      (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpMap(tester, size: openDuo);
+    await tester.tap(find.text('Filters'));
+    await settle(tester);
+    await pressBack(tester);
     maps.tapMarker(map, const MarkerId('near'));
     await settle(tester);
 

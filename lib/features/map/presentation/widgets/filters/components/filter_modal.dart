@@ -45,6 +45,11 @@ class FilterModal extends StatefulWidget {
   /// can say what tapping it will do. Null hides the count ("Apply").
   final int Function(FilterSelection)? resultCount;
 
+  /// Set when the filters stand in the list's place instead of opening as a
+  /// sheet. Called with the choices, or null when they were closed unsaved;
+  /// a sheet pops with the same.
+  final ValueChanged<FilterSelection?>? onDone;
+
   const FilterModal({
     super.key,
     required this.selectedCategories,
@@ -56,6 +61,7 @@ class FilterModal extends StatefulWidget {
     this.isGuest = false,
     this.onLockedTap,
     this.resultCount,
+    this.onDone,
   });
 
   @override
@@ -91,6 +97,16 @@ class _FilterModalState extends State<FilterModal> {
     }
   }
 
+  /// Already open, and the chip of another section was tapped.
+  @override
+  void didUpdateWidget(FilterModal oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final section = widget.expandedSection;
+    if (section != null && section != oldWidget.expandedSection) {
+      _scrollToSection(section);
+    }
+  }
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -114,29 +130,39 @@ class _FilterModalState extends State<FilterModal> {
         showOpenNowOnly: _tempShowOpenNowOnly,
       );
 
-  void _clearAll() {
-    Navigator.pop(context, {
-      'categories': <String>{},
-      'preferenceRequirements': <PreferenceRequirement, bool?>{},
-      'showFavoritesOnly': false,
-      'showOpenNowOnly': false,
-    });
+  void _finish(FilterSelection? selection) {
+    final onDone = widget.onDone;
+    if (onDone != null) {
+      onDone(selection);
+    } else {
+      Navigator.pop(context, selection);
+    }
   }
 
-  void _apply() {
-    Navigator.pop(context, {
-      'categories': _tempCategories,
-      'preferenceRequirements': _tempPreferenceRequirements,
-      'showFavoritesOnly': _tempShowFavoritesOnly,
-      'showOpenNowOnly': _tempShowOpenNowOnly,
-    });
-  }
+  void _clearAll() => _finish(
+        (
+          categories: {},
+          preferenceRequirements: {},
+          showFavoritesOnly: false,
+          showOpenNowOnly: false,
+        ),
+      );
+
+  void _apply() => _finish(_selection);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final count = widget.resultCount?.call(_selection);
+
+    if (widget.onDone != null) {
+      final paneColor = theme.scaffoldBackgroundColor;
+      return Material(
+        color: paneColor,
+        child: _buildContent(context, paneColor, count),
+      );
+    }
 
     final sheetColor =
         theme.bottomSheetTheme.backgroundColor ?? colorScheme.surface;
@@ -179,10 +205,13 @@ class _FilterModalState extends State<FilterModal> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: AppSpacing.sm),
-          child: DragHandle(),
-        ),
+        if (widget.onDone == null)
+          const Padding(
+            padding: EdgeInsets.only(top: AppSpacing.sm),
+            child: DragHandle(),
+          )
+        else
+          const SizedBox(height: AppSpacing.sm),
         Padding(
           padding: const EdgeInsetsDirectional.only(
             start: AppSpacing.sheetGutter,
@@ -200,7 +229,7 @@ class _FilterModalState extends State<FilterModal> {
                 ),
               ),
               IconButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => _finish(null),
                 icon: const Icon(Icons.close),
                 tooltip: l10n.filterClose,
               ),

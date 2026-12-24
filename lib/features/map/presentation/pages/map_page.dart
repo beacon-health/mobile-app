@@ -10,6 +10,7 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/window_size.dart';
+import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/facility_request_dialog.dart';
 import 'package:beacon_app/core/widgets/over_map.dart';
@@ -29,6 +30,7 @@ import 'package:beacon_app/features/map/presentation/services/map_style_service.
 import 'package:beacon_app/features/map/presentation/services/marker_management_service.dart';
 import 'package:beacon_app/features/map/presentation/services/url_launcher_service.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_card.dart';
+import 'package:beacon_app/features/map/presentation/widgets/facility/facility_details.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_bar.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
@@ -45,6 +47,9 @@ import 'package:provider/provider.dart';
 
 /// What a back press undoes on the map, innermost layer first.
 enum MapBackTarget {
+  /// The filters, standing in the list's place.
+  filters,
+
   /// The single-facility card opened from a marker.
   facilityCard,
 
@@ -66,11 +71,13 @@ enum MapBackTarget {
 /// map and is lowered before the search that filled it is thrown away, so one
 /// press never costs both the view and the typed text.
 MapBackTarget mapBackTarget({
+  required bool filtersOpen,
   required bool cardOpen,
   required bool rowExpanded,
   required bool hasSearchText,
   required bool panelFullyExpanded,
 }) {
+  if (filtersOpen) return MapBackTarget.filters;
   if (cardOpen) return MapBackTarget.facilityCard;
   if (rowExpanded) return MapBackTarget.expandedRow;
   if (panelFullyExpanded) return MapBackTarget.expandedPanel;
@@ -216,12 +223,21 @@ class MapPageState extends State<MapPage>
   bool _focusInFlight = false;
 
   /// Whether the list has a place of its own instead of rising over the map,
-  /// as of the last build: beside the map in a wide window, or across the fold
-  /// of a phone that is half open.
+  /// as of the last build: beside or under the map, by the window's size, or
+  /// across the fold of a phone that is half open. A place, and the filters,
+  /// open where the list was, so the map stays in view.
   bool _isSplit = false;
 
-  /// That place is under the map: the phone is half open like a laptop.
+  /// That place is under the map.
   bool _isListBelow = false;
+
+  /// The filters stand in the list's place. Where the list has no place of
+  /// its own they open as a sheet instead.
+  bool _areFiltersOpen = false;
+  FilterSection? _filterSection;
+
+  /// Keeps unsaved choices when the filters move with a change of size.
+  final GlobalKey _filtersKey = GlobalKey();
 
   /// Size of the map itself, in logical pixels.
   Size _mapSize = Size.zero;
@@ -672,6 +688,8 @@ class MapPageState extends State<MapPage>
 
     // The list is hidden behind the card; it re-syncs when the card closes.
     if (_showSingleFacility) return;
+    // Beside or under the map an open place hides the list too.
+    if (_isSplit && _openRow != null) return;
 
     if (_expandedFacilityId != null) {
       // The expanded row's own camera move ends here, and the list must not
@@ -971,6 +989,8 @@ class MapPageState extends State<MapPage>
   /// is only a few miles around the ZIP code, and people look up places
   /// outside it by name.
   void _onSearchChanged() {
+    // The results belong where an open place or the filters are standing.
+    if (_isSplit) _backToList();
     _filterFacilities();
     _searchDebounce?.cancel();
     final query = _searchController.text.trim();
@@ -1106,9 +1126,20 @@ class MapPageState extends State<MapPage>
     _releaseFocus();
   }
 
+  /// Clears whatever stands in the list's place.
+  void _backToList() {
+    if (_areFiltersOpen) setState(() => _areFiltersOpen = false);
+    if (_showSingleFacility) {
+      _dismissSingleFacilityView();
+    } else if (_expandedFacilityId case final String id) {
+      _toggleFacilityExpansion(id);
+    }
+  }
+
   Future<void> _showFacilityDetails(Facility facility) async {
     try {
       setState(() {
+        _areFiltersOpen = false;
         _showSingleFacility = true;
         _cardDismissing = false;
         _singleCardExpanded = false;
@@ -1150,6 +1181,7 @@ class MapPageState extends State<MapPage>
         : [category];
     final hadCard = _showSingleFacility;
     setState(() {
+      _areFiltersOpen = false;
       _facilities.categories
         ..clear()
         ..addAll(values);
@@ -1189,6 +1221,7 @@ class MapPageState extends State<MapPage>
       _currentLocation = zipService.zipCode?.isNotEmpty == true
           ? zipService.zipCode!
           : ZipCodeService.currentLocationSentinel;
+      _areFiltersOpen = false;
       _showSingleFacility = false;
       _selectedFacility = null;
       _clearExpandedRow();
@@ -1206,7 +1239,8 @@ class MapPageState extends State<MapPage>
     }
   }
 
-  /// Undoes the innermost thing open on the map — the facility card, an
+  /// Undoes the innermost thing open on the map — the filters, the facility
+  /// card, an
   /// expanded row, the raised list, or a search — and says whether there was
   /// one. Android's back button asks here before it leaves the tab.
   bool handleBack() {
@@ -1215,11 +1249,14 @@ class MapPageState extends State<MapPage>
     if (_searchFocusNode.hasFocus) _searchFocusNode.unfocus();
 
     switch (mapBackTarget(
+      filtersOpen: _areFiltersOpen,
       cardOpen: _showSingleFacility,
       rowExpanded: _expandedFacilityId != null,
       hasSearchText: _searchController.text.isNotEmpty,
       panelFullyExpanded: _isFullyExpanded && !_isSplit,
     )) {
+      case MapBackTarget.filters:
+        setState(() => _areFiltersOpen = false);
       case MapBackTarget.facilityCard:
         _dismissSingleFacilityAnimated(showPanel: true);
       case MapBackTarget.expandedRow:
@@ -1237,8 +1274,10 @@ class MapPageState extends State<MapPage>
 
   Widget _buildFilterBar() {
     final isGuest = context.read<GuestModeService>().isGuest;
-    // At large text sizes the chips would stack up and crowd out the list.
-    final hasRoom = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+    // At large text sizes, or in a short window, the chips would stack up and
+    // crowd out the list.
+    final hasRoom = MediaQuery.textScalerOf(context).scale(1) <= 1.3 &&
+        MediaQuery.sizeOf(context).height >= tallWindowHeight;
     return FilterBar(
       wraps: _isSplit && !_isListBelow && hasRoom,
       selectedCategories: _facilities.categories,
@@ -1332,66 +1371,106 @@ class MapPageState extends State<MapPage>
   }
 
   void _toggleFavoritesFilter() {
-    _dismissSingleFacilityView();
+    _backToList();
     setState(() => _facilities.favoritesOnly = !_facilities.favoritesOnly);
     _filterFacilities();
   }
 
   void _toggleOpenNowFilter() {
-    _dismissSingleFacilityView();
+    _backToList();
     setState(() => _facilities.openNowOnly = !_facilities.openNowOnly);
     _filterFacilities();
   }
 
   Future<void> _showFilterModal({FilterSection? expandedSection}) async {
-    final isGuest = context.read<GuestModeService>().isGuest;
-    final result = await showModalBottomSheet<Map<String, dynamic>>(
+    if (_isSplit) {
+      _searchFocusNode.unfocus();
+      setState(() {
+        _areFiltersOpen = true;
+        _filterSection = expandedSection;
+      });
+      return;
+    }
+    final selection = await showModalBottomSheet<FilterSelection>(
       context: context,
       anchorPoint: FoldAnchor.controls.resolvePoint(context),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => FilterModal(
-        selectedCategories: _facilities.categories,
-        availableCategories: FacilityCategories.serviceTagKeys,
-        selectedPreferenceRequirements: _facilities.preferences,
-        showFavoritesOnly: _facilities.favoritesOnly,
-        showOpenNowOnly: _facilities.openNowOnly,
-        expandedSection: expandedSection,
-        isGuest: isGuest,
-        onLockedTap: () => showSignInPromptDialog(sheetContext),
-        resultCount: (selection) => _facilities
-            .matching(
-              categories: selection.categories,
-              preferences: selection.preferenceRequirements,
-              favoritesOnly: selection.showFavoritesOnly,
-              openNowOnly: selection.showOpenNowOnly,
-              isGuest: isGuest,
-              l10n: AppLocalizations.of(context),
-            )
-            .length,
-      ),
+      builder: (sheetContext) =>
+          _buildFilters(sheetContext, expandedSection: expandedSection),
     );
+    if (selection != null && mounted) _applyFilters(selection);
+  }
 
-    if (result != null && mounted) {
-      final hadCard = _showSingleFacility;
-      setState(() {
-        if (_showSingleFacility) {
-          _showSingleFacility = false;
-          _selectedFacility = null;
-          _isPanelOpen = true;
-          _isFullyExpanded = false;
-        }
+  /// The filters, as a sheet or, with [onDone], in the list's place.
+  Widget _buildFilters(
+    BuildContext promptContext, {
+    Key? key,
+    FilterSection? expandedSection,
+    ValueChanged<FilterSelection?>? onDone,
+  }) {
+    final isGuest = context.read<GuestModeService>().isGuest;
+    return FilterModal(
+      key: key,
+      selectedCategories: _facilities.categories,
+      availableCategories: FacilityCategories.serviceTagKeys,
+      selectedPreferenceRequirements: _facilities.preferences,
+      showFavoritesOnly: _facilities.favoritesOnly,
+      showOpenNowOnly: _facilities.openNowOnly,
+      expandedSection: expandedSection,
+      isGuest: isGuest,
+      onLockedTap: () => showSignInPromptDialog(promptContext),
+      resultCount: (selection) => _facilities
+          .matching(
+            categories: selection.categories,
+            preferences: selection.preferenceRequirements,
+            favoritesOnly: selection.showFavoritesOnly,
+            openNowOnly: selection.showOpenNowOnly,
+            isGuest: isGuest,
+            l10n: AppLocalizations.of(context),
+          )
+          .length,
+      onDone: onDone,
+    );
+  }
 
-        _facilities.categories.clear();
-        _facilities.categories.addAll(result['categories'] as Set<String>);
-        _facilities.preferences = result['preferenceRequirements']
-            as Map<PreferenceRequirement, bool?>;
-        _facilities.favoritesOnly = result['showFavoritesOnly'] as bool;
-        _facilities.openNowOnly = result['showOpenNowOnly'] as bool;
-      });
-      if (hadCard) _releaseFocus();
-      _filterFacilities();
+  Widget _buildFiltersInPlace() => _buildFilters(
+        context,
+        key: _filtersKey,
+        expandedSection: _filterSection,
+        onDone: (selection) {
+          if (selection != null) {
+            _applyFilters(selection);
+          } else {
+            setState(() => _areFiltersOpen = false);
+          }
+        },
+      );
+
+  void _applyFilters(FilterSelection selection) {
+    final hadCard = _showSingleFacility;
+    setState(() {
+      _areFiltersOpen = false;
+      if (_showSingleFacility) {
+        _showSingleFacility = false;
+        _selectedFacility = null;
+        _isPanelOpen = true;
+        _isFullyExpanded = false;
+      }
+
+      _facilities.categories
+        ..clear()
+        ..addAll(selection.categories);
+      _facilities.preferences = selection.preferenceRequirements;
+      _facilities.favoritesOnly = selection.showFavoritesOnly;
+      _facilities.openNowOnly = selection.showOpenNowOnly;
+    });
+    if (hadCard) {
+      _releaseFocus();
+    } else if (_isSplit) {
+      _backToList();
     }
+    _filterFacilities();
   }
 
   /// Empty-state "request a facility" entry point. Requests are attributed to
@@ -1494,14 +1573,19 @@ class MapPageState extends State<MapPage>
       body: LayoutBuilder(
         builder: (context, constraints) {
           final fold = FoldGeometry.of(context).division;
-          _isListBelow = fold?.axis == Axis.horizontal;
-          _isSplit = fold != null || isWideWindow(context);
+          final placement = ListPlacement.forWindow(MediaQuery.sizeOf(context));
+          _isListBelow = fold == null
+              ? placement == ListPlacement.belowMap
+              : fold.axis == Axis.horizontal;
+          _isSplit = fold != null || placement != ListPlacement.overMap;
           final paneWidth = !_isSplit || _isListBelow
               ? 0.0
               : fold?.bounds.left ??
                   math.min(_sidePaneWidth, constraints.maxWidth / 2);
-          final mapHeight =
-              _isListBelow ? fold!.bounds.top : constraints.maxHeight;
+          final mapHeight = _isListBelow
+              ? fold?.bounds.top ??
+                  constraints.maxHeight * MapConstants.mapAboveListHeightRatio
+              : constraints.maxHeight;
           _mapSize = Size(constraints.maxWidth - paneWidth, mapHeight);
           return Stack(
             children: [
@@ -1559,8 +1643,9 @@ class MapPageState extends State<MapPage>
                     right: 0,
                     bottom: 0,
                     // Nothing to read or tap on the fold itself.
-                    child: _buildPane(
-                      header: [SizedBox(height: fold!.bounds.height)],
+                    child: Padding(
+                      padding: EdgeInsets.only(top: fold?.bounds.height ?? 0),
+                      child: _buildPane(header: const []),
                     ),
                   )
                 else
@@ -1569,11 +1654,21 @@ class MapPageState extends State<MapPage>
                     right: 0,
                     bottom: 0,
                     child: OverMap(
-                      child: _isKeyboardVisible
-                          ? const SizedBox.shrink()
-                          : _showSingleFacility
-                              ? _buildSingleFacilityCard()
-                              : _buildList(),
+                      // Opened beside the list, before the window narrowed.
+                      child: _areFiltersOpen
+                          ? SizedBox(
+                              height: constraints.maxHeight *
+                                  FilterConstants.modalHeightRatio,
+                              child: ClipRRect(
+                                borderRadius: AppRadii.sheetTop,
+                                child: _buildFiltersInPlace(),
+                              ),
+                            )
+                          : _isKeyboardVisible
+                              ? const SizedBox.shrink()
+                              : _showSingleFacility
+                                  ? _buildSingleFacilityCard()
+                                  : _buildList(),
                     ),
                   ),
               ],
@@ -1672,7 +1767,7 @@ class MapPageState extends State<MapPage>
       isPanelOpen: _isSplit || _isPanelOpen,
       isFullyExpanded: _isSplit || _isFullyExpanded,
       isSearchActive: _isSearchActive,
-      expandedFacilityId: _expandedFacilityId,
+      expandedFacilityId: _isSplit ? null : _expandedFacilityId,
       onToggleFacilityExpansion: _toggleFacilityExpansion,
       onToggleFavorite: _toggleFavorite,
       onLaunchUrl: _launchUrl,
@@ -1696,50 +1791,93 @@ class MapPageState extends State<MapPage>
   /// Width of the list beside the map.
   static const double _sidePaneWidth = 400;
 
-  /// The list in a place of its own, under [header]. A tapped pin's card takes
-  /// the list's place until it is closed.
+  /// The place whose row was tapped, or null. One the filters or a search
+  /// have since left out counts as closed.
+  Facility? get _openRow {
+    final id = _expandedFacilityId;
+    if (id == null) return null;
+    return _facilities.filtered.where((f) => f.id == id).firstOrNull;
+  }
+
+  /// The list in a place of its own, under [header]. The filters, or an open
+  /// place, take the whole of it until they are closed; the list waits
+  /// beneath, still scrolled to where it was.
   Widget _buildPane({required List<Widget> header}) {
-    final facility = _showSingleFacility ? _selectedFacility : null;
+    final facility = _showSingleFacility ? _selectedFacility : _openRow;
+    final inFront = _areFiltersOpen
+        ? _buildFiltersInPlace()
+        : facility == null
+            ? null
+            : _buildPlaceInPane(facility);
     return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         top: !_isListBelow,
         right: false,
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
           children: [
-            ...header,
-            Expanded(
-              child: facility == null
-                  ? _buildList()
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TextButton.icon(
-                            onPressed: _dismissSingleFacilityView,
-                            icon: const Icon(Icons.arrow_back),
-                            label: Text(
-                              AppLocalizations.of(context)!.mapBackToList,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: _buildFacilityCard(
-                            facility,
-                            shape: const RoundedRectangleBorder(),
-                          ),
-                        ),
-                      ],
-                    ),
+            Offstage(
+              offstage: inFront != null,
+              child: ExcludeFocus(
+                excluding: inFront != null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [...header, Expanded(child: _buildList())],
+                ),
+              ),
             ),
+            if (inFront != null)
+              Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(maxWidth: ContentWidth.reading),
+                  child: inFront,
+                ),
+              ),
           ],
         ),
       ),
     );
   }
+
+  /// A place with the pane to itself has room for everything about it, so it
+  /// needs no page of its own.
+  Widget _buildPlaceInPane(Facility facility) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: _backToList,
+              icon: const Icon(Icons.arrow_back),
+              label: Text(AppLocalizations.of(context)!.mapBackToList),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: ClipRRect(
+                borderRadius: AppRadii.sheetTop,
+                child: _buildFacilityCard(
+                  facility,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadii.sheetTop,
+                  ),
+                  details: FacilityDetails(
+                    facility: facility,
+                    onRate: () =>
+                        FacilityActionsService.rate(context, facility),
+                    onSubmitCorrection: () =>
+                        FacilityActionsService.correct(context, facility),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
 
   /// The sheet a tapped pin opens: the same surface and the same card as a
   /// row of the list, full width, sliding up from the bottom edge.
@@ -1808,6 +1946,7 @@ class MapPageState extends State<MapPage>
     Facility facility, {
     required ShapeBorder shape,
     bool showDragHandle = false,
+    Widget? details,
   }) =>
       FacilityCard(
         facility: facility,
@@ -1818,6 +1957,7 @@ class MapPageState extends State<MapPage>
         buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
         showExpandButton: false,
         onViewDetails: () => _openDetails(facility),
+        details: details,
         origin: FacilityActionsService.distanceOrigin,
         unconfirmed: FacilityFilterService.unconfirmed(
           facility,

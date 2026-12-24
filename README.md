@@ -151,12 +151,22 @@ reload looks it up. The four tabs share one page, which is how they keep their
 state while the address changes. Phones follow the same router but don't open
 web links.
 
-**One wide layout.** From `wideWindowWidth` up — a laptop browser, or a folding
-phone opened and turned sideways — the tabs move to the side (`MainNavBar`) and
-the list stands beside the map (`MapPage`) instead of rising over it; a tapped
-pin's card takes the list's place. The width is asked on every build, and the
-map stays the same widget in both layouts, so resizing or unfolding keeps the
-camera and whatever is open. Every other page keeps its content to a readable
+**The window's size picks the layout, never the device.** `ListPlacement` says
+where the Map's list goes:
+
+- **Over the map**, on phones. A row opens in place, a tapped pin opens a sheet,
+  and so do the filters.
+- **Under the map** from `mediumWindowWidth` up: a tablet or an open iPhone Duo
+  held upright. From `twoColumnListWidth` the list has two columns.
+- **Beside the map** from `wideWindowWidth` up: a computer, or a tablet or Duo on
+  its side. A medium window too short to stack them gets this too. From the same
+  width the tabs move to the side (`MainNavBar`).
+
+Where the list has a place of its own, an open facility and the filters stand in
+it, with "Back to list" and everything the details page holds, so the map is
+never covered. The size is asked on every build, and the map stays the same
+widget in every layout, so resizing or unfolding keeps the camera, whatever is
+open, and filters not yet applied. Every other page keeps its content to a readable
 width with `ContentWidth`.
 
 **Folding phones.** Flutter doesn't report an iPhone Duo's fold or its strip (the
@@ -303,8 +313,9 @@ unknown rather than closed, and the row then says nothing about hours.
 **Tabs and map overlays are not routes, so Android's back button is handled by
 hand.** `MainNavBar` wraps the shell in a `PopScope`: back first asks
 `MapPageState.handleBack()` to close the innermost thing open on the map
-(facility card, expanded row, raised list, search text — the order lives in
-`mapBackTarget`; beside the map, the list is never "raised"), then returns to Home, and only leaves the app from Home.
+(filters in the list's place, facility card, open row, raised list, search text
+— the order lives in `mapBackTarget`; a list with a place of its own is never
+"raised"), then returns to Home, and only leaves the app from Home.
 Dialogs, sheets, and pushed pages are routes and pop on their own. Anything new
 that opens over a tab without being a route must be added to that chain.
 
