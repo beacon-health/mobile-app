@@ -134,10 +134,63 @@ void main() {
     expect(name.overflow, TextOverflow.ellipsis);
   });
 
+  testWidgets('the search bar opens the Map ready to type', (tester) async {
+    await pumpHome(tester);
+
+    await tester.tap(find.text('Search for resources').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<MainNavBar>(find.byType(MainNavBar)).selectedTab,
+      NavTab.map,
+    );
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode!.hasFocus, isTrue);
+    await tester.enterText(find.byType(TextField), 'near');
+    await tester.pumpAndSettle();
+    expect(find.text('Near North Health Service'), findsWidgets);
+  });
+
+  group('the window decides the layout:', () {
+    Offset at(WidgetTester tester, String text) =>
+        tester.getTopLeft(find.text(text));
+
+    testWidgets('a phone has one column with the map', (tester) async {
+      await pumpHome(tester);
+      expect(find.text('Open map'), findsOneWidget);
+      expect(
+        at(tester, 'Your favorites').dy,
+        greaterThan(at(tester, 'Recently viewed').dy),
+      );
+    });
+
+    testWidgets('an upright tablet puts the two lists abreast', (tester) async {
+      await pumpHome(tester, size: const Size(834, 1194));
+      expect(find.text('Open map'), findsNothing);
+      expect(
+        at(tester, 'Your favorites').dy,
+        at(tester, 'Recently viewed').dy,
+      );
+      expect(at(tester, 'Health Care').dy, at(tester, 'Housing & Shelter').dy);
+    });
+
+    testWidgets('a computer puts finding beside the lists', (tester) async {
+      await pumpHome(tester, size: const Size(1440, 900));
+      expect(find.text('Open map'), findsNothing);
+      expect(
+        at(tester, 'Find healthcare resources').dy,
+        at(tester, 'Recently viewed').dy,
+      );
+      expect(
+        at(tester, 'Housing & Shelter').dy,
+        greaterThan(at(tester, 'Health Care').dy),
+      );
+    });
+  });
+
   testWidgets('section titles are sentence case', (tester) async {
     await pumpHome(tester);
 
-    expect(find.text('Find healthcare resources'), findsOneWidget);
     expect(find.text('Recently viewed'), findsOneWidget);
     expect(find.text('Your favorites'), findsOneWidget);
   });

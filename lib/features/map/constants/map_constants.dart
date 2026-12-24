@@ -22,9 +22,6 @@ class MapConstants {
   /// Share of the height the map takes when the list has the rest, below it.
   static const double mapAboveListHeightRatio = 0.45;
 
-  /// From this width up the list has room for two columns of rows.
-  static const double twoColumnListWidth = 720;
-
   /// Collapsed height of the single-facility card, as a fraction of screen
   /// height. Expanded height is computed to stop below the search/filter bars.
   static const double singleCardDefaultHeightRatio = 0.45;

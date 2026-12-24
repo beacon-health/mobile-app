@@ -157,7 +157,7 @@ where the Map's list goes:
 - **Over the map**, on phones. A row opens in place, a tapped pin opens a sheet,
   and so do the filters.
 - **Under the map** from `mediumWindowWidth` up: a tablet or an open iPhone Duo
-  held upright. From `twoColumnListWidth` the list has two columns.
+  held upright. From `twoColumnWidth` the list has two columns.
 - **Beside the map** from `wideWindowWidth` up: a computer, or a tablet or Duo on
   its side. A medium window too short to stack them gets this too. From the same
   width the tabs move to the side (`MainNavBar`).
@@ -166,7 +166,12 @@ Where the list has a place of its own, an open facility and the filters stand in
 it, with "Back to list" and everything the details page holds, so the map is
 never covered. The size is asked on every build, and the map stays the same
 widget in every layout, so resizing or unfolding keeps the camera, whatever is
-open, and filters not yet applied. Every other page keeps its content to a readable
+open, and filters not yet applied.
+
+Home follows the same widths: one column on phones, its two lists side by side
+from `twoColumnWidth`, and finding beside returning from `wideWindowWidth`, where
+Settings has two columns too. The map cutout is for one column only. Large text
+always gets one column. Home's search bar opens the Map's, so there is one search. Every other page keeps its content to a readable
 width with `ContentWidth`.
 
 **Folding phones.** Flutter doesn't report an iPhone Duo's fold or its strip (the

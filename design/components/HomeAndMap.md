@@ -1,12 +1,17 @@
 # HomeAndMap
 
-Captured on device, signed out. Home is a map preview, six quick actions, then recents and favorites. The map is Google Maps under a floating search bar and a row of filter chips, with a sliding results panel and a facility sheet when a pin is tapped.
+Captured on device, signed out. Home is a search bar, a map preview, six quick actions, then recents and favorites. The map is Google Maps under a floating search bar and a row of filter chips, with a sliding results panel and a facility sheet when a pin is tapped.
 
 ## Usage
 
 - **Quick action:** `--radius-md`, its category color at 12%, a 24px icon in
   that color over a `.text-label-medium` label in `--color-on-surface`; three
   across.
+- **Home search:** the Map's search bar as one button. It opens the Map with the
+  cursor in the real one; Home has no results of its own.
+- **Larger Home:** from 720px the preview goes, tiles are 104px tall, and recents
+  and favorites stand side by side. From 840px, at most 960px wide, search and
+  the tiles (two across) stand beside recents and favorites.
 - **Open map:** a `--radius-pill` `--color-card` button with `--shadow-raised`
   on the map preview.
 - **Results panel:** `--color-background`, `--radius-xl` top corners,

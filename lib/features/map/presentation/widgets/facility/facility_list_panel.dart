@@ -1,4 +1,5 @@
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/core/utils/window_size.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
 import 'package:beacon_app/core/widgets/drag_handle.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
@@ -292,7 +293,7 @@ class FacilityListPanel extends StatelessWidget {
           // Every row is closed here: beside or under the map, a place opens
           // in the list's stead.
           final columns = isSidePane &&
-                  constraints.maxWidth >= MapConstants.twoColumnListWidth &&
+                  constraints.maxWidth >= twoColumnWidth &&
                   MediaQuery.textScalerOf(context).scale(1) <= 1.3
               ? 2
               : 1;

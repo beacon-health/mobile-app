@@ -81,7 +81,10 @@ class FakeGoogleMaps extends GoogleMapsFlutterPlatform {
   FakeMap get homeMap => maps.values.firstWhere(_isHomeMap);
 
   /// The Map tab's own map.
-  FakeMap get tabMap => maps.values.firstWhere((map) => !_isHomeMap(map));
+  FakeMap get tabMap => tabMaps.first;
+
+  /// Every map the Map tab has made: more than one means it was rebuilt.
+  Iterable<FakeMap> get tabMaps => maps.values.where((map) => !_isHomeMap(map));
 
   static bool _isHomeMap(FakeMap map) =>
       map.initialCamera.zoom == MapConstants.homeCutoutZoom;

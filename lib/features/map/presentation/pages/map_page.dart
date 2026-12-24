@@ -36,6 +36,7 @@ import 'package:beacon_app/features/map/presentation/widgets/filters/components/
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
 import 'package:beacon_app/features/map/presentation/widgets/markers/marker_icon_factory.dart';
 import 'package:beacon_app/features/map/presentation/widgets/search/facility_search.dart';
+import 'package:beacon_app/features/map/presentation/widgets/search/search_pill.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/map/utils/map_geometry.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -347,7 +348,7 @@ class MapPageState extends State<MapPage>
         unawaited(
           _moveCamera(
             controller,
-            CameraUpdate.newLatLngZoom(
+            _showArea(
               LatLng(newLat, newLng),
               MapConstants.radiusFramingZoom,
             ),
@@ -502,11 +503,10 @@ class MapPageState extends State<MapPage>
 
       if (mounted) {
         // The saved area can change between the first build and now.
-        await controller.moveCamera(
-          CameraUpdate.newCameraPosition(_startingCamera),
-        );
+        final start = _startingCamera;
+        await controller.moveCamera(_showArea(start.target, start.zoom));
         // The map may never have moved, and then never reports coming to rest.
-        unawaited(_syncListToViewport(mustContain: _startingCamera.target));
+        unawaited(_syncListToViewport(mustContain: start.target));
         _updateMarkers();
 
         if (_pendingFacility != null) {
@@ -599,7 +599,7 @@ class MapPageState extends State<MapPage>
     if (controller != null && mounted) {
       await _moveCamera(
         controller,
-        CameraUpdate.newLatLngZoom(LatLng(latitude, longitude), zoom),
+        _showArea(LatLng(latitude, longitude), zoom),
       );
     }
   }
@@ -833,6 +833,15 @@ class MapPageState extends State<MapPage>
       pixelsAboveCenter: _mapSize.height / 2 - (strip.top + strip.bottom) / 2,
     );
   }
+
+  /// Points the camera at the area around [center]. Above the list the map is
+  /// short, and the search bar and chips cover much of it, so the area is
+  /// centered in what they leave.
+  CameraUpdate _showArea(LatLng center, double zoom) =>
+      CameraUpdate.newLatLngZoom(
+        _isListBelow ? _targetShowing(center, zoom, 0) : center,
+        zoom,
+      );
 
   /// Gives [point] the camera's attention: centers it in the visible strip,
   /// zooming in to at least [minZoom], and remembers where the camera was so
@@ -1195,6 +1204,18 @@ class MapPageState extends State<MapPage>
     _filterFacilities();
   }
 
+  /// Puts the cursor in the search bar, with whatever was open put away.
+  /// Called when the user taps the search bar on Home. An earlier search
+  /// stays, selected, so typing replaces it.
+  void startSearch() {
+    _backToList();
+    _searchController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _searchController.text.length,
+    );
+    _searchFocusNode.requestFocus();
+  }
+
   /// Centers the map on [facility] and shows its detail card. Called when the
   /// user taps a facility in the Home Favorites list — works even when the
   /// facility isn't in the current region, since we pass the full object.
@@ -1231,10 +1252,7 @@ class MapPageState extends State<MapPage>
     if (controller != null && mounted) {
       await _moveCamera(
         controller,
-        CameraUpdate.newLatLngZoom(
-          LatLng(lat, lng),
-          MapConstants.radiusFramingZoom,
-        ),
+        _showArea(LatLng(lat, lng), MapConstants.radiusFramingZoom),
       );
     }
   }
@@ -1729,27 +1747,20 @@ class MapPageState extends State<MapPage>
   }
 
   Widget _buildSearchBar() {
-    return Container(
-      margin: const EdgeInsets.symmetric(
+    return Padding(
+      padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadii.pillAll,
-        boxShadow: AppShadows.raised,
-      ),
-      child: FacilitySearch(
-        controller: _searchController,
-        focusNode: _searchFocusNode,
-        onChanged: _onSearchChanged,
-        onClear: _onSearchChanged,
-        onUseMyLocation: _useMyLocation,
-        isLocatingUser: _isLocatingUser,
+      child: SearchPill(
+        child: FacilitySearch(
+          controller: _searchController,
+          focusNode: _searchFocusNode,
+          onChanged: _onSearchChanged,
+          onClear: _onSearchChanged,
+          onUseMyLocation: _useMyLocation,
+          isLocatingUser: _isLocatingUser,
+        ),
       ),
     );
   }
