@@ -44,6 +44,10 @@ new state goes live with a single SQL `insert` and no app release.
 > enabled globally in Flutter, turn it off for this repo
 > (`flutter config --no-enable-swift-package-manager`) or the iOS build will try
 > to re-migrate the plugins.
+>
+> TestFlight builds differ: their runner keeps Flutter's default, so plugins
+> there build with Swift Package Manager. A plugin setting in the `Podfile`
+> doesn't reach them.
 
 ---
 
@@ -622,10 +626,13 @@ the file. The build number is `1000 + github.run_number`, so uploads never
 collide.
 
 **Location is only ever asked for while in use.** geolocator's request for
-"always" access is compiled out in the `Podfile`
-(`BYPASS_PERMISSION_LOCATION_ALWAYS`), so the binary never references it and
-App Store Connect doesn't ask for an `NSLocationAlwaysAndWhenInUseUsageDescription`
-(ITMS-90683). Don't add that key; `platform_config_test.dart` checks both.
+"always" access is compiled out with `BYPASS_PERMISSION_LOCATION_ALWAYS`, so the
+binary never references it and App Store Connect doesn't ask for an
+`NSLocationAlwaysAndWhenInUseUsageDescription` (ITMS-90683). It is set twice:
+in the `Podfile` for CocoaPods builds, and as an environment variable in
+`ios-build.yml`, whose runner uses Flutter's default, Swift Package Manager.
+The workflow checks the built app, and `platform_config_test.dart` checks both
+settings. Don't add the key.
 
 Android releases are signed in CI with the upload key, rebuilt from secrets
 because the keystore and `android/key.properties` are gitignored; the workflow

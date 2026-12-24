@@ -20,6 +20,12 @@ jobs:
     # in a smaller window on iPhone Duo. Full-screen layout there needs 27.1+.
     runs-on: xcode-27
     timeout-minutes: 45
+    env:
+      # Compiles out geolocator's request for "always" location (README →
+      # CI/CD). This runner builds plugins with Swift Package Manager, which
+      # reads this; the Podfile's setting covers CocoaPods builds only. Both
+      # the build and the Fastlane archive need it.
+      BYPASS_PERMISSION_LOCATION_ALWAYS: "1"
     steps:
       - uses: actions/checkout@v7
 
@@ -60,6 +66,16 @@ jobs:
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
             --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }} \
             --dart-define=GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+
+      # A setting that doesn't reach the plugin fails silently: the app builds,
+      # and App Store Connect emails ITMS-90683 after the upload.
+      - name: Check the app never asks for location always
+        run: |
+          if grep -rla requestAlwaysAuthorization \
+              build/ios/iphoneos/Runner.app; then
+            echo "::error::The app can ask for location always (ITMS-90683)."
+            exit 1
+          fi
 
       # Symbolicates release crashes. `secrets` isn't readable from a step-level
       # `if`, hence the env hop; skipped entirely when the token is absent.
