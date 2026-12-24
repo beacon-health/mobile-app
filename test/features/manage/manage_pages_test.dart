@@ -1,5 +1,6 @@
 import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
+import 'package:beacon_app/features/manage/data/listing_drafts.dart';
 import 'package:beacon_app/features/manage/data/listing_repository.dart';
 import 'package:beacon_app/features/manage/domain/listing.dart';
 import 'package:beacon_app/features/manage/presentation/pages/access_requests_page.dart';
@@ -8,6 +9,7 @@ import 'package:beacon_app/features/manage/presentation/pages/edit_reviews_page.
 import 'package:beacon_app/features/manage/presentation/pages/facility_managers_page.dart';
 import 'package:beacon_app/features/manage/presentation/pages/managed_facility_page.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/edit_status_chip.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/option_chip.dart';
 import 'package:duo_kit/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +58,27 @@ void main() {
     await tester.tap(finder);
     await settle(tester);
   }
+
+  /// Saves the open form, then submits everything from the bottom of the page.
+  Future<void> save(WidgetTester tester) =>
+      tap(tester, find.text('Save changes'));
+  Future<void> submit(WidgetTester tester) async {
+    await tap(tester, find.text('Submit for review'));
+    await tap(tester, find.text('Submit'));
+  }
+
+  /// A question of the open form.
+  Finder question(String text) => find
+      .ancestor(
+        of: find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(text),
+        ),
+        matching: find.byType(Column),
+      )
+      .first;
+  Finder answer(String text, String answer) =>
+      find.descendant(of: question(text), matching: find.text(answer));
 
   void manage(ManagedListing listing) {
     listings.listings[listing.id] = listing;
@@ -198,6 +221,25 @@ void main() {
       expect(find.textContaining('You asked to edit this page'), findsOne);
     });
 
+    testWidgets('says how to reach the team, with a link', (tester) async {
+      final log = await resetAppState(tester);
+      GuestModeService().debugUser = testUser(name: 'Ana Diaz');
+      await pumpAppShell(
+        tester,
+        repository: FakeFacilityRepository([createTestFacility(id: 'clinic')]),
+        location: AppRoutes.place('clinic'),
+        listings: listings,
+      );
+      await tap(tester, find.textContaining('Are you a facility admin?'));
+      final intro = find.textContaining('may contact you to confirm your role');
+      expect(intro, findsOneWidget);
+      await tester.tapOnText(
+        find.textRange.ofSubstring('support@beacon-health.com'),
+      );
+      await settle(tester);
+      expect(log.launchedUrls, ['mailto:support@beacon-health.com']);
+    });
+
     testWidgets('leads its manager to the dashboard', (tester) async {
       manage(testListing());
       await open(tester, AppRoutes.place('clinic'));
@@ -246,18 +288,11 @@ void main() {
       manage(testListing());
       await open(tester, page);
       await tap(tester, find.text('Answer'));
-      final question = find.ancestor(
-        of: find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.text('Do visitors need proof of income?'),
-        ),
-        matching: find.byType(Column),
-      );
-      await tap(
-        tester,
-        find.descendant(of: question.first, matching: find.text('No')),
-      );
-      await tap(tester, find.text('Send for review'));
+      await tap(tester, answer('Do visitors need proof of income?', 'No'));
+      await save(tester);
+      expect(find.text('Do visitors need proof of income?'), findsNothing);
+      expect(listings.calls, isEmpty);
+      await submit(tester);
       expect(listings.submitted, {ListingField.proofOfIncome: 'N'});
     });
 
@@ -285,7 +320,7 @@ void main() {
       expect(listings.calls, ['withdraw edit-phone']);
     });
 
-    testWidgets('closes for a while, and sends nothing before "Send"',
+    testWidgets('closes for a while, and sends nothing before "Submit"',
         (tester) async {
       manage(testListing());
       await open(tester, page);
@@ -295,10 +330,24 @@ void main() {
       expect(listings.calls, isEmpty);
 
       await tap(tester, find.byType(Switch));
-      await tap(tester, find.text('Send for review'));
+      await save(tester);
+      expect(find.text('Not submitted yet: Temporarily closed'), findsOne);
+      expect(listings.calls, isEmpty);
+      await submit(tester);
       expect(listings.submitted, {
         ListingField.closure: {'kind': 'temporary', 'reopens_on': null},
       });
+    });
+
+    testWidgets('switching the closure off again leaves nothing to submit',
+        (tester) async {
+      manage(testListing());
+      await open(tester, page);
+      await tap(tester, find.byType(Switch));
+      await save(tester);
+      await tap(tester, find.byType(Switch));
+      await save(tester);
+      expect(find.text('Submit for review'), findsNothing);
     });
 
     testWidgets('someone who does not manage it is told so', (tester) async {
@@ -339,7 +388,8 @@ void main() {
       manage(testListing());
       await openPart(tester, 'Phone and website');
       await tester.enterText(field('Phone'), '(312) 555-0199');
-      await tap(tester, find.text('Send for review'));
+      await save(tester);
+      await submit(tester);
       expect(listings.submitted, {ListingField.phone: '312-555-0199'});
       expect(find.textContaining('Sent to Beacon'), findsOneWidget);
     });
@@ -348,7 +398,8 @@ void main() {
       manage(testListing(values: {ListingField.phone: '211'}));
       await openPart(tester, 'Phone and website');
       await tester.enterText(field('Website'), 'example.com');
-      await tap(tester, find.text('Send for review'));
+      await save(tester);
+      await submit(tester);
       expect(listings.submitted, {ListingField.website: 'https://example.com'});
     });
 
@@ -356,45 +407,148 @@ void main() {
       manage(testListing());
       await openPart(tester, 'Phone and website');
       await tester.enterText(field('Phone'), 'call me');
-      await tap(tester, find.text('Send for review'));
+      await save(tester);
       expect(find.textContaining('10-digit phone number'), findsOneWidget);
       expect(listings.calls, isEmpty);
     });
 
-    testWidgets('sends nothing when nothing changed', (tester) async {
+    testWidgets('has nothing to submit when nothing changed', (tester) async {
       manage(testListing());
       await openPart(tester, 'Hours');
-      await tap(tester, find.text('Send for review'));
-      expect(listings.calls, isEmpty);
-      expect(find.textContaining('Nothing new to review'), findsOneWidget);
+      await save(tester);
+      expect(find.text('Submit for review'), findsNothing);
     });
 
-    testWidgets('a failed send keeps what was typed', (tester) async {
+    testWidgets('submits several parts at once, old beside new',
+        (tester) async {
+      manage(
+        testListing(edits: [testEdit(ListingField.name, 'Waiting name')]),
+      );
+      await openPart(tester, 'Phone and website');
+      await tester.enterText(field('Phone'), '312-555-0199');
+      await tester.enterText(field('Website'), 'example.com');
+      await save(tester);
+      expect(find.text('Not submitted yet: (312) 555-0199'), findsOneWidget);
+      await tap(tester, find.byTooltip('Edit: Cost'));
+      await tap(tester, answer('Do you accept Medicaid?', 'No'));
+      await save(tester);
+      expect(find.text('3 changes ready to submit'), findsOneWidget);
+      expect(listings.calls, isEmpty);
+
+      await tap(tester, find.text('Submit for review'));
+      expect(find.text('Now: (312) 555-0100'), findsOneWidget);
+      expect(find.text('New: (312) 555-0199'), findsOneWidget);
+      await tap(tester, find.byTooltip('Remove change: Website'));
+      await tap(tester, find.text('Submit'));
+      expect(listings.calls, ['submit clinic']);
+      expect(listings.submitted, {
+        ListingField.phone: '312-555-0199',
+        ListingField.medicaid: 'N',
+      });
+      expect(find.text('Submit for review'), findsNothing);
+      expect(find.text('Waiting for review: Waiting name'), findsOneWidget);
+    });
+
+    testWidgets('removing the last change closes the list', (tester) async {
       manage(testListing());
       await openPart(tester, 'Phone and website');
       await tester.enterText(field('Phone'), '312-555-0199');
+      await save(tester);
+      await tap(tester, find.text('Submit for review'));
+      await tap(tester, find.byTooltip('Remove change: Phone'));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Submit for review'), findsNothing);
+      expect(listings.calls, isEmpty);
+    });
+
+    testWidgets('a failed submit keeps the changes', (tester) async {
+      manage(testListing());
+      await openPart(tester, 'Phone and website');
+      await tester.enterText(field('Phone'), '312-555-0199');
+      await save(tester);
       listings.offline = true;
-      await tap(tester, find.text('Send for review'));
+      await submit(tester);
       expect(find.textContaining("That didn't work"), findsOneWidget);
-      expect(find.text('312-555-0199'), findsOneWidget);
+      listings.offline = false;
+      await tap(tester, find.text('Submit'));
+      expect(listings.submitted, {ListingField.phone: '312-555-0199'});
+    });
+
+    testWidgets('keeps unsent changes through leaving and a restart',
+        (tester) async {
+      manage(testListing());
+      await openPart(tester, 'Phone and website');
+      await tester.enterText(field('Phone'), '312-555-0199');
+      await save(tester);
+
+      ListingDrafts().debugReset();
+      await tester.pumpWidget(const SizedBox());
+      await pumpAppShell(
+        tester,
+        repository: FakeFacilityRepository(),
+        location: AppRoutes.managedFacility('clinic'),
+        listings: listings,
+      );
+      expect(find.text('1 change ready to submit'), findsOneWidget);
+    });
+
+    testWidgets('an unanswered question has no answer chosen, and can go back',
+        (tester) async {
+      manage(testListing());
+      await open(tester, AppRoutes.editFacility('clinic'));
+      expect(find.text('Not answered yet'), findsOneWidget);
+      await tap(tester, find.byTooltip('Edit: Before you go'));
+      expect(find.text('Not sure'), findsNothing);
+      const income = 'Do visitors need proof of income?';
+      bool isChosen(String text) => tester
+          .widget<OptionChip>(
+            find.ancestor(
+              of: answer(income, text),
+              matching: find.byType(OptionChip),
+            ),
+          )
+          .isSelected;
+      expect(isChosen('Yes') || isChosen('No'), isFalse);
+      await tap(tester, answer(income, 'Yes'));
+      expect(isChosen('Yes'), isTrue);
+      await tap(tester, answer(income, 'Yes'));
+      expect(isChosen('Yes'), isFalse);
+      // One that has an answer keeps it.
+      const address = 'Do visitors need proof of address?';
+      await tap(tester, answer(address, 'Yes'));
+      await save(tester);
+      expect(find.text('Submit for review'), findsNothing);
+    });
+
+    testWidgets('days nobody has answered stay as they are', (tester) async {
+      manage(
+        testListing(
+          values: {
+            ListingField.hours: 'M: U, T: U, W: 9:00AM-5:00PM, Th: U, F: U, '
+                'Sa: U, Su: U',
+          },
+        ),
+      );
+      await openPart(tester, 'Hours');
+      expect(find.text("Use Monday's hours through Friday"), findsNothing);
+      await tap(tester, answer('Sunday', 'Closed'));
+      await tap(tester, answer('Saturday', 'Closed'));
+      await tap(tester, answer('Saturday', 'Closed'));
+      await save(tester);
+      await submit(tester);
+      expect(
+        listings.submitted![ListingField.hours],
+        'M: U, T: U, W: 9:00AM-5:00PM, Th: U, F: U, Sa: U, Su: Closed',
+      );
     });
 
     testWidgets('hours: a day, and Monday for the rest', (tester) async {
       manage(testListing());
       await openPart(tester, 'Hours');
       await tap(tester, find.text("Use Monday's hours through Friday"));
-      final sunday = find.ancestor(
-        of: find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.text('Sunday'),
-        ),
-        matching: find.byType(Column),
-      );
-      await tap(
-        tester,
-        find.descendant(of: sunday.first, matching: find.text('Open')),
-      );
-      await tap(tester, find.text('Send for review'));
+      await tap(tester, answer('Sunday', 'Open'));
+      await save(tester);
+      await submit(tester);
       expect(
         listings.submitted![ListingField.hours],
         'M: 9:00AM-5:00PM, T: 9:00AM-5:00PM, W: 9:00AM-5:00PM, '
@@ -406,7 +560,8 @@ void main() {
       manage(testListing());
       await openPart(tester, 'Address');
       await tester.enterText(field('Street address'), '9 New St');
-      await tap(tester, find.text('Send for review'));
+      await save(tester);
+      await submit(tester);
       expect(listings.submitted, {
         ListingField.address: {
           'street': '9 New St',

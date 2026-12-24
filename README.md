@@ -322,20 +322,25 @@ read it through `Facility.closureAt(moment)`, never the bare field.
 **Facility managers edit; Beacon Admins approve.** Two kinds of account can do
 more than a visitor, and `ListingAccessProvider` says which this one is:
 
-- A **facility manager** runs one or more listings. They ask from the
-  facility's own page ("Are you a facility admin?"), and a Beacon Admin
-  confirms it by calling the number already on the listing. The person who
-  asked reads out a number that only their Profile shows, during that call.
+- A **facility manager** runs one or more listings. They ask from the facility's
+  own page ("Are you a facility admin?"), and a Beacon Admin confirms it by
+  calling the number already on the listing. The form itself promises no call,
+  only that the team may be in touch. The person who asked reads out a number
+  that only their Profile shows, during that call.
 - A **Beacon Admin** is on the Beacon team. They are added in the database,
   never in the app.
 
-Profile lists what each may open. A manager's dashboard
-(`ManagedFacilityPage`) shows what to check and what is waiting, and "Edit
-listing" opens every part of the public page with an Edit beside it. No edit
-reaches visitors by itself: it waits as `pending` until a Beacon Admin approves
-it in "Edits to review", after a confirmation that shows the old and the new
-value. An approval overwrites the listing and has no undo; a mistake is put
-right with a new edit.
+Profile lists what each may open. A manager's dashboard (`ManagedFacilityPage`)
+shows what to check and what is waiting, and "Edit listing" opens every part of
+the public page with an Edit beside it. "Save changes" keeps a part's changes on
+the device (`ListingDrafts`, cleared at sign-out), and one "Submit for review"
+at the bottom of either page lists them all, old beside new, and sends them
+together. An answer the listing lacks shows as not answered rather than as a
+choice, so the database keeps its `U` until a manager knows. No edit reaches
+visitors by itself: it waits as `pending` until a Beacon Admin approves it in
+"Edits to review", after a confirmation that shows the old and the new value. An
+approval overwrites the listing and has no undo; a mistake is put right with a
+new edit.
 
 `ListingField` is the list of what a manager may change, and `ListingInput`
 turns what they type into the values the database takes. The database makes

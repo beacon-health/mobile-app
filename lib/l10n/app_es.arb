@@ -696,7 +696,7 @@
   "@manageEditListing": {
     "description": "Opens the page where a manager edits the listing. Also its title."
   },
-  "manageEditIntro": "Esto es lo que ven los visitantes. Beacon revisa cada cambio antes de mostrarlo.",
+  "manageEditIntro": "Esto es lo que ven los visitantes. Guarda tus cambios y, al terminar, envíalos todos abajo. Beacon revisa cada cambio antes de mostrarlo.",
   "@manageEditIntro": {
     "description": "At the top of the edit page."
   },
@@ -934,9 +934,9 @@
   "@answerByAppointment": {
     "description": "Answer to \"Can visitors walk in?\""
   },
-  "answerNotSure": "No sé",
-  "@answerNotSure": {
-    "description": "Answer to a question about a facility."
+  "answerNone": "Sin respuesta",
+  "@answerNone": {
+    "description": "The listing has no answer to a question about the facility."
   },
   "manageNotListed": "Sin datos",
   "@manageNotListed": {
@@ -1041,6 +1041,53 @@
       "day": {
         "type": "String",
         "example": "Friday"
+      }
+    }
+  },
+  "manageSave": "Guardar cambios",
+  "@manageSave": {
+    "description": "Button: keeps the changes made in one form. Nothing is sent to Beacon yet."
+  },
+  "manageUnsentValue": "Sin enviar: {value}",
+  "@manageUnsentValue": {
+    "description": "A saved change the manager hasn't sent to Beacon.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "manageUnsentCount": "{count, plural, =1{1 cambio listo para enviar} other{{count} cambios listos para enviar}}",
+  "@manageUnsentCount": {
+    "description": "Beside the \"Submit for review\" button, at the bottom of the page.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manageUnsentHint": "Se guardan en este dispositivo hasta que los envíes o cierres sesión.",
+  "@manageUnsentHint": {
+    "description": "Under the count of changes ready to submit."
+  },
+  "manageSubmitTitle": "¿Enviar estos cambios?",
+  "@manageSubmitTitle": {
+    "description": "Title of the list of everything about to be sent."
+  },
+  "manageSubmitBody": "Beacon revisa cada uno antes de que lo vean los visitantes.",
+  "@manageSubmitBody": {
+    "description": "Above the list of everything about to be sent."
+  },
+  "manageSubmit": "Enviar",
+  "@manageSubmit": {
+    "description": "Button under the list: sends all of it to Beacon."
+  },
+  "manageRemoveChange": "Quitar cambio: {part}",
+  "@manageRemoveChange": {
+    "description": "Tooltip: drops one saved change instead of sending it.",
+    "placeholders": {
+      "part": {
+        "type": "String"
       }
     }
   },
@@ -1288,13 +1335,12 @@
   "@accessTitle": {
     "description": "Title of the access request form."
   },
-  "accessIntro": "Para confirmarlo, Beacon llamará a {facility} al número que ya aparece en su página. Avisa a tu equipo.",
+  "accessIntro": "El equipo de Beacon revisará esta información y es posible que se comunique contigo para confirmar tu función en este centro. También puedes escribirnos a {email}.",
   "@accessIntro": {
-    "description": "At the top of the form.",
+    "description": "Top of the form that asks to manage a facility. The address is a link.",
     "placeholders": {
-      "facility": {
-        "type": "String",
-        "example": "Near North Health Service"
+      "email": {
+        "type": "String"
       }
     }
   },
@@ -1550,9 +1596,9 @@
   "@managersRemoved": {
     "description": "After removing someone's access."
   },
-  "accessPending": "En espera de que Beacon llame a {facility}",
+  "accessPending": "Beacon está revisando tu solicitud para {facility}",
   "@accessPending": {
-    "description": "On Profile, about an access request.",
+    "description": "On Profile: a request to manage a facility that Beacon has not answered.",
     "placeholders": {
       "facility": {
         "type": "String",
@@ -1560,7 +1606,7 @@
       }
     }
   },
-  "accessPendingHint": "Durante la llamada, toca \"Mostrar número\" y léelo.",
+  "accessPendingHint": "Si Beacon llama para confirmar tu función, toca \"Mostrar número\" y léelo.",
   "@accessPendingHint": {
     "description": "Under \"Waiting for Beacon to call\"."
   },

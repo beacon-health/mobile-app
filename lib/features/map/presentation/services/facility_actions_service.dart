@@ -74,7 +74,6 @@ abstract final class FacilityActionsService {
     showAccessRequestDialog(
       context,
       facilityId: facility.id,
-      facilityName: facility.name,
     );
   }
 

@@ -2128,7 +2128,7 @@ abstract class AppLocalizations {
   /// At the top of the edit page.
   ///
   /// In en, this message translates to:
-  /// **'This is what visitors see. Beacon reviews every edit before it shows.'**
+  /// **'This is what visitors see. Save your changes as you go, then submit them all at the bottom. Beacon reviews every edit before it shows.'**
   String get manageEditIntro;
 
   /// Heading: questions for the manager about their listing.
@@ -2419,11 +2419,11 @@ abstract class AppLocalizations {
   /// **'No, by appointment'**
   String get answerByAppointment;
 
-  /// Answer to a question about a facility.
+  /// The listing has no answer to a question about the facility.
   ///
   /// In en, this message translates to:
-  /// **'Not sure'**
-  String get answerNotSure;
+  /// **'Not answered yet'**
+  String get answerNone;
 
   /// The listing says nothing about this.
   ///
@@ -2533,10 +2533,58 @@ abstract class AppLocalizations {
   /// **'{day} hours'**
   String manageHoursOfDay(String day);
 
+  /// Button: keeps the changes made in one form. Nothing is sent to Beacon yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get manageSave;
+
+  /// A saved change the manager hasn't sent to Beacon.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted yet: {value}'**
+  String manageUnsentValue(String value);
+
+  /// Beside the "Submit for review" button, at the bottom of the page.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change ready to submit} other{{count} changes ready to submit}}'**
+  String manageUnsentCount(int count);
+
+  /// Under the count of changes ready to submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on this device until you submit or sign out.'**
+  String get manageUnsentHint;
+
+  /// Title of the list of everything about to be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit these changes?'**
+  String get manageSubmitTitle;
+
+  /// Above the list of everything about to be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Beacon reviews each one before visitors see it.'**
+  String get manageSubmitBody;
+
+  /// Button under the list: sends all of it to Beacon.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get manageSubmit;
+
+  /// Tooltip: drops one saved change instead of sending it.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove change: {part}'**
+  String manageRemoveChange(String part);
+
   /// Sends an edit to Beacon.
   ///
   /// In en, this message translates to:
-  /// **'Send for review'**
+  /// **'Submit for review'**
   String get manageSend;
 
   /// After sending an edit.
@@ -2815,11 +2863,11 @@ abstract class AppLocalizations {
   /// **'Request access'**
   String get accessTitle;
 
-  /// At the top of the form.
+  /// Top of the form that asks to manage a facility. The address is a link.
   ///
   /// In en, this message translates to:
-  /// **'To confirm, Beacon calls {facility} on the number already on its page. Let your team know.'**
-  String accessIntro(String facility);
+  /// **'The Beacon team will review this information and may contact you to confirm your role at this facility. You can also reach out to us at {email}.'**
+  String accessIntro(String email);
 
   /// Form field.
   ///
@@ -3049,16 +3097,16 @@ abstract class AppLocalizations {
   /// **'Access removed.'**
   String get managersRemoved;
 
-  /// On Profile, about an access request.
+  /// On Profile: a request to manage a facility that Beacon has not answered.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for Beacon to call {facility}'**
+  /// **'Beacon is reviewing your request for {facility}'**
   String accessPending(String facility);
 
   /// Under "Waiting for Beacon to call".
   ///
   /// In en, this message translates to:
-  /// **'During the call, tap \"Show number\" and read it out.'**
+  /// **'If Beacon calls to confirm your role, tap \"Show number\" and read it out.'**
   String get accessPendingHint;
 
   /// Fetches the number to read out during the call.

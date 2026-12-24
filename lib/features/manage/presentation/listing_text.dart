@@ -58,7 +58,7 @@ abstract final class ListingText {
   static String answer(AppLocalizations l10n, Object? value) => switch (value) {
         'Y' => l10n.answerYes,
         'N' => l10n.answerNo,
-        _ => l10n.answerNotSure,
+        _ => l10n.answerNone,
       };
 
   static String closure(AppLocalizations l10n, FacilityClosure? closure) {
@@ -107,11 +107,11 @@ abstract final class ListingText {
     ].join('\n');
   }
 
-  /// "9 AM - 12 PM, 1 PM - 5 PM (1st Saturday)", "Closed", "Not sure".
+  /// "9 AM - 12 PM, 1 PM - 5 PM (1st Saturday)", "Closed", "Not listed".
   static String dayHours(AppLocalizations l10n, DayHours day) {
     final hours = switch (day.state) {
       DayState.closed => l10n.statusClosed,
-      DayState.unknown => l10n.answerNotSure,
+      DayState.unknown => l10n.manageNotListed,
       DayState.open => day.ranges.map((r) => range(l10n, r)).join(', '),
     };
     return day.note == null ? hours : '$hours (${day.note})';

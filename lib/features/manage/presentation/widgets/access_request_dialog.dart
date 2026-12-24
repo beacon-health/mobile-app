@@ -1,3 +1,4 @@
+import 'package:beacon_app/core/constants/support_contact.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
@@ -5,7 +6,9 @@ import 'package:beacon_app/core/widgets/dialog_text_field.dart';
 import 'package:beacon_app/features/manage/data/listing_repository.dart';
 import 'package:beacon_app/features/manage/domain/listing_input.dart';
 import 'package:beacon_app/features/manage/presentation/providers/listing_access_provider.dart';
+import 'package:beacon_app/features/map/presentation/services/url_launcher_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -14,25 +17,17 @@ import 'package:provider/provider.dart';
 Future<void> showAccessRequestDialog(
   BuildContext context, {
   required String facilityId,
-  required String facilityName,
 }) =>
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _AccessRequestDialog(
-        facilityId: facilityId,
-        facilityName: facilityName,
-      ),
+      builder: (_) => _AccessRequestDialog(facilityId: facilityId),
     );
 
 class _AccessRequestDialog extends StatefulWidget {
-  const _AccessRequestDialog({
-    required this.facilityId,
-    required this.facilityName,
-  });
+  const _AccessRequestDialog({required this.facilityId});
 
   final String facilityId;
-  final String facilityName;
 
   @override
   State<_AccessRequestDialog> createState() => _AccessRequestDialogState();
@@ -125,12 +120,7 @@ class _AccessRequestDialogState extends State<_AccessRequestDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.accessIntro(widget.facilityName),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+              const _Intro(),
               const SizedBox(height: AppSpacing.lg),
               DialogTextField(
                 controller: _name,
@@ -185,6 +175,58 @@ class _AccessRequestDialogState extends State<_AccessRequestDialog> {
           child: Text(l10n.accessSend),
         ),
       ],
+    );
+  }
+}
+
+/// What happens with the request, and how to reach the team: the address is a
+/// link that starts an email.
+class _Intro extends StatefulWidget {
+  const _Intro();
+
+  @override
+  State<_Intro> createState() => _IntroState();
+}
+
+class _IntroState extends State<_Intro> {
+  // Owned here, not built inline: a recognizer made in `build` is never
+  // disposed.
+  late final TapGestureRecognizer _emailTap = TapGestureRecognizer()
+    ..onTap = () => UrlLauncherService.launchUrlString(
+          'mailto:${SupportContact.email}',
+          context,
+        );
+
+  @override
+  void dispose() {
+    _emailTap.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final text = l10n.accessIntro(SupportContact.email);
+    final at = text.indexOf(SupportContact.email);
+    return Text.rich(
+      TextSpan(
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        children: [
+          TextSpan(text: text.substring(0, at)),
+          TextSpan(
+            text: SupportContact.email,
+            style: TextStyle(
+              color: theme.colorScheme.primaryText,
+              decoration: TextDecoration.underline,
+            ),
+            recognizer: _emailTap,
+          ),
+          TextSpan(text: text.substring(at + SupportContact.email.length)),
+        ],
+      ),
     );
   }
 }

@@ -1181,7 +1181,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get manageEditListing => '编辑信息';
 
   @override
-  String get manageEditIntro => '这是访客看到的内容。每项修改经 Beacon 审核后才会显示。';
+  String get manageEditIntro =>
+      '这是访客看到的内容。请逐项保存修改，完成后在底部一并提交。每项修改经 Beacon 审核后才会显示。';
 
   @override
   String get manageToCheck => '待确认';
@@ -1342,7 +1343,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get answerByAppointment => '否，需预约';
 
   @override
-  String get answerNotSure => '不确定';
+  String get answerNone => '尚未回答';
 
   @override
   String get manageNotListed => '未填写';
@@ -1406,6 +1407,41 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String manageHoursOfDay(String day) {
     return '$day营业时间';
+  }
+
+  @override
+  String get manageSave => '保存修改';
+
+  @override
+  String manageUnsentValue(String value) {
+    return '尚未提交：$value';
+  }
+
+  @override
+  String manageUnsentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项修改可以提交',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get manageUnsentHint => '提交或退出登录之前，修改会保存在此设备上。';
+
+  @override
+  String get manageSubmitTitle => '提交这些修改？';
+
+  @override
+  String get manageSubmitBody => '每项修改经 Beacon 审核后，访客才能看到。';
+
+  @override
+  String get manageSubmit => '提交';
+
+  @override
+  String manageRemoveChange(String part) {
+    return '移除修改：$part';
   }
 
   @override
@@ -1590,8 +1626,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessTitle => '申请权限';
 
   @override
-  String accessIntro(String facility) {
-    return '为确认身份，Beacon 会拨打 $facility 页面上已有的电话。请告知您的同事。';
+  String accessIntro(String email) {
+    return 'Beacon 团队会审核这些信息，并可能与您联系，确认您在该机构的职务。您也可以通过 $email 联系我们。';
   }
 
   @override
@@ -1744,11 +1780,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String accessPending(String facility) {
-    return '等待 Beacon 致电 $facility';
+    return 'Beacon 正在审核您对 $facility 的申请';
   }
 
   @override
-  String get accessPendingHint => '通话时，点按“显示编号”并读出。';
+  String get accessPendingHint => '如果 Beacon 致电确认您的职务，请点按“显示编号”并读出。';
 
   @override
   String get accessShowNumber => '显示编号';

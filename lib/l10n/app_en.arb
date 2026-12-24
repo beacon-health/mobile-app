@@ -785,7 +785,7 @@
   "@manageEditListing": {
     "description": "Opens the page where a manager edits the listing. Also its title."
   },
-  "manageEditIntro": "This is what visitors see. Beacon reviews every edit before it shows.",
+  "manageEditIntro": "This is what visitors see. Save your changes as you go, then submit them all at the bottom. Beacon reviews every edit before it shows.",
   "@manageEditIntro": {
     "description": "At the top of the edit page."
   },
@@ -1023,9 +1023,9 @@
   "@answerByAppointment": {
     "description": "Answer to \"Can visitors walk in?\""
   },
-  "answerNotSure": "Not sure",
-  "@answerNotSure": {
-    "description": "Answer to a question about a facility."
+  "answerNone": "Not answered yet",
+  "@answerNone": {
+    "description": "The listing has no answer to a question about the facility."
   },
   "manageNotListed": "Not listed",
   "@manageNotListed": {
@@ -1133,7 +1133,54 @@
       }
     }
   },
-  "manageSend": "Send for review",
+  "manageSave": "Save changes",
+  "@manageSave": {
+    "description": "Button: keeps the changes made in one form. Nothing is sent to Beacon yet."
+  },
+  "manageUnsentValue": "Not submitted yet: {value}",
+  "@manageUnsentValue": {
+    "description": "A saved change the manager hasn't sent to Beacon.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "manageUnsentCount": "{count, plural, =1{1 change ready to submit} other{{count} changes ready to submit}}",
+  "@manageUnsentCount": {
+    "description": "Beside the \"Submit for review\" button, at the bottom of the page.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manageUnsentHint": "Kept on this device until you submit or sign out.",
+  "@manageUnsentHint": {
+    "description": "Under the count of changes ready to submit."
+  },
+  "manageSubmitTitle": "Submit these changes?",
+  "@manageSubmitTitle": {
+    "description": "Title of the list of everything about to be sent."
+  },
+  "manageSubmitBody": "Beacon reviews each one before visitors see it.",
+  "@manageSubmitBody": {
+    "description": "Above the list of everything about to be sent."
+  },
+  "manageSubmit": "Submit",
+  "@manageSubmit": {
+    "description": "Button under the list: sends all of it to Beacon."
+  },
+  "manageRemoveChange": "Remove change: {part}",
+  "@manageRemoveChange": {
+    "description": "Tooltip: drops one saved change instead of sending it.",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "manageSend": "Submit for review",
   "@manageSend": {
     "description": "Sends an edit to Beacon."
   },
@@ -1377,13 +1424,12 @@
   "@accessTitle": {
     "description": "Title of the access request form."
   },
-  "accessIntro": "To confirm, Beacon calls {facility} on the number already on its page. Let your team know.",
+  "accessIntro": "The Beacon team will review this information and may contact you to confirm your role at this facility. You can also reach out to us at {email}.",
   "@accessIntro": {
-    "description": "At the top of the form.",
+    "description": "Top of the form that asks to manage a facility. The address is a link.",
     "placeholders": {
-      "facility": {
-        "type": "String",
-        "example": "Near North Health Service"
+      "email": {
+        "type": "String"
       }
     }
   },
@@ -1639,9 +1685,9 @@
   "@managersRemoved": {
     "description": "After removing someone's access."
   },
-  "accessPending": "Waiting for Beacon to call {facility}",
+  "accessPending": "Beacon is reviewing your request for {facility}",
   "@accessPending": {
-    "description": "On Profile, about an access request.",
+    "description": "On Profile: a request to manage a facility that Beacon has not answered.",
     "placeholders": {
       "facility": {
         "type": "String",
@@ -1649,7 +1695,7 @@
       }
     }
   },
-  "accessPendingHint": "During the call, tap \"Show number\" and read it out.",
+  "accessPendingHint": "If Beacon calls to confirm your role, tap \"Show number\" and read it out.",
   "@accessPendingHint": {
     "description": "Under \"Waiting for Beacon to call\"."
   },

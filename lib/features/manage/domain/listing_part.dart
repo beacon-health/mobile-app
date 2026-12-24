@@ -1,7 +1,7 @@
 import 'package:beacon_app/features/manage/domain/listing.dart';
 
 /// A listing's parts in the order the edit page shows them. Each opens as one
-/// form, so its fields are sent together.
+/// form, so its fields are saved together.
 enum ListingPart {
   status([ListingField.closure]),
   name([ListingField.name]),
@@ -47,7 +47,7 @@ enum ListingPart {
 enum WalkInAnswer {
   yes('Y', 'N'),
   byAppointment('N', 'Y'),
-  notSure('U', 'U');
+  unanswered('U', 'U');
 
   const WalkInAnswer(this.walkIns, this.appointmentOnly);
 
@@ -55,7 +55,7 @@ enum WalkInAnswer {
   /// appointment.
   factory WalkInAnswer.of(Object? walkIns, Object? appointmentOnly) {
     if (appointmentOnly == 'Y' || walkIns == 'N') return byAppointment;
-    return walkIns == 'Y' ? yes : notSure;
+    return walkIns == 'Y' ? yes : unanswered;
   }
 
   final String walkIns;

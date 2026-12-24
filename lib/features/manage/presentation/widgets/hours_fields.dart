@@ -8,9 +8,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// A week of opening hours, day by day.
 class HoursFields extends StatefulWidget {
-  const HoursFields({super.key, required this.value, required this.onChanged});
+  const HoursFields({
+    super.key,
+    required this.value,
+    required this.submitted,
+    required this.onChanged,
+  });
 
   final WeeklyHours value;
+
+  /// What Beacon has. A day it doesn't know can go back to unanswered.
+  final WeeklyHours submitted;
   final ValueChanged<WeeklyHours> onChanged;
 
   @override
@@ -55,6 +63,13 @@ class _HoursFieldsState extends State<HoursFields> {
     );
   }
 
+  /// Undoes an answer about a day that had none.
+  void _clearDay(int index) {
+    final day = widget.submitted.days[index];
+    _notes[index].text = day.note ?? '';
+    _setDay(index, day);
+  }
+
   void _copyMonday() {
     final monday = _week.days.first;
     setState(() {
@@ -94,7 +109,7 @@ class _HoursFieldsState extends State<HoursFields> {
         for (final (index, day) in _week.days.indexed) ...[
           if (index > 0) const Divider(height: AppSpacing.xl),
           _buildDay(l10n, index, day),
-          if (index == 0)
+          if (index == 0 && day.state != DayState.unknown)
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
@@ -118,9 +133,11 @@ class _HoursFieldsState extends State<HoursFields> {
           options: {
             DayState.open: l10n.statusOpen,
             DayState.closed: l10n.statusClosed,
-            DayState.unknown: l10n.answerNotSure,
           },
           onChanged: (state) => _setState(index, state),
+          onCleared: widget.submitted.days[index].state == DayState.unknown
+              ? () => _clearDay(index)
+              : null,
         ),
         for (final (position, range) in day.ranges.indexed)
           _buildRange(l10n, name, index, position, range),
