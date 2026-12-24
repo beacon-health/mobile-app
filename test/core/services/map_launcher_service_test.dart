@@ -32,6 +32,20 @@ void main() {
         expect(MapLauncherService.appsFor(platform), isEmpty);
       }
     });
+
+    test('Settings asks for a map app only where there is a choice', () {
+      bool inBrowser(TargetPlatform p) =>
+          MapLauncherService.offersChoice(p, isWeb: true);
+      expect(inBrowser(TargetPlatform.windows), isFalse);
+      expect(inBrowser(TargetPlatform.android), isFalse);
+      expect(inBrowser(TargetPlatform.iOS), isTrue);
+      for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+        expect(
+          MapLauncherService.offersChoice(platform, isWeb: false),
+          isTrue,
+        );
+      }
+    });
   });
 
   group('MapLauncherService.probeUri', () {

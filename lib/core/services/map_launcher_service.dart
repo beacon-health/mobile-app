@@ -35,7 +35,19 @@ class MapLauncherService {
 
   /// Map apps offered on [platform], in menu order. Apple Maps is iOS-only;
   /// platforms the app doesn't ship to get none.
-  static List<MapApp> appsFor(TargetPlatform platform) => switch (platform) {
+  ///
+  /// A browser can't tell which apps are installed, so it offers the ones with
+  /// a page of their own, which open the app where there is one.
+  static List<MapApp> appsFor(
+    TargetPlatform platform, {
+    bool isWeb = kIsWeb,
+  }) =>
+      switch (platform) {
+        TargetPlatform.iOS when isWeb => const [
+            MapApp.appleMaps,
+            MapApp.googleMaps,
+          ],
+        _ when isWeb => const [MapApp.googleMaps],
         TargetPlatform.iOS => const [
             MapApp.appleMaps,
             MapApp.googleMaps,
@@ -48,6 +60,11 @@ class MapLauncherService {
         TargetPlatform.windows =>
           const [],
       };
+
+  /// Whether there is a map app to choose. A browser on a computer has only
+  /// Google Maps, so Settings leaves the question out.
+  static bool offersChoice(TargetPlatform platform, {bool isWeb = kIsWeb}) =>
+      !isWeb || appsFor(platform, isWeb: isWeb).length > 1;
 
   /// URL handed to `canLaunchUrl` to detect [app], or null when the app ships
   /// with the OS. iOS schemes must be listed under
@@ -68,14 +85,16 @@ class MapLauncherService {
   static Uri directionsUri(
     MapApp app,
     String address,
-    TargetPlatform platform,
-  ) {
+    TargetPlatform platform, {
+    bool isWeb = kIsWeb,
+  }) {
     final encoded = Uri.encodeComponent(address);
     return switch (app) {
       MapApp.appleMaps => Uri.parse('https://maps.apple.com/?daddr=$encoded'),
       // Android's Google Maps has no comgooglemaps scheme; its universal link
       // opens the app with the route laid out and the travel mode unchosen.
-      MapApp.googleMaps => platform == TargetPlatform.android
+      // In a browser it is the only link that works without the app.
+      MapApp.googleMaps => isWeb || platform == TargetPlatform.android
           ? _googleMapsWebDirections(encoded)
           : Uri.parse('comgooglemaps://?daddr=$encoded&directionsmode=driving'),
       MapApp.waze => Uri.parse('waze://?q=$encoded&navigate=yes'),
@@ -108,10 +127,10 @@ class MapLauncherService {
 
   /// The remembered map app, or null when the user hasn't chosen yet or the
   /// choice is no longer installed (or was never real on this platform).
-  static Future<MapApp?> preferredApp() async {
+  static Future<MapApp?> preferredApp({bool isWeb = kIsWeb}) async {
     final stored = await _storedApp();
     if (stored == null) return null;
-    final installed = await installedApps();
+    final installed = await installedApps(isWeb: isWeb);
     return installed.contains(stored) ? stored : null;
   }
 
@@ -133,9 +152,11 @@ class MapLauncherService {
     preferenceChanges.value++;
   }
 
-  /// Map apps actually installed on this device, in menu order.
-  static Future<List<MapApp>> installedApps() async {
+  /// Map apps actually installed on this device, in menu order. In a browser,
+  /// all that [appsFor] offers.
+  static Future<List<MapApp>> installedApps({bool isWeb = kIsWeb}) async {
     final platform = defaultTargetPlatform;
+    if (isWeb) return appsFor(platform, isWeb: true);
     final apps = <MapApp>[];
     for (final app in appsFor(platform)) {
       final probe = probeUri(app, platform);
@@ -158,9 +179,10 @@ class MapLauncherService {
   static Future<void> openDirections(
     BuildContext context, {
     required String address,
+    bool isWeb = kIsWeb,
   }) async {
     try {
-      final installed = await installedApps();
+      final installed = await installedApps(isWeb: isWeb);
       if (installed.isEmpty) {
         await _launchFallback(address);
         return;
@@ -180,7 +202,8 @@ class MapLauncherService {
         await setPreferredApp(app);
       }
 
-      final uri = directionsUri(app, address, defaultTargetPlatform);
+      final uri =
+          directionsUri(app, address, defaultTargetPlatform, isWeb: isWeb);
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         throw Exception('Could not launch ${app.displayName}');
       }

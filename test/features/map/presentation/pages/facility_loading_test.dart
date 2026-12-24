@@ -57,6 +57,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('offline, search and the filters stay, and search still finds',
+      (tester) async {
+    await resetAppState(tester);
+    repository.offline = true;
+    await pumpAppShell(tester, repository: repository, home: const MapPage());
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Filters'), findsOneWidget);
+    expect(find.byType(GoogleMap), findsOneWidget);
+
+    // Back online, but nobody has pressed Retry.
+    repository
+      ..offline = false
+      ..elsewhere = [
+        createTestFacility(
+          id: 'far',
+          name: 'Faraway Clinic',
+          location: springfield,
+        ),
+      ];
+    await tester.enterText(find.byType(TextField).first, 'Faraway');
+    await tester.pump(const Duration(seconds: 2));
+    await settle(tester);
+
+    expect(find.text('Faraway Clinic'), findsOneWidget);
+    expect(find.text(failed), findsNothing);
+  });
+
+  testWidgets('an area that fails to load does not list the last one',
+      (tester) async {
+    await resetAppState(tester);
+    await pumpAppShell(tester, repository: repository, home: const MapPage());
+    expect(find.text('Loop Clinic'), findsOneWidget);
+
+    repository.offline = true;
+    await saveLocation(peoria, zip: '61602');
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Loop');
+    await settle(tester);
+
+    expect(find.text('Loop Clinic'), findsNothing);
+    expect(find.text(failed), findsWidgets);
+  });
+
   testWidgets('over the search limit, the Map says to wait', (tester) async {
     await resetAppState(tester);
     repository.limited = true;

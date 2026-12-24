@@ -217,7 +217,9 @@ not in `map_page.dart`.
 **A failed read is never an empty one.** The repository throws, and
 `UserFavoritesService.loadFavoriteIds` returns null, so each screen can say
 that loading failed and offer Retry instead of claiming there is nothing
-there. Home and the Map number their loads and drop an answer that a newer
+there. On the Map that goes in the list, so search and the filters stay in
+reach, and a search still finds places in every launched state while the area
+itself won't load. Home and the Map number their loads and drop an answer that a newer
 one has overtaken.
 
 **The search bar reaches past the loaded area.** Typing filters the loaded
@@ -269,7 +271,7 @@ saved, the city stands in. A collapsed row adds up to three facts (cost, access,
 papers to bring), and keeps the name to one line. Opening a row raises the list
 to make room, and closing it lowers a list the row had raised. The whole row
 shows and hides the details; the arrow at the header's bottom-right is only a cue. Opened, the
-card holds Directions, Call, and Website, then "Before you go"
+card holds Directions, Call, Website, and Share, then "Before you go"
 (`VisitOverview`), and "View more details" pushes `FacilityDetailsPage`: the
 address (a tap copies it), description, At a glance, services, hours, "Last
 updated" for listings the team has checked (`last_checked_at`), and feedback.
@@ -325,7 +327,8 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 | `FacilityFeedbackService` | Ratings: read / upsert / delete |
 | `FacilityRequestService` | New-facility requests, corrections, and "permanently closed" reports; edits and withdrawals while one is pending |
 | `RecentFacilitiesService` | Last 3 viewed facilities, persisted locally as a short record; Home looks up the full one before opening it on the Map |
-| `MapLauncherService` | Directions chooser + remembered choice. Apple Maps, Google Maps, Waze on iOS; Google Maps, Waze on Android |
+| `MapLauncherService` | Directions chooser + remembered choice. Apple Maps, Google Maps, Waze on iOS; Google Maps, Waze on Android; web links only in a browser |
+| `FacilityShareService` | Shares a facility's name, address, and phone: a share sheet on phones, the clipboard in a browser on a computer |
 | `ErrorReporter` | `developer.log` in debug, Sentry in release |
 
 **Error handling convention:** never `print` or `debugPrint`. Every catch site
@@ -398,6 +401,12 @@ What differs in a browser:
   blocked, `MapsAvailability.isMissing` is set and the list works without it.
 - **Browser-only code** sits behind `core/services/browser.dart`, which gives
   phones a stand-in; importing `package:web` anywhere else breaks their build.
+- **A browser says every link opened**, even one it can't open, so nothing
+  falls back. Directions uses only addresses that are web pages: Google Maps,
+  and on an iPhone or iPad a choice between that and Apple Maps.
+- **Sharing sends no link yet.** Setting `publicWebAddress`
+  (`core/constants/web_address.dart`) to the site's permanent address adds each
+  facility's `/place/<id>` link to what every platform shares.
 - **Sign-in leaves the page** and returns to `<site>/signed-in`. Each address
   the site runs at needs that URL under Redirect URLs in Supabase (Auth → URL
   Configuration). Google also needs Supabase's callback URL on the **Web**

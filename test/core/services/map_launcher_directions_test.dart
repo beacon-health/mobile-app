@@ -15,6 +15,7 @@ void main() {
     WidgetTester tester, {
     required Set<String> installed,
     Set<String> unlaunchable = const {},
+    bool isWeb = false,
   }) async {
     platform = await resetAppState(tester, installedUrlSchemes: installed);
     platform.unlaunchableSchemes.addAll(unlaunchable);
@@ -26,6 +27,7 @@ void main() {
             onPressed: () => MapLauncherService.openDirections(
               context,
               address: address,
+              isWeb: isWeb,
             ),
             child: const Text('Get directions'),
           ),
@@ -156,6 +158,41 @@ void main() {
         await tester.tap(find.text('Google Maps'));
         await tester.pumpAndSettle();
         expect(launched().scheme, 'comgooglemaps');
+      },
+      variant: iOS,
+    );
+  });
+
+  // A browser says every link opened, geo: included, so a link that does
+  // nothing there left people with a dead button.
+  group('In a browser', () {
+    testWidgets(
+      'on a computer or an Android phone, opens Google Maps',
+      (tester) async {
+        await getDirections(tester, installed: {}, isWeb: true);
+
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(launched().host, 'www.google.com');
+        expect(launched().queryParameters['destination'], address);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+        TargetPlatform.android,
+      }),
+    );
+
+    testWidgets(
+      'on an iPhone, offers Apple Maps and Google Maps, both as web links',
+      (tester) async {
+        await getDirections(tester, installed: {}, isWeb: true);
+        expect(find.text('Apple Maps'), findsOneWidget);
+        expect(find.text('Waze'), findsNothing);
+
+        await tester.tap(find.text('Google Maps'));
+        await tester.pumpAndSettle();
+        expect(launched().host, 'www.google.com');
       },
       variant: iOS,
     );

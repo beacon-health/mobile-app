@@ -113,6 +113,9 @@ class MapFacilities {
         context: 'MapFacilities.load',
       );
       if (request != _request) return FacilitiesResult.outdated;
+      // The last area's places aren't an answer about this one, and a search
+      // or a filter would bring them back.
+      _loaded = [];
       _loadFailed = true;
       _lastError = e;
       _isLoading = false;

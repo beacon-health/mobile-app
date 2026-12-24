@@ -21,6 +21,12 @@ class FacilityListPanel extends StatelessWidget {
   final int totalMatches;
   final ScrollController scrollController;
   final bool isLoading;
+
+  /// Why the area's facilities couldn't be loaded, or null. Shown in the list
+  /// in place of "no facilities", which would be untrue, with a Retry that
+  /// calls [onRetry]. Search and the filters stay in reach above it.
+  final String? loadFailedMessage;
+  final VoidCallback? onRetry;
   final bool isPanelOpen;
   final bool isFullyExpanded;
   final bool isSearchActive;
@@ -71,6 +77,8 @@ class FacilityListPanel extends StatelessWidget {
     this.preferences = const {},
     this.totalMatches = 0,
     this.isShowingSearchResults = false,
+    this.loadFailedMessage,
+    this.onRetry,
     this.onPanelStateChange,
     this.onRequestFacility,
     this.origin,
@@ -268,9 +276,11 @@ class FacilityListPanel extends StatelessWidget {
                   ),
                 )
               : facilities.isEmpty
-                  ? (totalMatches > 0
-                      ? _buildNothingInView(context)
-                      : _buildEmptyState(context))
+                  ? (loadFailedMessage != null
+                      ? _buildLoadFailed(context, loadFailedMessage!)
+                      : totalMatches > 0
+                          ? _buildNothingInView(context)
+                          : _buildEmptyState(context))
                   : ListView.builder(
                       controller: scrollController,
                       physics: isFullyExpanded
@@ -304,6 +314,47 @@ class FacilityListPanel extends StatelessWidget {
                       },
                     ),
         ),
+      ),
+    );
+  }
+
+  /// Short enough that Retry shows without scrolling in the list's default
+  /// height on a phone.
+  Widget _buildLoadFailed(BuildContext context, String message) {
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.cloud_off_outlined,
+                size: AppIconSize.lg,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                // Read out when it appears: nothing else says the load ended.
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(message, style: theme.textTheme.bodyMedium),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton(
+            onPressed: onRetry,
+            child: Text(AppLocalizations.of(context)!.mapRetry),
+          ),
+        ],
       ),
     );
   }
