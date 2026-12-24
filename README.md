@@ -123,6 +123,7 @@ lib/
       domain/models/           Facility, eligibility, hours
       presentation/            Map page, filters, cards, markers
       utils/                   Map geometry, category icons
+    manage/                    Facility managers editing listings, and the Beacon team reviewing them
     profile/                   Profile tab (account, ratings, requests)
     settings/                  Settings, "Your Ratings", "Your Requests"
   l10n/                        ARB files (en/es/zh) + generated localizations
@@ -313,7 +314,34 @@ its card (`FacilityFilterService.unconfirmed`), and the filter sheet says so.
 
 **Open or closed comes from `OpenStatus`**, which agrees with the Open now
 filter. Days the source doesn't know, or qualifies ("1st Saturday only"), are
-unknown rather than closed, and the row then says nothing about hours.
+unknown rather than closed, and the row then says nothing about hours. A
+`FacilityClosure` ("Temporarily closed", "Permanently closed") outranks the
+hours. A temporary one with a reopening date ends by itself on that day, so
+read it through `Facility.closureAt(moment)`, never the bare field.
+
+**Facility managers edit; Beacon Admins approve.** Two kinds of account can do
+more than a visitor, and `ListingAccessProvider` says which this one is:
+
+- A **facility manager** runs one or more listings. They ask from the
+  facility's own page ("Are you a facility admin?"), and a Beacon Admin
+  confirms it by calling the number already on the listing. The person who
+  asked reads out a number that only their Profile shows, during that call.
+- A **Beacon Admin** is on the Beacon team. They are added in the database,
+  never in the app.
+
+Profile lists what each may open. A manager's dashboard
+(`ManagedFacilityPage`) shows what to check and what is waiting, and "Edit
+listing" opens every part of the public page with an Edit beside it. No edit
+reaches visitors by itself: it waits as `pending` until a Beacon Admin approves
+it in "Edits to review", after a confirmation that shows the old and the new
+value. An approval overwrites the listing and has no undo; a mistake is put
+right with a new edit.
+
+`ListingField` is the list of what a manager may change, and `ListingInput`
+turns what they type into the values the database takes. The database makes
+every decision and answers with a status; an answer the app doesn't know
+throws, so it can never pass for success. With `NoListingBackend`, whose
+`isAvailable` is false, none of this shows; tests start from it.
 
 **Tabs and map overlays are not routes, so Android's back button is handled by
 hand.** `MainNavBar` wraps the shell in a `PopScope`: back first asks
@@ -444,6 +472,8 @@ Supabase Postgres with PostGIS. The app talks to:
 | `facilities_by_ids(ids)` | Full records by id, up to 100 a call — favorites, ratings, recently viewed, and links to a place. Same state allow-list as `facilities_near` |
 | `facilities_near(...)` | PostGIS RPC — bounded, distance-sorted proximity search; enforces the state allow-list. Must return the same facility and eligibility columns as the view |
 | `search_facilities(q, lat, lng, max_results)` | Text search across every launched state (name, street, city, ZIP, `category_detail`), nearest `lat`/`lng` first. Same columns and state allow-list as `facilities_near`, plus `distance_m` |
+| `facility_closures` | Listings that are temporarily or permanently closed. The view and the RPCs return `closure` and `reopens_on`; the map and search leave out permanently closed places |
+| `my_access`, `request_facility_access`, `managed_listing`, `submit_facility_edits`, … | What facility managers and Beacon Admins may see and do. Managers, requests, and edits are in tables the API doesn't expose, so a new screen needs a function |
 | `launched_states` | Allow-list of live states (`ALL` = nationwide). Enforced by the RPCs and by row-level security, and read by the app |
 | `user_favorites`, `user_settings`, `facility_feedback`, `facility_requests` | Per-user data, all protected by owner-only RLS |
 
@@ -608,6 +638,10 @@ render widgets with the real theme, localizations, and providers.
   (`test/helpers/fake_google_maps.dart`) stands in for the Maps SDK and lets a
   test move the camera or tap a marker. `pressBack(tester)` presses Android's
   back button.
+- **Managing listings** is tested over `FakeListings`
+  (`test/helpers/fake_listings.dart`), which stands in for the database and
+  records what the app asked of it. Pass it as `listings:` to `pumpThemed` or
+  `pumpAppShell`; without it the feature is hidden.
 - **Signed-in services** that read the Supabase session directly are tested
   over `FakeSupabase` (`test/helpers/fake_supabase.dart`), a real client whose
   server is a function in the test: account deletion, settings sync, favorites.

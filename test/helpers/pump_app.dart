@@ -6,6 +6,8 @@ import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/features/manage/data/listing_repository.dart';
+import 'package:beacon_app/features/manage/presentation/providers/listing_access_provider.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +56,7 @@ Future<void> pumpThemed(
   Size size = phoneSize,
   Locale locale = const Locale('en'),
   bool settle = true,
+  ListingRepository listings = const NoListingBackend(),
 }) async {
   tester.view
     ..physicalSize = size
@@ -63,6 +66,10 @@ Future<void> pumpThemed(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        Provider<ListingRepository>.value(value: listings),
+        ChangeNotifierProvider<ListingAccessProvider>(
+          create: (_) => ListingAccessProvider(repository: listings),
+        ),
         ChangeNotifierProvider<GuestModeService>.value(
           value: GuestModeService(),
         ),

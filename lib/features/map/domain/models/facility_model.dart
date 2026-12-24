@@ -1,5 +1,6 @@
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/domain/models/eligibility_model.dart';
+import 'package:beacon_app/features/map/domain/models/facility_closure.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 /// Represents a phone contact with its type (e.g., "Business Line", "Contact").
@@ -147,6 +148,10 @@ class Facility {
   /// most facilities: only checked ones have a date.
   final DateTime? lastCheckedAt;
 
+  /// Set when the place has closed, for a while or for good. Read it with
+  /// [closureAt], since a temporary one ends by itself.
+  final FacilityClosure? closure;
+
   /// Eligibility requirement flags derived from [eligibility].
   ///
   /// Y → true, N → false, U → omitted. Used by the filter system.
@@ -177,17 +182,22 @@ class Facility {
     return hours.map((h) => h.toDisplayString()).join('\n');
   }
 
+  /// [closure], if it still holds at [moment].
+  FacilityClosure? closureAt(DateTime moment) =>
+      closure?.isInEffect(moment) ?? false ? closure : null;
+
   /// Checks if the facility is currently open based on operating hours.
   bool get isOpenNow => isOpenAt(DateTime.now());
 
   /// Whether the facility is open at [moment], by its listed hours. A
-  /// facility with no hours on file is never "open" — unknown isn't yes.
+  /// facility with no hours on file is never "open" — unknown isn't yes — and
+  /// neither is one that has closed, whatever its hours say.
   ///
   /// Hours that close at or before they open run past midnight ("8:00PM to
   /// 6:00AM"), so they count for the evening of their own day and the early
   /// morning of the next.
   bool isOpenAt(DateTime moment) {
-    if (hours.isEmpty) return false;
+    if (hours.isEmpty || closureAt(moment) != null) return false;
 
     final today = _getDayAbbreviation(moment.weekday);
     final yesterday = _getDayAbbreviation(
@@ -257,6 +267,7 @@ class Facility {
     this.categoryDetail,
     this.eligibility,
     this.lastCheckedAt,
+    this.closure,
     this.eligibilityRequirements = const {},
     this.servicesSummary,
     this.otherEligibilitySummary,
@@ -295,7 +306,7 @@ class Facility {
     // Fall back to the eligibility table's free-text hours when the
     // structured JSONB hours are absent.
     if (hours.isEmpty && eligibility?.operatingHours != null) {
-      hours = _parseOperatingHoursString(
+      hours = parseOperatingHours(
         eligibility!.operatingHours!,
       );
     }
@@ -322,6 +333,7 @@ class Facility {
       servicesSummary: eligibility?.servicesSummary,
       otherEligibilitySummary: eligibility?.otherEligibilitySummary,
       lastCheckedAt: _parseTimestamp(data['last_checked_at']),
+      closure: FacilityClosure.fromColumns(data['closure'], data['reopens_on']),
     );
   }
 
@@ -433,7 +445,7 @@ class Facility {
   /// Parses "M: 9:00AM-5:00PM, T: Closed, …" (days M/T/W/Th/F/Sa/Su) into
   /// structured [OperatingHours]. A day may hold several ranges joined by
   /// "&", and end with a note: "Sa: 9:00AM-12:00PM (1st Saturday only)".
-  static List<OperatingHours> _parseOperatingHoursString(String raw) {
+  static List<OperatingHours> parseOperatingHours(String raw) {
     if (raw.isEmpty || raw.toUpperCase() == 'N') return [];
 
     const dayMap = {
@@ -546,6 +558,7 @@ class Facility {
       categoryDetail: categoryDetail,
       eligibility: eligibility,
       lastCheckedAt: lastCheckedAt,
+      closure: closure,
       eligibilityRequirements: eligibilityRequirements,
       servicesSummary: servicesSummary,
       otherEligibilitySummary: otherEligibilitySummary,

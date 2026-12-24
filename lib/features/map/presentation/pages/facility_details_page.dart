@@ -1,6 +1,7 @@
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
+import 'package:beacon_app/features/map/presentation/widgets/facility/closure_notice.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_actions.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_details.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/favorite_button.dart';
@@ -22,6 +23,7 @@ class FacilityDetailsPage extends StatelessWidget {
     this.origin,
     this.onRate,
     this.onSubmitCorrection,
+    this.manageLink,
   });
 
   /// Widest the text runs, so lines stay readable on a tablet or in a
@@ -41,6 +43,9 @@ class FacilityDetailsPage extends StatelessWidget {
   final LatLng? origin;
   final VoidCallback? onRate;
   final VoidCallback? onSubmitCorrection;
+
+  /// See [FacilityDetails.manageLink].
+  final ({String lead, String action, VoidCallback onTap})? manageLink;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +104,10 @@ class FacilityDetailsPage extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (ClosureNotice.of(facility) case final Widget notice) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    notice,
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   FacilityActions(facility: facility, onLaunchUrl: onLaunchUrl),
                   const SizedBox(height: AppSpacing.xs),
@@ -106,6 +115,7 @@ class FacilityDetailsPage extends StatelessWidget {
                     facility: facility,
                     onRate: onRate,
                     onSubmitCorrection: onSubmitCorrection,
+                    manageLink: manageLink,
                   ),
                 ],
               ),

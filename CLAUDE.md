@@ -118,6 +118,10 @@ commands, or make text edits with the file tools instead of the shell.
 - `FacilityCategories` is the single source of truth for the taxonomy,
   and `PreferenceRequirement` for the "Only show places that" switches: the
   column each reads and the answer it wants.
+- **A manager's edit never reaches visitors without a Beacon Admin's
+  approval**, and an approval always shows the old and new values first. A
+  listing's closure is read with `closureAt(moment)`, since a temporary one
+  ends by itself (README → Architecture).
 - Which sign-in providers a platform offers (Apple then Google on iOS,
   Google on Android, Google then Apple on the web) lives only in `nativeSignInProvidersFor`, and every
   sign-in surface uses `NativeSignInButtons`.

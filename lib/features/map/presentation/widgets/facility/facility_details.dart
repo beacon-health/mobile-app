@@ -18,6 +18,7 @@ class FacilityDetails extends StatelessWidget {
     required this.facility,
     this.onRate,
     this.onSubmitCorrection,
+    this.manageLink,
   });
 
   final Facility facility;
@@ -30,6 +31,9 @@ class FacilityDetails extends StatelessWidget {
   /// Opens the "submit corrections" flow ("Incorrect info?"), shown as a row
   /// beneath the rate row when non-null. Callers gate guests.
   final VoidCallback? onSubmitCorrection;
+
+  /// For whoever runs the facility: how to edit this page, or to ask to.
+  final ({String lead, String action, VoidCallback onTap})? manageLink;
 
   /// Whether the app says "Address copied" itself. Android (13 and later)
   /// already shows what was copied, and a second message would repeat it;
@@ -67,7 +71,7 @@ class FacilityDetails extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-        if (onRate != null || onSubmitCorrection != null)
+        if (onRate != null || onSubmitCorrection != null || manageLink != null)
           const Divider(height: AppSpacing.md),
         // Full width so these don't wrap awkwardly in a narrow column.
         if (onRate != null) ...[
@@ -86,6 +90,14 @@ class FacilityDetails extends StatelessWidget {
             l10n.cardCorrectionPromptLead,
             l10n.cardCorrectionPromptAction,
             onSubmitCorrection,
+          ),
+        if (manageLink case (:final lead, :final action, :final onTap))
+          _buildActionLink(
+            context,
+            Icons.badge_outlined,
+            lead,
+            action,
+            onTap,
           ),
       ],
     );

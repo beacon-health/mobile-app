@@ -6,6 +6,8 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/features/manage/data/listing_repository.dart';
+import 'package:beacon_app/features/manage/presentation/providers/listing_access_provider.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -40,6 +42,14 @@ class _BeaconAppState extends State<BeaconApp> {
         ChangeNotifierProvider<FacilityProvider>(
           create: (context) => FacilityProvider(
             repository: context.read<FacilityRepositoryBase>(),
+          ),
+        ),
+        Provider<ListingRepository>(
+          create: (_) => SupabaseListingRepository(),
+        ),
+        ChangeNotifierProvider<ListingAccessProvider>(
+          create: (context) => ListingAccessProvider(
+            repository: context.read<ListingRepository>(),
           ),
         ),
         ChangeNotifierProvider<GuestModeService>.value(

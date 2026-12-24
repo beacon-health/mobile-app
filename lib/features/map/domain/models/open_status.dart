@@ -1,3 +1,4 @@
+import 'package:beacon_app/features/map/domain/models/facility_closure.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:flutter/foundation.dart';
 
@@ -18,6 +19,12 @@ enum OpenState {
   /// Closed now, with no telling when it next opens.
   closed,
 
+  /// Closed for a while, until [OpenStatus.reopensOn] if anyone has said.
+  temporarilyClosed,
+
+  /// Closed for good.
+  permanentlyClosed,
+
   /// Today's hours aren't known, so nothing can be said.
   unknown,
 }
@@ -28,7 +35,7 @@ enum OpenState {
 /// and a later opening is named only when every day before it is known.
 @immutable
 class OpenStatus {
-  const OpenStatus(this.state, {this.time, this.weekday});
+  const OpenStatus(this.state, {this.time, this.weekday, this.reopensOn});
 
   final OpenState state;
 
@@ -38,11 +45,24 @@ class OpenStatus {
   /// [DateTime.monday] to [DateTime.sunday], for [OpenState.opensLater].
   final int? weekday;
 
+  /// The day a closure ends, for [OpenState.temporarilyClosed].
+  final DateTime? reopensOn;
+
   static const _days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
   /// [facility]'s status at [moment], which is read in the device's time zone
   /// like the Open now filter.
   factory OpenStatus.of(Facility facility, DateTime moment) {
+    // A closure beats the hours, which describe an ordinary week.
+    if (facility.closureAt(moment) case final FacilityClosure closure) {
+      return closure.isPermanent
+          ? const OpenStatus(OpenState.permanentlyClosed)
+          : OpenStatus(
+              OpenState.temporarilyClosed,
+              reopensOn: closure.reopensOn,
+            );
+    }
+
     final minutes = moment.hour * 60 + moment.minute;
     final today = _Day.of(facility, moment.weekday);
     final yesterday = _Day.of(facility, _weekdayAfter(moment.weekday, -1));
@@ -90,13 +110,15 @@ class OpenStatus {
       other is OpenStatus &&
       other.state == state &&
       other.time == time &&
-      other.weekday == weekday;
+      other.weekday == weekday &&
+      other.reopensOn == reopensOn;
 
   @override
-  int get hashCode => Object.hash(state, time, weekday);
+  int get hashCode => Object.hash(state, time, weekday, reopensOn);
 
   @override
-  String toString() => 'OpenStatus($state, time: $time, weekday: $weekday)';
+  String toString() => 'OpenStatus($state, time: $time, weekday: $weekday, '
+      'reopensOn: $reopensOn)';
 }
 
 /// What is known about one day of the week.

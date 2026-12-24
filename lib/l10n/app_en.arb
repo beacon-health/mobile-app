@@ -706,5 +706,995 @@
         "example": "9 AM"
       }
     }
+  },
+  "statusTemporarilyClosed": "Temporarily closed",
+  "@statusTemporarilyClosed": {
+    "description": "A facility that has closed for a while, whatever its hours say."
+  },
+  "statusTemporarilyClosedUntil": "Temporarily closed, reopens {date}",
+  "@statusTemporarilyClosedUntil": {
+    "description": "A facility closed for a while, and the day it opens again.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "January 5"
+      }
+    }
+  },
+  "statusPermanentlyClosed": "Permanently closed",
+  "@statusPermanentlyClosed": {
+    "description": "A facility that has shut down for good."
+  },
+  "closureTemporaryHint": "Check with them before you go.",
+  "@closureTemporaryHint": {
+    "description": "Under \"Temporarily closed\" on a facility's page."
+  },
+  "closurePermanentHint": "This location has shut down. Look for another place on the map.",
+  "@closurePermanentHint": {
+    "description": "Under \"Permanently closed\" on a facility's page."
+  },
+  "manageFacilities": "Your facilities",
+  "@manageFacilities": {
+    "description": "Profile: the facilities this person manages."
+  },
+  "manageTeam": "Beacon team",
+  "@manageTeam": {
+    "description": "Profile: what only the app's own team sees."
+  },
+  "manageAccessFailed": "Couldn't check which facilities you manage",
+  "@manageAccessFailed": {
+    "description": "Profile, when the check failed. Shown to everyone, managers or not."
+  },
+  "manageWaitingCount": "{count} waiting for review",
+  "@manageWaitingCount": {
+    "description": "Read aloud for the number beside a facility or \"Edits to review\".",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "manageNotYours": "You don't manage this facility",
+  "@manageNotYours": {
+    "description": "Someone opened a facility's manager page without being its manager."
+  },
+  "manageNotYoursHint": "If you work there and should be able to edit it, contact Beacon.",
+  "@manageNotYoursHint": {
+    "description": "Under \"You don't manage this facility\"."
+  },
+  "manageLoadFailed": "Couldn't load this facility",
+  "@manageLoadFailed": {
+    "description": "A facility's manager page failed to load."
+  },
+  "managePeople": "{count, plural, =1{Only you manage this listing} other{{count} people manage this listing}}",
+  "@managePeople": {
+    "description": "Under the facility's name on its manager page.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "managePublicPage": "See public page",
+  "@managePublicPage": {
+    "description": "Opens the page visitors see."
+  },
+  "manageEditListing": "Edit listing",
+  "@manageEditListing": {
+    "description": "Opens the page where a manager edits the listing. Also its title."
+  },
+  "manageEditIntro": "This is what visitors see. Beacon reviews every edit before it shows.",
+  "@manageEditIntro": {
+    "description": "At the top of the edit page."
+  },
+  "manageToCheck": "To check",
+  "@manageToCheck": {
+    "description": "Heading: questions for the manager about their listing."
+  },
+  "manageStillRight": "Is everything on your listing still right?",
+  "@manageStillRight": {
+    "description": "Asked when nobody has confirmed the listing lately."
+  },
+  "manageStillRightYes": "Yes, still right",
+  "@manageStillRightYes": {
+    "description": "Answers \"Is everything on your listing still right?\""
+  },
+  "manageConfirmed": "Thanks! Your listing is confirmed.",
+  "@manageConfirmed": {
+    "description": "After \"Yes, still right\"."
+  },
+  "manageLastConfirmed": "Last confirmed {date}",
+  "@manageLastConfirmed": {
+    "description": "When a manager last said the listing is right.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "manageNothingToCheck": "Nothing to check right now.",
+  "@manageNothingToCheck": {
+    "description": "Under \"To check\" when the listing is complete and confirmed."
+  },
+  "manageEdit": "Edit",
+  "@manageEdit": {
+    "description": "Button beside a part of the listing."
+  },
+  "manageEditPart": "Edit: {part}",
+  "@manageEditPart": {
+    "description": "The edit button's tooltip, naming the part of the listing it changes.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "Hours"
+      }
+    }
+  },
+  "manageAnswer": "Answer",
+  "@manageAnswer": {
+    "description": "Button beside a question the listing doesn't answer yet."
+  },
+  "manageAdd": "Add",
+  "@manageAdd": {
+    "description": "Button beside a part of the listing that is empty."
+  },
+  "manageAddTo": "Add: {part}",
+  "@manageAddTo": {
+    "description": "That button's tooltip, naming what is missing.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "Phone"
+      }
+    }
+  },
+  "manageWaiting": "Waiting for Beacon to review",
+  "@manageWaiting": {
+    "description": "Heading: edits not reviewed yet."
+  },
+  "manageWaitingValue": "Waiting for review: {value}",
+  "@manageWaitingValue": {
+    "description": "Under a value on the edit page: the new one that was sent.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "312-555-0100"
+      }
+    }
+  },
+  "manageSentOn": "Sent {date}",
+  "@manageSentOn": {
+    "description": "When an edit was sent.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "manageTakeBack": "Take back",
+  "@manageTakeBack": {
+    "description": "Withdraws an edit that hasn't been reviewed."
+  },
+  "manageTakeBackEdit": "Take back: {part}",
+  "@manageTakeBackEdit": {
+    "description": "That button's tooltip, naming the edit.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "Hours"
+      }
+    }
+  },
+  "manageTakenBack": "Edit taken back.",
+  "@manageTakenBack": {
+    "description": "After withdrawing an edit."
+  },
+  "manageTakeBackLate": "Beacon has already reviewed this edit.",
+  "@manageTakeBackLate": {
+    "description": "The edit could no longer be withdrawn."
+  },
+  "manageDecided": "Reviewed lately",
+  "@manageDecided": {
+    "description": "Heading: edits Beacon approved or declined."
+  },
+  "manageBeaconNote": "Beacon: {note}",
+  "@manageBeaconNote": {
+    "description": "What the reviewer wrote about an edit.",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "This number didn't answer."
+      }
+    }
+  },
+  "editStatusPending": "Pending",
+  "@editStatusPending": {
+    "description": "Status of an edit."
+  },
+  "editStatusApproved": "Approved",
+  "@editStatusApproved": {
+    "description": "Status of an edit."
+  },
+  "editStatusDeclined": "Declined",
+  "@editStatusDeclined": {
+    "description": "Status of an edit."
+  },
+  "manageClosureHint": "Visitors see this on your listing once Beacon approves it.",
+  "@manageClosureHint": {
+    "description": "Under the \"Temporarily closed\" switch."
+  },
+  "manageClosureNone": "Open as usual",
+  "@manageClosureNone": {
+    "description": "A facility that isn't closed for a while or for good."
+  },
+  "manageReopens": "Reopening date",
+  "@manageReopens": {
+    "description": "The day a temporary closure ends."
+  },
+  "manageReopensHint": "Your listing goes back to normal on this day. Leave it out if you don't know yet.",
+  "@manageReopensHint": {
+    "description": "Under the reopening date."
+  },
+  "manageReopensClear": "Clear the reopening date",
+  "@manageReopensClear": {
+    "description": "Tooltip of the button that empties the date."
+  },
+  "managePermanentHint": "Beacon takes the listing off the map.",
+  "@managePermanentHint": {
+    "description": "Under the \"Permanently closed\" switch."
+  },
+  "managePartStatus": "Open or closed",
+  "@managePartStatus": {
+    "description": "A part of the listing: whether the facility is closed for now or for good."
+  },
+  "managePartContact": "Phone and website",
+  "@managePartContact": {
+    "description": "A part of the listing."
+  },
+  "managePartAccess": "Language and access",
+  "@managePartAccess": {
+    "description": "A part of the listing."
+  },
+  "manageAges": "Ages served",
+  "@manageAges": {
+    "description": "A part of the listing."
+  },
+  "manageAskWalkIn": "Can visitors walk in?",
+  "@manageAskWalkIn": {
+    "description": "A question about the facility."
+  },
+  "manageAskAppointment": "Do visitors need an appointment?",
+  "@manageAskAppointment": {
+    "description": "A question about the facility."
+  },
+  "manageAskReferral": "Do visitors need a doctor's referral?",
+  "@manageAskReferral": {
+    "description": "A question about the facility."
+  },
+  "manageAskProofOfAddress": "Do visitors need proof of address?",
+  "@manageAskProofOfAddress": {
+    "description": "A question about the facility."
+  },
+  "manageAskProofOfIncome": "Do visitors need proof of income?",
+  "@manageAskProofOfIncome": {
+    "description": "A question about the facility."
+  },
+  "manageAskInsurance": "Do visitors need health insurance?",
+  "@manageAskInsurance": {
+    "description": "A question about the facility."
+  },
+  "manageAskFree": "Do you offer free services?",
+  "@manageAskFree": {
+    "description": "A question about the facility."
+  },
+  "manageAskSlidingScale": "Can people pay by income (sliding scale)?",
+  "@manageAskSlidingScale": {
+    "description": "A question about the facility."
+  },
+  "manageAskMedicaid": "Do you accept Medicaid?",
+  "@manageAskMedicaid": {
+    "description": "A question about the facility."
+  },
+  "manageAskLanguages": "Can you help people in other languages?",
+  "@manageAskLanguages": {
+    "description": "A question about the facility."
+  },
+  "manageAskTelehealth": "Do you offer telehealth?",
+  "@manageAskTelehealth": {
+    "description": "A question about the facility."
+  },
+  "manageAskWheelchair": "Is your building wheelchair accessible?",
+  "@manageAskWheelchair": {
+    "description": "A question about the facility."
+  },
+  "answerYes": "Yes",
+  "@answerYes": {
+    "description": "Answer to a question about a facility."
+  },
+  "answerNo": "No",
+  "@answerNo": {
+    "description": "Answer to a question about a facility."
+  },
+  "answerByAppointment": "No, by appointment",
+  "@answerByAppointment": {
+    "description": "Answer to \"Can visitors walk in?\""
+  },
+  "answerNotSure": "Not sure",
+  "@answerNotSure": {
+    "description": "Answer to a question about a facility."
+  },
+  "manageNotListed": "Not listed",
+  "@manageNotListed": {
+    "description": "The listing says nothing about this."
+  },
+  "manageStreet": "Street address",
+  "@manageStreet": {
+    "description": "Address field."
+  },
+  "manageCity": "City",
+  "@manageCity": {
+    "description": "Address field."
+  },
+  "manageState": "State",
+  "@manageState": {
+    "description": "Address field, which can't be changed."
+  },
+  "manageZip": "ZIP code",
+  "@manageZip": {
+    "description": "Address field."
+  },
+  "manageAddressHint": "Moving to another state? Contact Beacon.",
+  "@manageAddressHint": {
+    "description": "Under the address fields: the state can't be changed here."
+  },
+  "manageRequired": "Please fill this in",
+  "@manageRequired": {
+    "description": "A form field that can't be empty."
+  },
+  "managePhoneInvalid": "Enter a 10-digit phone number, like 312-555-0100",
+  "@managePhoneInvalid": {
+    "description": "A form error."
+  },
+  "manageWebsiteInvalid": "Enter a web address, like example.org",
+  "@manageWebsiteInvalid": {
+    "description": "A form error."
+  },
+  "manageZipInvalid": "Enter a 5-digit ZIP code",
+  "@manageZipInvalid": {
+    "description": "A form error."
+  },
+  "manageHoursOpens": "{day}, opens",
+  "@manageHoursOpens": {
+    "description": "Names the button that sets when a day's hours start.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      }
+    }
+  },
+  "manageHoursCloses": "{day}, closes",
+  "@manageHoursCloses": {
+    "description": "Names the button that sets when a day's hours end.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      }
+    }
+  },
+  "manageHoursAdd": "Add more hours",
+  "@manageHoursAdd": {
+    "description": "Adds a second stretch of hours to a day, as when it closes for lunch."
+  },
+  "manageHoursAddOn": "{day}: add more hours",
+  "@manageHoursAddOn": {
+    "description": "That button's tooltip.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      }
+    }
+  },
+  "manageHoursRemove": "{day}: remove {hours}",
+  "@manageHoursRemove": {
+    "description": "Tooltip of the button that removes one stretch of hours.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      },
+      "hours": {
+        "type": "String",
+        "example": "9 AM - 5 PM"
+      }
+    }
+  },
+  "manageHoursNote": "Note, like \"1st and 3rd only\"",
+  "@manageHoursNote": {
+    "description": "Optional text beside a day's hours."
+  },
+  "manageHoursCopy": "Use Monday's hours through Friday",
+  "@manageHoursCopy": {
+    "description": "Copies Monday's hours to Tuesday through Friday."
+  },
+  "manageHoursOfDay": "{day} hours",
+  "@manageHoursOfDay": {
+    "description": "Names one day's hours in a list of edits.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Friday"
+      }
+    }
+  },
+  "manageSend": "Send for review",
+  "@manageSend": {
+    "description": "Sends an edit to Beacon."
+  },
+  "manageSent": "Sent to Beacon. Visitors see it once it's approved.",
+  "@manageSent": {
+    "description": "After sending an edit."
+  },
+  "manageUnchanged": "Nothing new to review. Your listing stays as it is.",
+  "@manageUnchanged": {
+    "description": "After sending an edit that matches what is already live."
+  },
+  "manageFailed": "That didn't work. Check your connection, then try again.",
+  "@manageFailed": {
+    "description": "An edit, confirmation or review couldn't be saved."
+  },
+  "reviewTitle": "Edits to review",
+  "@reviewTitle": {
+    "description": "The Beacon team's page of managers' edits, and the row that opens it."
+  },
+  "reviewOldestFirst": "{count, plural, =1{1 waiting} other{{count} waiting, oldest first}}",
+  "@reviewOldestFirst": {
+    "description": "Above the list of edits.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reviewWaiting": "Waiting",
+  "@reviewWaiting": {
+    "description": "Shows the edits not reviewed yet."
+  },
+  "reviewDone": "Reviewed",
+  "@reviewDone": {
+    "description": "Shows the edits already reviewed."
+  },
+  "reviewNone": "Nothing to review",
+  "@reviewNone": {
+    "description": "No edits are waiting."
+  },
+  "reviewNoneHint": "New edits from facility managers show up here.",
+  "@reviewNoneHint": {
+    "description": "Under \"Nothing to review\"."
+  },
+  "reviewNoneDone": "No reviewed edits yet",
+  "@reviewNoneDone": {
+    "description": "The list of reviewed edits is empty."
+  },
+  "reviewLoadFailed": "Couldn't load the edits",
+  "@reviewLoadFailed": {
+    "description": "The review page failed to load."
+  },
+  "reviewNotTeam": "This page is for the Beacon team",
+  "@reviewNotTeam": {
+    "description": "Someone else opened the review page."
+  },
+  "reviewNotTeamHint": "Your account doesn't have access to it.",
+  "@reviewNotTeamHint": {
+    "description": "Under \"This page is for the Beacon team\"."
+  },
+  "reviewSentBy": "Sent {date} by {sender}",
+  "@reviewSentBy": {
+    "description": "Who sent the edits, and when.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      },
+      "sender": {
+        "type": "String",
+        "example": "Maria Lopez"
+      }
+    }
+  },
+  "reviewSenderUnknown": "a manager",
+  "@reviewSenderUnknown": {
+    "description": "Stands in for the sender's name in \"Sent … by …\" when it isn't known."
+  },
+  "reviewNow": "On the listing now",
+  "@reviewNow": {
+    "description": "Column heading: the value visitors see."
+  },
+  "reviewBefore": "Before",
+  "@reviewBefore": {
+    "description": "Column heading, for a reviewed edit: the value it changed."
+  },
+  "reviewTheirs": "Their edit",
+  "@reviewTheirs": {
+    "description": "Column heading: the value the manager sent."
+  },
+  "reviewUnusual": "Has accents or unusual characters. Read it closely.",
+  "@reviewUnusual": {
+    "description": "A warning on an edit."
+  },
+  "reviewContact": "Has a phone number or link in the text.",
+  "@reviewContact": {
+    "description": "A warning on an edit."
+  },
+  "reviewOwn": "You sent this one, so someone else on the team has to review it.",
+  "@reviewOwn": {
+    "description": "A Beacon Admin can't review their own edit."
+  },
+  "reviewApprove": "{count, plural, =1{Approve} other{Approve {count}}}",
+  "@reviewApprove": {
+    "description": "Approves the ticked edits.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "reviewDecline": "{count, plural, =1{Decline} other{Decline {count}}}",
+  "@reviewDecline": {
+    "description": "Declines the ticked edits.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "reviewDeclineTitle": "{count, plural, =1{Decline this edit?} other{Decline {count} edits?}}",
+  "@reviewDeclineTitle": {
+    "description": "Dialog title.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "reviewDeclineNote": "Why? They see this.",
+  "@reviewDeclineNote": {
+    "description": "Optional note with a declined edit."
+  },
+  "reviewApproved": "Approved. Visitors see it now.",
+  "@reviewApproved": {
+    "description": "After approving edits."
+  },
+  "reviewDeclined": "Declined.",
+  "@reviewDeclined": {
+    "description": "After declining edits."
+  },
+  "reviewChanged": "The listing changed in the meantime. Take another look.",
+  "@reviewChanged": {
+    "description": "The edit wasn't approved or undone."
+  },
+  "reviewGone": "This edit was already reviewed or taken back.",
+  "@reviewGone": {
+    "description": "The edit wasn't waiting any more."
+  },
+  "reviewSenderGone": "The sender no longer manages this facility. You can only decline it.",
+  "@reviewSenderGone": {
+    "description": "The edit can't be approved."
+  },
+  "reviewReviewedBy": "Reviewed {date} by {reviewer}",
+  "@reviewReviewedBy": {
+    "description": "Who reviewed an edit, and when.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      },
+      "reviewer": {
+        "type": "String",
+        "example": "sam@example.org"
+      }
+    }
+  },
+  "reviewPinTitle": "Where is the new address?",
+  "@reviewPinTitle": {
+    "description": "Dialog: approving an address needs a place on the map."
+  },
+  "reviewPinHint": "Move the map until the pin sits on the building.",
+  "@reviewPinHint": {
+    "description": "Under \"Where is the new address?\""
+  },
+  "reviewPinApprove": "Approve with this pin",
+  "@reviewPinApprove": {
+    "description": "Approves the new address at the chosen place."
+  },
+  "reviewConfirmTitle": "Update the listing?",
+  "@reviewConfirmTitle": {
+    "description": "Asked before approved edits are written."
+  },
+  "reviewConfirmBody": "Visitors see this right away. There's no undo, so check it once more.",
+  "@reviewConfirmBody": {
+    "description": "Under \"Update the listing?\", above the old and new values."
+  },
+  "reviewConfirmYes": "Update listing",
+  "@reviewConfirmYes": {
+    "description": "Confirms the update."
+  },
+  "reviewValueNow": "Now: {value}",
+  "@reviewValueNow": {
+    "description": "The value visitors see, above the one that replaces it.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "8 AM - 3 PM"
+      }
+    }
+  },
+  "reviewValueNew": "New: {value}",
+  "@reviewValueNew": {
+    "description": "The value that replaces the one above.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "8 AM - 5 PM"
+      }
+    }
+  },
+  "accessAskLead": "Are you a facility admin? ",
+  "@accessAskLead": {
+    "description": "On a facility's page, before \"Request access to edit this page\". Ends with a space where the language uses one."
+  },
+  "accessAskAction": "Request access to edit this page",
+  "@accessAskAction": {
+    "description": "Link that opens the access request."
+  },
+  "accessManageLead": "You manage this facility. ",
+  "@accessManageLead": {
+    "description": "On a facility's page, for its manager. Ends with a space where the language uses one."
+  },
+  "accessManageAction": "Edit it from your dashboard",
+  "@accessManageAction": {
+    "description": "Link to the manager's page."
+  },
+  "accessWaitingLead": "You asked to edit this page. ",
+  "@accessWaitingLead": {
+    "description": "On a facility's page, while the request waits. Ends with a space where the language uses one."
+  },
+  "accessWaitingAction": "See your request",
+  "@accessWaitingAction": {
+    "description": "Link to the request on Profile."
+  },
+  "accessTitle": "Request access",
+  "@accessTitle": {
+    "description": "Title of the access request form."
+  },
+  "accessIntro": "To confirm, Beacon calls {facility} on the number already on its page. Let your team know.",
+  "@accessIntro": {
+    "description": "At the top of the form.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessName": "Your name",
+  "@accessName": {
+    "description": "Form field."
+  },
+  "accessRole": "Your role there",
+  "@accessRole": {
+    "description": "Form field."
+  },
+  "accessContact": "Work phone or email",
+  "@accessContact": {
+    "description": "Form field."
+  },
+  "accessNote": "Anything else? (optional)",
+  "@accessNote": {
+    "description": "Form field."
+  },
+  "accessSend": "Send request",
+  "@accessSend": {
+    "description": "Sends the access request."
+  },
+  "accessSent": "Request sent. Follow it on your Profile.",
+  "@accessSent": {
+    "description": "After sending the request."
+  },
+  "accessWaiting": "You already asked for this facility. See your Profile.",
+  "@accessWaiting": {
+    "description": "The person already has a request waiting."
+  },
+  "accessAlready": "You already manage this facility.",
+  "@accessAlready": {
+    "description": "The person is already a manager."
+  },
+  "accessTooMany": "You've sent several requests lately. Please wait before sending another.",
+  "@accessTooMany": {
+    "description": "The person has asked too often."
+  },
+  "accessNumber": "Request number: {number}",
+  "@accessNumber": {
+    "description": "On Profile, under the facility's name.",
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "482 913"
+      }
+    }
+  },
+  "accessNumberHint": "Read this number to Beacon now, on the call to {facility}.",
+  "@accessNumberHint": {
+    "description": "Under the request number.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessDeclined": "Access not approved",
+  "@accessDeclined": {
+    "description": "On Profile, under the facility's name."
+  },
+  "accessWithdrawFrom": "Withdraw: {facility}",
+  "@accessWithdrawFrom": {
+    "description": "Tooltip of the button that withdraws a request.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessRequests": "Access requests",
+  "@accessRequests": {
+    "description": "The Beacon team's page of people asking to manage a facility, and the row that opens it."
+  },
+  "accessRequestsNone": "No requests waiting",
+  "@accessRequestsNone": {
+    "description": "The page is empty."
+  },
+  "accessRequestsNoneHint": "People who ask to manage a facility show up here.",
+  "@accessRequestsNoneHint": {
+    "description": "Under \"No requests waiting\"."
+  },
+  "accessRequestsFailed": "Couldn't load the requests",
+  "@accessRequestsFailed": {
+    "description": "The page failed to load."
+  },
+  "accessWho": "{name}, {role}",
+  "@accessWho": {
+    "description": "Who is asking, as they wrote it.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      },
+      "role": {
+        "type": "String",
+        "example": "Office manager"
+      }
+    }
+  },
+  "accessTheirContact": "They gave: {contact}. Use it only to arrange the call.",
+  "@accessTheirContact": {
+    "description": "How the person asked to be reached.",
+    "placeholders": {
+      "contact": {
+        "type": "String",
+        "example": "ana@example.org"
+      }
+    }
+  },
+  "accessTheirAccount": "Account: {email}, created {date}",
+  "@accessTheirAccount": {
+    "description": "The account that sent the request.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "ana@example.org"
+      },
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "accessManagersAlready": "{count, plural, =0{Nobody manages this facility yet} =1{1 person already manages it} other{{count} people already manage it}}",
+  "@accessManagersAlready": {
+    "description": "How many managers the facility has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "accessCallSteps": "1. Call this number, and no other.\n2. Ask whether {name} works there and should edit the page.\n3. Have {name} open Beacon, go to Profile, and read you the number that shows.",
+  "@accessCallSteps": {
+    "description": "What the Beacon Admin does before giving access.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      }
+    }
+  },
+  "accessNoPhone": "There's no number on the listing. Find one on the facility's official website before you call.",
+  "@accessNoPhone": {
+    "description": "Instead of the listing's number."
+  },
+  "accessPhoneEdited": "This number was changed through Beacon on {date}. Check it on their official website first.",
+  "@accessPhoneEdited": {
+    "description": "A warning under the listing's number.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "accessNumberField": "Number they read to you",
+  "@accessNumberField": {
+    "description": "Form field: needed to give access."
+  },
+  "accessWrongNumber": "That isn't the number they see",
+  "@accessWrongNumber": {
+    "description": "A form error."
+  },
+  "accessGive": "Give access",
+  "@accessGive": {
+    "description": "Approves the request."
+  },
+  "accessGiven": "{name} can now edit {facility}.",
+  "@accessGiven": {
+    "description": "After approving a request.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      },
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessDeclineTitle": "Decline this request?",
+  "@accessDeclineTitle": {
+    "description": "Dialog title."
+  },
+  "managersTitle": "Facility managers",
+  "@managersTitle": {
+    "description": "The Beacon team's list of managers, and the row that opens it."
+  },
+  "managersNone": "No facility managers yet",
+  "@managersNone": {
+    "description": "The list is empty."
+  },
+  "managersFailed": "Couldn't load the managers",
+  "@managersFailed": {
+    "description": "The list failed to load."
+  },
+  "managersSince": "Since {date}",
+  "@managersSince": {
+    "description": "When someone became a manager.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "managersRemove": "Remove access: {name}, {facility}",
+  "@managersRemove": {
+    "description": "Tooltip of the button that ends someone's access.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      },
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "managersRemoveTitle": "Remove {name}'s access?",
+  "@managersRemoveTitle": {
+    "description": "Dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      }
+    }
+  },
+  "managersRemoveBody": "They can't edit {facility} any more, and their edits still waiting are dropped.",
+  "@managersRemoveBody": {
+    "description": "Dialog text.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "managersRemoveYes": "Remove access",
+  "@managersRemoveYes": {
+    "description": "Confirms the removal."
+  },
+  "managersRemoved": "Access removed.",
+  "@managersRemoved": {
+    "description": "After removing someone's access."
+  },
+  "accessPending": "Waiting for Beacon to call {facility}",
+  "@accessPending": {
+    "description": "On Profile, about an access request.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessPendingHint": "During the call, tap \"Show number\" and read it out.",
+  "@accessPendingHint": {
+    "description": "Under \"Waiting for Beacon to call\"."
+  },
+  "accessShowNumber": "Show number",
+  "@accessShowNumber": {
+    "description": "Fetches the number to read out during the call."
+  },
+  "accessNoNumberYet": "No number yet. It shows once Beacon starts the call.",
+  "@accessNoNumberYet": {
+    "description": "After \"Show number\", before the call."
+  },
+  "accessBusy": "Several people have already asked for this facility. Contact Beacon instead.",
+  "@accessBusy": {
+    "description": "The facility has too many requests waiting."
+  },
+  "accessStartCall": "Start the call",
+  "@accessStartCall": {
+    "description": "Shows the person asking their number, as the Beacon Admin rings the facility."
+  },
+  "accessNumberRanOut": "The number ran out. Start the call again for a new one.",
+  "@accessNumberRanOut": {
+    "description": "The number shows for a few minutes only."
+  },
+  "accessPhoneShared": "{count, plural, =1{1 other listing has this number} other{{count} other listings have this number}}",
+  "@accessPhoneShared": {
+    "description": "A warning under the listing's number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "accessDeclinedBefore": "{count, plural, =1{1 earlier request from this account was declined} other{{count} earlier requests from this account were declined}}",
+  "@accessDeclinedBefore": {
+    "description": "A warning on an access request.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "accessRequestGone": "This request was already answered or withdrawn.",
+  "@accessRequestGone": {
+    "description": "The Beacon Admin acted on a request that no longer waits."
   }
 }

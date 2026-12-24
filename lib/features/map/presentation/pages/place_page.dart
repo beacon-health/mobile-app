@@ -98,6 +98,7 @@ class _PlacePageState extends State<PlacePage> {
         onRate: () => FacilityActionsService.rate(context, facility),
         onSubmitCorrection: () =>
             FacilityActionsService.correct(context, facility),
+        manageLink: FacilityActionsService.manageLink(context, facility),
       );
     }
 

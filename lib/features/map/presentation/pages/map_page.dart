@@ -1876,12 +1876,16 @@ class MapPageState extends State<MapPage>
                   shape: const RoundedRectangleBorder(
                     borderRadius: AppRadii.sheetTop,
                   ),
-                  details: FacilityDetails(
-                    facility: facility,
-                    onRate: () =>
-                        FacilityActionsService.rate(context, facility),
-                    onSubmitCorrection: () =>
-                        FacilityActionsService.correct(context, facility),
+                  details: Builder(
+                    builder: (context) => FacilityDetails(
+                      facility: facility,
+                      onRate: () =>
+                          FacilityActionsService.rate(context, facility),
+                      onSubmitCorrection: () =>
+                          FacilityActionsService.correct(context, facility),
+                      manageLink:
+                          FacilityActionsService.manageLink(context, facility),
+                    ),
                   ),
                 ),
               ),

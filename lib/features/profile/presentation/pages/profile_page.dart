@@ -10,6 +10,7 @@ import 'package:beacon_app/core/widgets/apple_mark.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
 import 'package:beacon_app/core/widgets/section_header.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/profile_manage_sections.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +41,7 @@ class _ProfilePageState extends State<ProfilePage> {
           : ListView(
               children: _limitWidth([
                 _buildIdentitySection(l10n),
+                const ProfileManageSections(),
                 _buildAccountLinksSection(l10n),
                 _buildSignOutButton(l10n),
                 _buildDeleteAccountButton(l10n),

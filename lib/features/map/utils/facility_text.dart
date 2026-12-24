@@ -65,8 +65,21 @@ abstract final class FacilityText {
             time(l10n, status.time!),
           ),
         OpenState.closed => l10n.statusClosed,
+        OpenState.temporarilyClosed => switch (status.reopensOn) {
+            final DateTime day when full =>
+              l10n.statusTemporarilyClosedUntil(date(l10n, day)),
+            _ => l10n.statusTemporarilyClosed,
+          },
+        OpenState.permanentlyClosed => l10n.statusPermanentlyClosed,
         OpenState.unknown => null,
       };
+
+  /// "January 5", with the year when it isn't this one.
+  static String date(AppLocalizations l10n, DateTime day) =>
+      (day.year == DateTime.now().year
+              ? DateFormat.MMMMd(l10n.localeName)
+              : DateFormat.yMMMMd(l10n.localeName))
+          .format(day);
 
   /// A 24-hour "HH:mm" as people say it: "6 PM", "5:30 PM", "18:00".
   static String time(AppLocalizations l10n, String hhmm) {
