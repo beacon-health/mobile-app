@@ -1,6 +1,7 @@
 import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/constants/legal_urls.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
+import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/beacon_logo.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
@@ -11,10 +12,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-/// Sign-in entry point: a language picker, the platform's native provider
-/// (Apple on iOS, Google on Android), and Continue as guest.
+/// Sign-in entry point: a language picker, the platform's providers, and
+/// Continue as guest.
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.signInFailed = false});
+
+  /// The browser has just come back from a sign-in that didn't work.
+  final bool signInFailed;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -23,6 +27,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
   String? _errorMessage;
+  late bool _signInFailed = widget.signInFailed;
 
   // Owned here, not built inline: a recognizer made in `build` is never
   // disposed.
@@ -42,6 +47,13 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _goToLocationChoice() => context.go(AppRoutes.location);
+
+  /// A guest whose sign-in just failed may be set up already.
+  void _continueAsGuest() => context.go(
+        ZipCodeService().hasCompletedOnboarding
+            ? AppRoutes.home
+            : AppRoutes.location,
+      );
 
   Future<void> _showLanguagePicker() async {
     final localeProvider = context.read<LocaleProvider>();
@@ -98,6 +110,8 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final errorMessage =
+        _errorMessage ?? (_signInFailed ? l10n.authSignInError : null);
     final muted = theme.colorScheme.onSurfaceVariant;
     final languageCode = context.watch<LocaleProvider>().locale.languageCode;
     final language =
@@ -179,15 +193,18 @@ class _LoginPageState extends State<LoginPage> {
                                 setState(() => _errorMessage = message),
                             onLoadingChanged: (loading) => setState(() {
                               _isLoading = loading;
-                              if (loading) _errorMessage = null;
+                              if (loading) {
+                                _errorMessage = null;
+                                _signInFailed = false;
+                              }
                             }),
                           ),
-                          if (_errorMessage != null) ...[
+                          if (errorMessage != null) ...[
                             const SizedBox(height: AppSpacing.md),
                             Semantics(
                               liveRegion: true,
                               child: Text(
-                                _errorMessage!,
+                                errorMessage,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.colorScheme.error,
                                 ),
@@ -217,8 +234,7 @@ class _LoginPageState extends State<LoginPage> {
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton(
-                              onPressed:
-                                  _isLoading ? null : _goToLocationChoice,
+                              onPressed: _isLoading ? null : _continueAsGuest,
                               child: Text(l10n.authContinueAsGuest),
                             ),
                           ),

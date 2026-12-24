@@ -2,26 +2,30 @@ import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/apple_sign_in_service.dart';
 import 'package:beacon_app/core/services/google_sign_in_service.dart';
 import 'package:beacon_app/core/services/sign_in_result.dart';
+import 'package:beacon_app/core/services/web_sign_in_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/apple_mark.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
 
 /// A sign-in provider Beacon offers.
 enum NativeSignInProvider { apple, google }
 
 /// Beacon's platform rule: Sign in with Apple and then Sign in with Google on
-/// iOS, Google alone on Android, and nothing on platforms the app doesn't
-/// ship to. Apple leads on iOS, where it is the privacy-preserving option the
+/// iOS, Google alone on Android, Google then Apple in any browser, and nothing
+/// on platforms the app doesn't ship to. Apple leads on iOS, where it is the privacy-preserving option the
 /// App Store asks to see beside any other. Every sign-in surface goes through
 /// [NativeSignInButtons], so this is the only place the rule lives.
 List<NativeSignInProvider> nativeSignInProvidersFor(
   TargetPlatform platform, {
   bool isWeb = kIsWeb,
 }) {
-  if (isWeb) return const [];
+  if (isWeb) {
+    return const [NativeSignInProvider.google, NativeSignInProvider.apple];
+  }
   return switch (platform) {
     TargetPlatform.iOS => const [
         NativeSignInProvider.apple,
@@ -86,6 +90,12 @@ class _NativeSignInButtonsState extends State<NativeSignInButtons> {
   Future<void> _handleTap(NativeSignInProvider provider) async {
     _setPending(provider);
     final result = switch (provider) {
+      _ when kIsWeb => await WebSignInService.signIn(
+          switch (provider) {
+            NativeSignInProvider.apple => OAuthProvider.apple,
+            NativeSignInProvider.google => OAuthProvider.google,
+          },
+        ),
       NativeSignInProvider.apple => await AppleSignInService.signIn(),
       NativeSignInProvider.google => await GoogleSignInService.signIn(),
     };
@@ -103,7 +113,9 @@ class _NativeSignInButtonsState extends State<NativeSignInButtons> {
       return;
     }
 
-    if (result.isCancelled) return;
+    if (result.isCancelled || result.outcome == SignInOutcome.leftForProvider) {
+      return;
+    }
 
     final l10n = AppLocalizations.of(context);
     final msg = switch (result.outcome) {

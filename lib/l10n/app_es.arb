@@ -96,7 +96,7 @@
   "settingsZipUpdated": "Código postal actualizado",
   "settingsUpdateZipTitle": "Actualizar código postal",
   "settingsZipValidation": "Ingresa un código postal de 5 dígitos.",
-  "settingsZipNotFoundError": "No se encontró ese código postal. Inténtalo de nuevo.",
+  "settingsZipNotFoundError": "No se encontró ese código postal. Si es de un apartado postal, prueba con el de una dirección cercana.",
   "settingsZipCheckFailed": "No se pudo buscar ese código postal. Revisa el número y tu conexión, e inténtalo de nuevo.",
   "commonCheckConnection": "Revisa tu conexión e inténtalo de nuevo.",
   "homeFavoritesLoadFailed": "No se pudieron cargar tus favoritos",

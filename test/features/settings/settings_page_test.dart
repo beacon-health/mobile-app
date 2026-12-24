@@ -26,6 +26,7 @@ void main() {
       locationPermission: locationPermission,
     );
     CoverageService().debugSetStates(['IL', 'OK']);
+    zipService.debugLocate = (_) async => null;
     zipService.debugGeocode = (_) async => [
           Location(
             latitude: 36.154,
@@ -33,7 +34,11 @@ void main() {
             timestamp: DateTime(2026),
           ),
         ];
-    addTearDown(() => zipService.debugGeocode = null);
+    addTearDown(() {
+      zipService
+        ..debugLocate = null
+        ..debugGeocode = null;
+    });
     await pumpThemed(tester, const SettingsPage(), locale: locale);
   }
 
@@ -101,7 +106,7 @@ void main() {
       await saveZip(tester, '00000');
 
       expect(
-        find.text("Couldn't find that ZIP code. Try again."),
+        find.textContaining("Couldn't find that ZIP code."),
         findsOneWidget,
       );
       expect(zipService.zipCode, '60601');

@@ -296,7 +296,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsZipNotFoundError =>
-      'No se encontró ese código postal. Inténtalo de nuevo.';
+      'No se encontró ese código postal. Si es de un apartado postal, prueba con el de una dirección cercana.';
 
   @override
   String get settingsZipCheckFailed =>

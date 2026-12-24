@@ -19,7 +19,8 @@ import '../../helpers/test_facility.dart';
 void main() {
   group('redirectFor', () {
     String? go(String path, {bool isOnboarded = true, bool isGuest = false}) =>
-        redirectFor(path, isOnboarded: isOnboarded, isGuest: isGuest);
+        redirectFor(Uri.parse(path),
+            isOnboarded: isOnboarded, isGuest: isGuest);
 
     test('the first screen depends on whether Beacon knows where to look', () {
       expect(go('/'), AppRoutes.home);
@@ -110,6 +111,23 @@ void main() {
       expect(selectedTab(tester), NavTab.profile);
       expect(GuestModeService().isGuest, isTrue);
     });
+  });
+
+  testWidgets('a sign-in that failed says so, and a guest can carry on',
+      (tester) async {
+    await resetAppState(tester);
+    await pumpAppShell(
+      tester,
+      repository: FakeFacilityRepository(),
+      location: '${AppRoutes.signedIn}?error=server_error',
+    );
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.text('Sign-in failed. Please try again.'), findsOneWidget);
+
+    // Already set up, so there is no location to ask for again.
+    await tester.tap(find.text('Continue as guest'));
+    await settle(tester);
+    expect(selectedTab(tester), NavTab.home);
   });
 
   group("a facility's link", () {

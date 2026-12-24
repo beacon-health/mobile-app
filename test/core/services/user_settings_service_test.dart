@@ -39,6 +39,7 @@ void main() {
     await LocaleProvider().setLocale(const Locale('en'), syncToCloud: false);
     await EligibilityPreferencesService().clear();
     geocoded = [];
+    zipService.debugLocate = (_) async => null;
     zipService.debugGeocode = (address) async {
       geocoded.add(address);
       return [
@@ -48,7 +49,9 @@ void main() {
   });
 
   tearDown(() {
-    zipService.debugGeocode = null;
+    zipService
+      ..debugLocate = null
+      ..debugGeocode = null;
     CoverageService().debugReset();
     service.dispose();
   });

@@ -8,6 +8,15 @@ abstract final class AppRoutes {
   static const String start = '/';
 
   static const String welcome = '/welcome';
+
+  /// Where Apple's and Google's pages return to in a browser. Registered with
+  /// Supabase, so it can't change on its own.
+  static const String signedIn = '/signed-in';
+
+  /// [welcome], saying that signing in didn't work.
+  static const String welcomeSignInFailed = '$welcome?$signInKey=failed';
+  static const String signInKey = 'sign-in';
+
   static const String location = '/location';
   static const String zipEntry = '/location/zip';
   static const String eligibility = '/location/access';

@@ -278,7 +278,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsZipValidation => '请输入 5 位邮政编码。';
 
   @override
-  String get settingsZipNotFoundError => '找不到该邮政编码，请重试。';
+  String get settingsZipNotFoundError => '找不到该邮政编码。如果是邮政信箱的编码，请尝试附近街道地址的邮政编码。';
 
   @override
   String get settingsZipCheckFailed => '无法查询该邮政编码。请检查号码和网络连接，然后重试。';

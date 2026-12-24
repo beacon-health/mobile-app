@@ -10,6 +10,10 @@ const _mapsWebKey = String.fromEnvironment('GOOGLE_MAPS_WEB_KEY');
 /// How long the first screen waits for Google before going on without maps.
 const _timeout = Duration(seconds: 15);
 
+/// Where the site lives, ending in a slash: `https://host/`, or
+/// `https://host/folder/` when it shares its host.
+Uri get siteAddress => Uri.parse(web.document.baseURI);
+
 @JS('beaconMapsReady')
 external set _onMapsReady(JSFunction callback);
 

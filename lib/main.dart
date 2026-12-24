@@ -1,11 +1,11 @@
 import 'package:beacon_app/app.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
+import 'package:beacon_app/core/services/browser.dart';
 import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
-import 'package:beacon_app/core/services/maps_script.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';

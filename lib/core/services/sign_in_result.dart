@@ -22,6 +22,10 @@ enum SignInOutcome {
   /// with the app.
   googleUnavailable,
 
+  /// A browser has left for the provider's page. How it went is known once it
+  /// returns (`WebSignInService.destinationFor`).
+  leftForProvider,
+
   /// The provider returned an error other than cancellation, or Supabase
   /// rejected the identity token (network/secret/config issues).
   failed,

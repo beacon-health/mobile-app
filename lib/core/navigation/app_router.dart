@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
+import 'package:beacon_app/core/services/web_sign_in_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
@@ -31,7 +32,7 @@ GoRouter createAppRouter({
     initialLocation: initialLocation,
     extraCodec: const _DropExtraCodec(),
     redirect: (_, state) => redirectFor(
-      state.uri.path,
+      state.uri,
       isOnboarded: ZipCodeService().hasCompletedOnboarding,
       isGuest: GuestModeService().isGuest,
     ),
@@ -45,7 +46,17 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.welcome,
-        builder: (_, __) => const LoginPage(),
+        builder: (_, state) => LoginPage(
+          signInFailed:
+              state.uri.queryParameters[AppRoutes.signInKey] == 'failed',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.signedIn,
+        redirect: (_, state) => WebSignInService.destinationFor(
+          state.uri,
+          isGuest: GuestModeService().isGuest,
+        ),
       ),
       GoRoute(
         path: AppRoutes.location,
@@ -108,15 +119,19 @@ GoRoute _tab(String path, int tab, {List<RouteBase> routes = const []}) =>
       routes: routes,
     );
 
-/// Where [path] should lead instead, or null to open it. On phones only the
+/// Where [uri] should lead instead, or null to open it. On phones only the
 /// first screen is ever in question; in a browser anyone can type anything.
 @visibleForTesting
 String? redirectFor(
-  String path, {
+  Uri uri, {
   required bool isOnboarded,
   required bool isGuest,
 }) {
+  final path = uri.path;
   if (path == AppRoutes.start || path == AppRoutes.welcome) {
+    // A guest signing in from the Profile tab is already set up, but still
+    // has to be told that it didn't work.
+    if (uri.queryParameters.containsKey(AppRoutes.signInKey)) return null;
     if (isOnboarded) return AppRoutes.home;
     return path == AppRoutes.welcome ? null : AppRoutes.welcome;
   }

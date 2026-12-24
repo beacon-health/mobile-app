@@ -31,6 +31,7 @@ void main() {
     await resetAppState(tester, locationPermission: locationPermission);
     await zipService.clear();
     CoverageService().debugSetStates(['IL', 'OK']);
+    zipService.debugLocate = (_) async => null;
     zipService.debugGeocode = (_) async => [
           Location(
             latitude: tulsa.latitude,
@@ -38,7 +39,11 @@ void main() {
             timestamp: DateTime(2026),
           ),
         ];
-    addTearDown(() => zipService.debugGeocode = null);
+    addTearDown(() {
+      zipService
+        ..debugLocate = null
+        ..debugGeocode = null;
+    });
     repository = FakeFacilityRepository([
       createTestFacility(id: 'a', name: 'Tulsa Clinic', location: tulsa),
     ]);
@@ -281,6 +286,7 @@ void main() {
     Future<PlatformLog> pumpAtLogin(WidgetTester tester) async {
       final platform = await resetAppState(tester);
       await zipService.clear();
+      zipService.debugLocate = (_) async => null;
       zipService.debugGeocode = (_) async => [
             Location(
               latitude: chicago.latitude,
@@ -288,7 +294,11 @@ void main() {
               timestamp: DateTime(2026),
             ),
           ];
-      addTearDown(() => zipService.debugGeocode = null);
+      addTearDown(() {
+        zipService
+          ..debugLocate = null
+          ..debugGeocode = null;
+      });
       await pumpAppShell(
         tester,
         repository: FakeFacilityRepository(),

@@ -36,11 +36,15 @@ void main() {
       }
     });
 
-    test('web offers no provider', () {
-      expect(
-        nativeSignInProvidersFor(TargetPlatform.android, isWeb: true),
-        isEmpty,
-      );
+    test('any browser offers Google, then Apple', () {
+      // The platform there is only whatever computer the browser is on.
+      for (final platform in TargetPlatform.values) {
+        expect(
+          nativeSignInProvidersFor(platform, isWeb: true),
+          [NativeSignInProvider.google, NativeSignInProvider.apple],
+          reason: platform.name,
+        );
+      }
     });
   });
 

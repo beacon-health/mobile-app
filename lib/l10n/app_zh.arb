@@ -96,7 +96,7 @@
   "settingsZipUpdated": "邮政编码已更新",
   "settingsUpdateZipTitle": "更新邮政编码",
   "settingsZipValidation": "请输入 5 位邮政编码。",
-  "settingsZipNotFoundError": "找不到该邮政编码，请重试。",
+  "settingsZipNotFoundError": "找不到该邮政编码。如果是邮政信箱的编码，请尝试附近街道地址的邮政编码。",
   "settingsZipCheckFailed": "无法查询该邮政编码。请检查号码和网络连接，然后重试。",
   "commonCheckConnection": "请检查网络连接，然后重试。",
   "homeFavoritesLoadFailed": "无法加载您的收藏",

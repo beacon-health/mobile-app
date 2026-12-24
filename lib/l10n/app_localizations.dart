@@ -637,7 +637,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsZipNotFoundError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t find that ZIP code. Try again.'**
+  /// **'Couldn\'t find that ZIP code. If it\'s for a PO box, try one for a street address nearby.'**
   String get settingsZipNotFoundError;
 
   /// No description provided for @settingsZipCheckFailed.

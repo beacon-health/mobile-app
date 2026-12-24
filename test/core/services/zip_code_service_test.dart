@@ -26,6 +26,7 @@ void main() {
       ..debugReset()
       ..debugSetStates(['IL', 'OK']);
     geocoded = [];
+    zipService.debugLocate = (_) async => null;
     zipService.debugGeocode = (address) async {
       geocoded.add(address);
       return [at(35.4676, -97.5164)];
@@ -33,7 +34,9 @@ void main() {
   });
 
   tearDown(() {
-    zipService.debugGeocode = null;
+    zipService
+      ..debugLocate = null
+      ..debugGeocode = null;
     coverage.debugReset();
   });
 
@@ -85,6 +88,25 @@ void main() {
       expect(await zipService.setZipCode('60601'), ZipResult.notFound);
 
       expect(zipService.zipCode, isNull);
+    });
+
+    test('uses the list in the app before asking the phone', () async {
+      zipService.debugLocate = (zip) async =>
+          zip == '60601' ? (latitude: 41.8853, longitude: -87.6216) : null;
+
+      expect(await zipService.setZipCode('60601'), ZipResult.saved);
+      expect(zipService.latitude, 41.8853);
+      expect(zipService.longitude, -87.6216);
+      expect(geocoded, isEmpty);
+
+      // Missing from the list, as PO box ZIPs are.
+      expect(await zipService.setZipCode('60690'), ZipResult.saved);
+      expect(geocoded, ['60690, USA']);
+    });
+
+    test('a browser has no second place to ask', () {
+      expect(ZipCodeService.hasDeviceGeocoder(isWeb: true), isFalse);
+      expect(ZipCodeService.hasDeviceGeocoder(isWeb: false), isTrue);
     });
 
     test('says so when the geocoder could not be asked', () async {
