@@ -19,6 +19,7 @@ import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
+import 'package:beacon_app/features/map/presentation/providers/map_facilities.dart';
 import 'package:beacon_app/features/map/presentation/services/facility_filter_service.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
 import 'package:beacon_app/features/map/presentation/services/map_style_service.dart';
@@ -108,21 +109,17 @@ class MapPageState extends State<MapPage>
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
 
-  /// Matches for [_searchExtrasQuery] from every covered state, beyond the
-  /// loaded area — so a place in another ZIP code can be found by name.
-  List<Facility> _searchExtras = const [];
-  String _searchExtrasQuery = '';
+  /// What is loaded, found, and filtered.
+  late final MapFacilities _facilities;
+
   Timer? _searchDebounce;
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _chromeKey = GlobalKey();
   GoogleMapController? _googleMapController;
   bool _isMapCreated = false;
-  List<Facility> _allFacilities = [];
-  List<Facility> _filteredFacilities = [];
 
   /// What the list panel shows: the filtered facilities on screen, nearest
-  /// the middle of the map first. Markers still draw all of
-  /// [_filteredFacilities].
+  /// the middle of the map first. Markers draw all the filtered ones.
   List<Facility> _listFacilities = [];
 
   /// The map's last reported view, or null while it isn't known — before the
@@ -148,20 +145,13 @@ class MapPageState extends State<MapPage>
   /// expanded (~85% h). Driven by the handle-bar swipe, like the list panel.
   bool _singleCardExpanded = false;
   Facility? _selectedFacility;
-  late final FacilityRepositoryBase _facilityRepository;
   late final FacilityProvider _facilityProvider;
-  bool _isLoading = true;
-  bool _loadFailed = false;
   final Set<Marker> _markers = {};
   double _currentZoom = MapConstants.defaultZoom;
 
   /// The zoom the pins now on the map were drawn for.
   double _markersZoom = MapConstants.defaultZoom;
   bool get _showFacilityNames => _currentZoom >= MapConstants.detailZoom;
-  final Set<String> _selectedCategories = {};
-  Map<PreferenceRequirement, bool?> _selectedPreferenceRequirements = {};
-  bool _showFavoritesOnly = false;
-  bool _showOpenNowOnly = false;
   final Map<String, BitmapDescriptor> _markerIconCache = {};
   Timer? _markerUpdateDebounce;
   bool _isUpdatingMarkers = false;
@@ -221,8 +211,12 @@ class MapPageState extends State<MapPage>
   @override
   void initState() {
     super.initState();
-    _facilityRepository = context.read<FacilityRepositoryBase>();
     _facilityProvider = context.read<FacilityProvider>();
+    _facilities = MapFacilities(
+      repository: context.read<FacilityRepositoryBase>(),
+      provider: _facilityProvider,
+    );
+    _searchController.addListener(_onSearchText);
 
     final zipService = ZipCodeService();
     _currentLatitude = zipService.latitude;
@@ -420,6 +414,7 @@ class MapPageState extends State<MapPage>
 
   @override
   void dispose() {
+    _facilities.dispose();
     _searchController.dispose();
     _searchFocusNode.removeListener(_onSearchFocusChange);
     _searchFocusNode.dispose();
@@ -461,7 +456,7 @@ class MapPageState extends State<MapPage>
 
   Future<void> _onMapCreated(GoogleMapController controller) async {
     // A load that failed first has already put the error view in its place.
-    if (_loadFailed) return;
+    if (_facilities.loadFailed) return;
     try {
       _googleMapController = controller;
 
@@ -494,14 +489,14 @@ class MapPageState extends State<MapPage>
               ),
             ),
           );
-        } else if (_allFacilities.isNotEmpty) {
+        } else if (_facilities.loaded.isNotEmpty) {
           unawaited(
             _moveCamera(
               controller,
               CameraUpdate.newLatLngZoom(
                 LatLng(
-                  _allFacilities.first.location.latitude,
-                  _allFacilities.first.location.longitude,
+                  _facilities.loaded.first.location.latitude,
+                  _facilities.loaded.first.location.longitude,
                 ),
                 MapConstants.defaultZoom,
               ),
@@ -520,75 +515,40 @@ class MapPageState extends State<MapPage>
     }
   }
 
-  /// Counts loads, so an answer for an area already left is dropped rather
-  /// than drawn over the current one.
-  int _loadRequest = 0;
-
   Future<void> _loadFacilities() async {
-    final request = ++_loadRequest;
-    // Deliberately no provider-cache short-circuit: `facilities` holds the
-    // current region, not everything, so each location change must re-query.
+    final center = LatLng(_currentLatitude, _currentLongitude);
+    final loading = _facilities.load(center);
     setState(() {
-      _isLoading = true;
-      _loadFailed = false;
       _markers.clear();
-      _filteredFacilities = [];
       _listFacilities = [];
     });
 
-    final queryCenter = LatLng(_currentLatitude, _currentLongitude);
-
-    try {
-      final facilities = await _facilityRepository
-          .loadFacilitiesWithDistance(
-        latitude: _currentLatitude,
-        longitude: _currentLongitude,
-        radiusMiles: MapConstants.defaultRadiusMiles,
-      )
-          .timeout(
-        MapConstants.facilityQueryTimeout,
-        onTimeout: () {
-          throw Exception('Timeout loading facilities');
-        },
-      );
-
-      if (mounted && request == _loadRequest) {
-        _facilityProvider.setFacilities(facilities);
-
+    final result = await loading;
+    if (!mounted) return;
+    switch (result) {
+      case FacilitiesResult.outdated:
+        return;
+      case FacilitiesResult.failed:
         setState(() {
-          // A copy: the provider edits its list in place when favorites
-          // change, and this page needs to see those edits as changes.
-          _allFacilities = List.of(facilities);
+          // The error view takes the map's place; Retry builds a new one.
+          _googleMapController = null;
+          _isMapCreated = false;
+        });
+      case FacilitiesResult.loaded:
+        setState(() {
           _applyFavoriteFlags();
-          _isLoading = false;
-          _lastQueryCenter = queryCenter;
+          _lastQueryCenter = center;
           _showSearchAreaButton = false;
           // The camera may still be on its way here. Until it settles and
           // reports its view, list everything that came back rather than
           // filtering against wherever the map was.
           final bounds = _visibleBounds;
-          if (bounds != null && !bounds.contains(queryCenter)) {
+          if (bounds != null && !bounds.contains(center)) {
             _visibleBounds = null;
           }
         });
         _filterFacilities();
-        unawaited(_syncListToViewport(mustContain: queryCenter));
-      }
-    } catch (e, stackTrace) {
-      ErrorReporter.instance.report(
-        e,
-        stackTrace,
-        context: 'MapPage._loadFacilities',
-      );
-      if (mounted && request == _loadRequest) {
-        setState(() {
-          _loadFailed = true;
-          _isLoading = false;
-          // The error view takes the map's place; Retry builds a new one.
-          _googleMapController = null;
-          _isMapCreated = false;
-        });
-      }
+        unawaited(_syncListToViewport(mustContain: center));
     }
   }
 
@@ -779,10 +739,10 @@ class MapPageState extends State<MapPage>
     // A text search, or the Favorites filter, asks about the whole loaded
     // area, so those matches list even when they're off screen.
     final asksAboutWholeArea = _searchController.text.trim().isNotEmpty ||
-        (_showFavoritesOnly && !isGuest);
+        (_facilities.favoritesOnly && !isGuest);
 
     final next = FacilityFilterService.nearestFirst(
-      _filteredFacilities,
+      _facilities.filtered,
       center:
           bounds == null ? null : _mapCenter ?? MapGeometry.centerOf(bounds),
       within: asksAboutWholeArea ? null : bounds,
@@ -979,7 +939,7 @@ class MapPageState extends State<MapPage>
   /// provider this page doesn't rebuild on. Fold the hearts in when they land;
   /// without this the Favorites filter could come up empty.
   void _onFavoritesChanged() {
-    if (!mounted || _isLoading) return;
+    if (!mounted || _facilities.isLoading) return;
     if (_applyFavoriteFlags()) _filterFacilities();
   }
 
@@ -987,22 +947,7 @@ class MapPageState extends State<MapPage>
   /// Returns whether anything changed.
   bool _applyFavoriteFlags() {
     final favoriteIds = _facilityProvider.favoriteIds;
-    var changed = false;
-    for (var i = 0; i < _allFacilities.length; i++) {
-      final facility = _allFacilities[i];
-      final isFavorite = favoriteIds.contains(facility.id);
-      if (facility.isFavorite != isFavorite) {
-        _allFacilities[i] = facility.copyWith(isFavorite: isFavorite);
-        changed = true;
-      }
-    }
-    if (_searchExtras.any((f) => f.isFavorite != favoriteIds.contains(f.id))) {
-      _searchExtras = [
-        for (final f in _searchExtras)
-          f.copyWith(isFavorite: favoriteIds.contains(f.id)),
-      ];
-      changed = true;
-    }
+    var changed = _facilities.applyFavorites();
 
     final selected = _selectedFacility;
     if (selected != null &&
@@ -1013,20 +958,9 @@ class MapPageState extends State<MapPage>
     return changed;
   }
 
-  /// The loaded area, plus — while the search text is the one they were
-  /// found for — matches from the rest of the covered states.
-  List<Facility> _searchPool() {
-    final query = _searchController.text.trim().toLowerCase();
-    if (_searchExtras.isEmpty || query != _searchExtrasQuery) {
-      return _allFacilities;
-    }
-    final loaded = {for (final f in _allFacilities) f.id};
-    return [
-      ..._allFacilities,
-      for (final f in _searchExtras)
-        if (!loaded.contains(f.id)) f,
-    ];
-  }
+  /// Keeps the search text with the facilities it filters, however it came to
+  /// change.
+  void _onSearchText() => _facilities.searchText = _searchController.text;
 
   /// The text filters the loaded area at once. Once typing pauses, every
   /// covered state is searched too ([_searchCoveredStates]): the loaded area
@@ -1045,77 +979,31 @@ class MapPageState extends State<MapPage>
 
   Future<void> _searchCoveredStates(String query) async {
     final center = _mapCenter ?? LatLng(_currentLatitude, _currentLongitude);
-    final List<Facility> results;
-    try {
-      results = await _facilityRepository.searchFacilities(
-        query,
-        latitude: center.latitude,
-        longitude: center.longitude,
-      );
-    } catch (e, stackTrace) {
-      ErrorReporter.instance.report(
-        e,
-        stackTrace,
-        context: 'MapPage._searchCoveredStates',
-      );
-      if (!mounted || _searchController.text.trim() != query) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.mapLoadFailed)),
-        );
-      return;
+    final result = await _facilities.searchCoveredStates(query, center: center);
+    if (!mounted) return;
+    switch (result) {
+      case FacilitiesResult.outdated:
+        return;
+      case FacilitiesResult.failed:
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.mapLoadFailed),
+            ),
+          );
+      case FacilitiesResult.loaded:
+        _filterFacilities();
     }
-    // The person kept typing (or cleared it): this answer is for old words.
-    if (!mounted || _searchController.text.trim() != query) return;
-    final favoriteIds = _facilityProvider.favoriteIds;
-    _searchExtrasQuery = query.toLowerCase();
-    _searchExtras = [
-      for (final f in results)
-        f.copyWith(isFavorite: favoriteIds.contains(f.id)),
-    ];
-    _filterFacilities();
   }
 
   void _filterFacilities() {
-    _filteredFacilities = _facilitiesMatching(
-      categories: _selectedCategories,
-      preferenceRequirements: _selectedPreferenceRequirements,
-      showFavoritesOnly: _showFavoritesOnly,
-      showOpenNowOnly: _showOpenNowOnly,
+    _facilities.refilter(
+      isGuest: context.read<GuestModeService>().isGuest,
+      l10n: AppLocalizations.of(context),
     );
     _rebuildList();
     _updateMarkers();
-  }
-
-  /// The loaded facilities a set of filters leaves, with the search text and
-  /// the "what you can provide" answers applied on top.
-  ///
-  /// Guests have no favorites, no preference filters and no answers about
-  /// what they can provide; ignoring any stale state here means none of them
-  /// can hide a facility from someone who can't change it.
-  List<Facility> _facilitiesMatching({
-    required Set<String> categories,
-    required Map<PreferenceRequirement, bool?> preferenceRequirements,
-    required bool showFavoritesOnly,
-    required bool showOpenNowOnly,
-  }) {
-    final isGuest = context.read<GuestModeService>().isGuest;
-    return FacilityFilterService.filterFacilities(
-      _searchPool(),
-      searchText: _searchController.text,
-      selectedCategories: categories,
-      selectedEligibilityRequirements: isGuest
-          ? const {}
-          : FacilityFilterService.eligibilityGates(
-              EligibilityPreferencesService().eligibility,
-            ),
-      selectedPreferenceRequirements:
-          isGuest ? const {} : preferenceRequirements,
-      showFavoritesOnly: showFavoritesOnly && !isGuest,
-      showOpenNowOnly: showOpenNowOnly,
-      l10n: AppLocalizations.of(context),
-    );
   }
 
   Future<void> _updateMarkers() async {
@@ -1140,7 +1028,7 @@ class MapPageState extends State<MapPage>
         });
 
         final newMarkers = await MarkerManagementService.createMarkersClustered(
-          _filteredFacilities,
+          _facilities.filtered,
           MarkerStyle.of(context),
           zoom: zoom,
           showFacilityNames: _showFacilityNames,
@@ -1239,7 +1127,7 @@ class MapPageState extends State<MapPage>
 
   void showFacilityById(String facilityId) {
     final facility =
-        _allFacilities.where((f) => f.id == facilityId).firstOrNull;
+        _facilities.loaded.where((f) => f.id == facilityId).firstOrNull;
     if (facility != null) {
       _showFacilityDetails(facility);
     }
@@ -1253,7 +1141,7 @@ class MapPageState extends State<MapPage>
         : [category];
     final hadCard = _showSingleFacility;
     setState(() {
-      _selectedCategories
+      _facilities.categories
         ..clear()
         ..addAll(values);
       _searchController.clear();
@@ -1343,15 +1231,15 @@ class MapPageState extends State<MapPage>
   Map<PreferenceRequirement, bool?> get _activePreferences =>
       context.read<GuestModeService>().isGuest
           ? const {}
-          : _selectedPreferenceRequirements;
+          : _facilities.preferences;
 
   Widget _buildFilterBar() {
     final isGuest = context.read<GuestModeService>().isGuest;
     return FilterBar(
-      selectedCategories: _selectedCategories,
+      selectedCategories: _facilities.categories,
       selectedPreferenceRequirements: _activePreferences,
-      showFavoritesOnly: _showFavoritesOnly && !isGuest,
-      showOpenNowOnly: _showOpenNowOnly,
+      showFavoritesOnly: _facilities.favoritesOnly && !isGuest,
+      showOpenNowOnly: _facilities.openNowOnly,
       isGuestMode: isGuest,
       onFavoritesTap: isGuest
           ? () => showSignInPromptDialog(context)
@@ -1439,13 +1327,13 @@ class MapPageState extends State<MapPage>
 
   void _toggleFavoritesFilter() {
     _dismissSingleFacilityView();
-    setState(() => _showFavoritesOnly = !_showFavoritesOnly);
+    setState(() => _facilities.favoritesOnly = !_facilities.favoritesOnly);
     _filterFacilities();
   }
 
   void _toggleOpenNowFilter() {
     _dismissSingleFacilityView();
-    setState(() => _showOpenNowOnly = !_showOpenNowOnly);
+    setState(() => _facilities.openNowOnly = !_facilities.openNowOnly);
     _filterFacilities();
   }
 
@@ -1456,20 +1344,24 @@ class MapPageState extends State<MapPage>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => FilterModal(
-        selectedCategories: _selectedCategories,
+        selectedCategories: _facilities.categories,
         availableCategories: FacilityCategories.serviceTagKeys,
-        selectedPreferenceRequirements: _selectedPreferenceRequirements,
-        showFavoritesOnly: _showFavoritesOnly,
-        showOpenNowOnly: _showOpenNowOnly,
+        selectedPreferenceRequirements: _facilities.preferences,
+        showFavoritesOnly: _facilities.favoritesOnly,
+        showOpenNowOnly: _facilities.openNowOnly,
         expandedSection: expandedSection,
         isGuest: isGuest,
         onLockedTap: () => showSignInPromptDialog(sheetContext),
-        resultCount: (selection) => _facilitiesMatching(
-          categories: selection.categories,
-          preferenceRequirements: selection.preferenceRequirements,
-          showFavoritesOnly: selection.showFavoritesOnly,
-          showOpenNowOnly: selection.showOpenNowOnly,
-        ).length,
+        resultCount: (selection) => _facilities
+            .matching(
+              categories: selection.categories,
+              preferences: selection.preferenceRequirements,
+              favoritesOnly: selection.showFavoritesOnly,
+              openNowOnly: selection.showOpenNowOnly,
+              isGuest: isGuest,
+              l10n: AppLocalizations.of(context),
+            )
+            .length,
       ),
     );
 
@@ -1483,12 +1375,12 @@ class MapPageState extends State<MapPage>
           _isFullyExpanded = false;
         }
 
-        _selectedCategories.clear();
-        _selectedCategories.addAll(result['categories'] as Set<String>);
-        _selectedPreferenceRequirements = result['preferenceRequirements']
+        _facilities.categories.clear();
+        _facilities.categories.addAll(result['categories'] as Set<String>);
+        _facilities.preferences = result['preferenceRequirements']
             as Map<PreferenceRequirement, bool?>;
-        _showFavoritesOnly = result['showFavoritesOnly'] as bool;
-        _showOpenNowOnly = result['showOpenNowOnly'] as bool;
+        _facilities.favoritesOnly = result['showFavoritesOnly'] as bool;
+        _facilities.openNowOnly = result['showOpenNowOnly'] as bool;
       });
       if (hadCard) _releaseFocus();
       _filterFacilities();
@@ -1567,7 +1459,8 @@ class MapPageState extends State<MapPage>
     }
 
     // A search result can be from beyond the loaded area.
-    final facility = _searchPool().where((f) => f.id == facilityId).firstOrNull;
+    final facility =
+        _facilities.pool.where((f) => f.id == facilityId).firstOrNull;
     if (facility != null) {
       context.read<RecentFacilitiesService>().addFacility(facility);
       unawaited(
@@ -1624,7 +1517,7 @@ class MapPageState extends State<MapPage>
   Widget build(BuildContext context) {
     super.build(context);
 
-    if (_loadFailed) {
+    if (_facilities.loadFailed) {
       return _buildError();
     }
 
@@ -1705,11 +1598,11 @@ class MapPageState extends State<MapPage>
                         ? _buildSingleFacilityCard()
                         : FacilityListPanel(
                             facilities: _listFacilities,
-                            totalMatches: _filteredFacilities.length,
+                            totalMatches: _facilities.filtered.length,
                             isShowingSearchResults:
                                 _searchController.text.trim().isNotEmpty,
                             scrollController: _scrollController,
-                            isLoading: _isLoading,
+                            isLoading: _facilities.isLoading,
                             isPanelOpen: _isPanelOpen,
                             isFullyExpanded: _isFullyExpanded,
                             isSearchActive: _isSearchActive,

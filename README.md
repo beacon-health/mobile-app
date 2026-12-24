@@ -159,6 +159,13 @@ load-everything-and-filter-on-device; the table is far too large for it. Home
 and Map read the repository from a `Provider<FacilityRepositoryBase>`, which is
 also how tests hand them a fake.
 
+**The Map page draws; `MapFacilities` knows.** What is loaded, what a search
+found beyond it, the chosen filters, and what they leave live in
+`map/presentation/providers/map_facilities.dart`, which knows nothing of the
+camera, the panel, or any widget. A wide layout can sit on the same class. New
+rules about which facilities show belong there or in `FacilityFilterService`,
+not in `map_page.dart`.
+
 **A failed read is never an empty one.** The repository throws, and
 `UserFavoritesService.loadFavoriteIds` returns null, so each screen can say
 that loading failed and offer Retry instead of claiming there is nothing
