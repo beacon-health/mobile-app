@@ -2,6 +2,7 @@ import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
+import 'package:beacon_app/features/map/domain/models/visit_facts.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/map/utils/map_geometry.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -75,6 +76,29 @@ class FacilityFilterService {
       if (state.acceptsMedicaid) EligibilityRequirement.acceptsMedicaid: true,
     };
   }
+
+  /// The preferences switched on that [facility]'s listing doesn't bear out.
+  /// It passed the filter because an unknown always does, so the result says
+  /// which ones to ask about.
+  static List<PreferenceRequirement> unconfirmed(
+    Facility facility,
+    Map<PreferenceRequirement, bool?> preferences,
+  ) =>
+      [
+        for (final preference in FilterConstants.preferenceRequirements)
+          if ((preferences[preference] ?? false) &&
+              !_confirms(facility, preference))
+            preference,
+      ];
+
+  static bool _confirms(Facility facility, PreferenceRequirement preference) =>
+      switch (preference) {
+        // A listing can claim walk-ins and appointments only; the card then
+        // says to book, so walking in isn't confirmed.
+        PreferenceRequirement.acceptsWalkins =>
+          VisitFacts.of(facility).canWalkIn,
+        _ => facility.eligibilityRequirements[preference.fieldKey] ?? false,
+      };
 
   /// Filters by search text, categories, and preferences.
   /// [selectedCategories] holds `service_tags` chip keys; Home quick-actions

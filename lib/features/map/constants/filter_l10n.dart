@@ -43,4 +43,17 @@ extension PreferenceRequirementL10n on PreferenceRequirement {
         return l10n.prefServesOutsideArea;
     }
   }
+
+  /// The same thing said of one facility: "Telehealth", "Walk-ins".
+  String localizedFact(AppLocalizations l10n) => switch (this) {
+        PreferenceRequirement.acceptsWalkins => l10n.chipWalkIns,
+        PreferenceRequirement.appointmentOnly => l10n.factByAppointment,
+        PreferenceRequirement.openToImmigrants => l10n.factServesImmigrants,
+        PreferenceRequirement.freeServicesAvailable => l10n.factFreeServices,
+        PreferenceRequirement.slidingScaleAvailable => l10n.chipSlidingScale,
+        PreferenceRequirement.otherLanguages => l10n.chipOtherLanguages,
+        PreferenceRequirement.telehealthAvailable => l10n.chipTelehealth,
+        PreferenceRequirement.wheelchairAccessible => l10n.chipAccessible,
+        PreferenceRequirement.servesOutsideArea => l10n.factServesOutsideArea,
+      };
 }

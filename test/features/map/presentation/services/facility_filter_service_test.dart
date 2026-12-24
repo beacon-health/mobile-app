@@ -1,6 +1,7 @@
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
+import 'package:beacon_app/features/map/domain/models/eligibility_model.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/services/facility_filter_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -436,6 +437,53 @@ void main() {
       final output = FacilityFilterService.nearestFirst(input, center: center);
       expect(ids(input), ['distant', 'close']);
       expect(identical(input, output), isFalse);
+    });
+  });
+
+  group('unconfirmed', () {
+    List<PreferenceRequirement> unconfirmed(
+      FacilityEligibility eligibility,
+      Set<PreferenceRequirement> chosen,
+    ) =>
+        FacilityFilterService.unconfirmed(
+          createTestFacility(
+            eligibility: eligibility,
+            eligibilityRequirements: eligibility.toFilterMap(),
+          ),
+          {for (final preference in chosen) preference: true},
+        );
+
+    const telehealth = PreferenceRequirement.telehealthAvailable;
+    const wheelchair = PreferenceRequirement.wheelchairAccessible;
+    const walkIns = PreferenceRequirement.acceptsWalkins;
+
+    test('names the chosen filters with no answer on file, and no others', () {
+      const listing = FacilityEligibility(
+        telehealthAvailable: EligibilityValue.yes,
+      );
+      expect(unconfirmed(listing, {telehealth, wheelchair}), [wheelchair]);
+      expect(unconfirmed(listing, {telehealth}), isEmpty);
+      expect(unconfirmed(listing, {}), isEmpty);
+    });
+
+    test('a filter switched off again is not one', () {
+      expect(
+        FacilityFilterService.unconfirmed(
+          createTestFacility(),
+          {telehealth: null, wheelchair: false},
+        ),
+        isEmpty,
+      );
+    });
+
+    test('walk-ins are not confirmed by a listing that also says to book', () {
+      const walkIn = FacilityEligibility(acceptsWalkins: EligibilityValue.yes);
+      const both = FacilityEligibility(
+        acceptsWalkins: EligibilityValue.yes,
+        appointmentOnly: EligibilityValue.yes,
+      );
+      expect(unconfirmed(walkIn, {walkIns}), isEmpty);
+      expect(unconfirmed(both, {walkIns}), [walkIns]);
     });
   });
 }

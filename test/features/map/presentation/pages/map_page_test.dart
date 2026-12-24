@@ -589,6 +589,56 @@ void main() {
     });
   });
 
+  testWidgets('a result says which chosen filters nobody has confirmed',
+      (tester) async {
+    await resetAppState(tester);
+    await saveLocation(home);
+    GuestModeService().debugUser = testUser();
+    Facility clinic(String name, double north, {bool? telehealth}) =>
+        createTestFacility(
+          id: name,
+          name: name,
+          location: offset(north, 0),
+          eligibilityRequirements: {
+            if (telehealth != null) 'telehealth_available': telehealth,
+          },
+        );
+    repository = FakeFacilityRepository([
+      clinic('Offers', 0.0010, telehealth: true),
+      clinic('Unknown', 0.0020),
+      clinic('Refuses', 0.0030, telehealth: false),
+    ]);
+    await pumpAppShell(tester, repository: repository, home: const MapPage());
+    const note = 'Not confirmed: Telehealth';
+    expect(find.text(note), findsNothing);
+
+    await tester.ensureVisible(find.text('Preferences'));
+    await tester.tap(find.text('Preferences'));
+    await settle(tester);
+    // The chip opens the sheet at its section, not at the top.
+    expect(
+      find.textContaining("Places we're not sure about").hitTestable(),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Offer telehealth'));
+    await settle(tester);
+    await tester.tap(find.text('Offer telehealth'));
+    await settle(tester);
+    await tester.tap(find.text('Show 2 results'));
+    await settle(tester);
+
+    expect(listed(tester), ['Offers', 'Unknown']);
+    // On the one place it is true of.
+    expect(
+      find.descendant(
+        of: find.widgetWithText(FacilityCard, 'Unknown'),
+        matching: find.text(note),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(note), findsOneWidget);
+  });
+
   group('eligibility', () {
     final needsReferral = createTestFacility(
       id: 'referral',
@@ -707,7 +757,7 @@ void main() {
       // Directions sits under the name, above everything else.
       expect(
         tester.getTopLeft(find.text('Directions')).dy,
-        lessThan(tester.getTopLeft(find.text('Services')).dy),
+        lessThan(tester.getTopLeft(find.text('Before you go')).dy),
       );
     });
   });

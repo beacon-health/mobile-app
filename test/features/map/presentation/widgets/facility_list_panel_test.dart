@@ -39,6 +39,7 @@ void main() {
               onToggleFavorite: (_) {},
               onLaunchUrl: (_) async {},
               buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
+              onViewDetails: (_) {},
               onRequestFacility: onRequestFacility,
             ),
           ),

@@ -70,6 +70,35 @@ void main() {
       }
     });
 
+    test('a day that closes for lunch keeps both halves', () {
+      final hours =
+          withHours('M: 9:00AM-12:00PM & 1:00PM-5:00PM, T: Closed').hours;
+      expect(
+        [for (final h in hours) (h.day, h.opensAt, h.closesAt)],
+        [
+          ('mon', '09:00', '12:00'),
+          ('mon', '13:00', '17:00'),
+          ('tue', null, null),
+        ],
+      );
+    });
+
+    test('a note is kept apart from the times, commas and hyphens too', () {
+      final hours = withHours(
+        'M: 6:00PM-8:00AM (October-April), W: U (By appointment), '
+        'F: 9:00AM-5:00PM (1st, 3rd only), Sa: 9:00AM-12:00PM',
+      ).hours;
+      expect(
+        [for (final h in hours) (h.day, h.closesAt, h.note)],
+        [
+          ('mon', '08:00', 'October-April'),
+          ('wed', null, 'By appointment'),
+          ('fri', '17:00', '1st, 3rd only'),
+          ('sat', '12:00', null),
+        ],
+      );
+    });
+
     test('free text that is not a day list yields no hours, not a crash', () {
       expect(
         withHours('Call for an appointment; hours vary by program').hours,
@@ -118,6 +147,18 @@ void main() {
       // …until they end.
       expect(lateNight.isOpenAt(tuesday(2, 1)), isFalse);
       expect(lateNight.isOpenAt(tuesday(13)), isFalse);
+    });
+
+    test('a lunch break is closed, and either side of it open', () {
+      final lunch = withHours('M: 9:00AM-12:00PM & 1:00PM-5:00PM');
+      expect(lunch.isOpenAt(monday(10)), isTrue);
+      expect(lunch.isOpenAt(monday(12, 30)), isFalse);
+      expect(lunch.isOpenAt(monday(14)), isTrue);
+    });
+
+    test('hours that hold only some weeks never count as open', () {
+      final some = withHours('M: 9:00AM-12:00PM (1st Monday only)');
+      expect(some.isOpenAt(monday(10)), isFalse);
     });
 
     test('Sunday night carries into Monday morning', () {

@@ -74,6 +74,7 @@ Build from these before writing a new widget:
 |---|---|
 | `TagChip` | Tinted label: services, eligibility attributes, request status. Its color is its text color, so pass a `*Text` role |
 | `SectionHeader` | Group label above a card of settings rows, with an optional note |
+| `VisitOverview`, `VisitFactsLine` | "Before you go" on an open facility, and the same facts, at most three, on a result row |
 | `EligibilityChecklist` | "What do you have access to?" — the one wording of it, for onboarding and Profile |
 | `OnboardingScaffold`, `OnboardingHeading` | The frame of an onboarding step: gradient, back, step count |
 | `CategoryIcon` | A category's icon on its tinted tile, in the tone for the current mode |

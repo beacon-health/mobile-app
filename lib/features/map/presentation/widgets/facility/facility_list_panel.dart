@@ -1,11 +1,14 @@
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
 import 'package:beacon_app/core/widgets/drag_handle.dart';
+import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
+import 'package:beacon_app/features/map/presentation/services/facility_filter_service.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_card.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class FacilityListPanel extends StatelessWidget {
   /// The facilities to list: the ones on screen, nearest the middle of the
@@ -37,13 +40,15 @@ class FacilityListPanel extends StatelessWidget {
   /// facility? Submit a request to add one").
   final void Function()? onRequestFacility;
 
-  /// Opens the rating flow for a facility (expanded cards show an
-  /// "Already visited? Rate your experience" row when non-null).
-  final void Function(Facility)? onRateFacility;
+  /// Opens a facility's details page ("View more details" on an open row).
+  final void Function(Facility) onViewDetails;
 
-  /// Opens the corrections flow for a facility (expanded cards show an
-  /// "Incorrect info?" row when non-null).
-  final void Function(Facility)? onCorrectFacility;
+  /// Where the rows measure their distance from.
+  final LatLng? origin;
+
+  /// The preference filters in force, so a row can say which of them its
+  /// listing has no answer for.
+  final Map<PreferenceRequirement, bool?> preferences;
 
   const FacilityListPanel({
     super.key,
@@ -58,12 +63,13 @@ class FacilityListPanel extends StatelessWidget {
     required this.onToggleFavorite,
     required this.onLaunchUrl,
     required this.buildCategoryIcon,
+    required this.onViewDetails,
+    this.preferences = const {},
     this.totalMatches = 0,
     this.isShowingSearchResults = false,
     this.onPanelStateChange,
     this.onRequestFacility,
-    this.onRateFacility,
-    this.onCorrectFacility,
+    this.origin,
   });
 
   /// How much taller than usual the header's one line of title is at the
@@ -265,12 +271,12 @@ class FacilityListPanel extends StatelessWidget {
                           onToggleFavorite: () => onToggleFavorite(facility.id),
                           onLaunchUrl: onLaunchUrl,
                           buildCategoryIcon: buildCategoryIcon,
-                          onRate: onRateFacility == null
-                              ? null
-                              : () => onRateFacility!(facility),
-                          onSubmitCorrection: onCorrectFacility == null
-                              ? null
-                              : () => onCorrectFacility!(facility),
+                          onViewDetails: () => onViewDetails(facility),
+                          origin: origin,
+                          unconfirmed: FacilityFilterService.unconfirmed(
+                            facility,
+                            preferences,
+                          ),
                         );
                       },
                     ),

@@ -1,5 +1,6 @@
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
+import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
 import 'package:flutter/material.dart';
@@ -109,6 +110,31 @@ void main() {
     expect(platform.exits, 0);
   });
 
+  testWidgets('back from the details page returns to the card it came from',
+      (tester) async {
+    await pumpShell(tester);
+    await openTab(tester, 'Map');
+    maps.tapMarker(map, const MarkerId('near'));
+    await settle(tester);
+
+    await tester.ensureVisible(find.text('View more details'));
+    await settle(tester);
+    await tester.tap(find.text('View more details'));
+    await settle(tester);
+    expect(find.byType(FacilityDetailsPage), findsOneWidget);
+    expect(find.text('Hours'), findsOneWidget);
+
+    await pressBack(tester);
+    expect(find.byType(FacilityDetailsPage), findsNothing);
+    expect(find.text('Directions'), findsOneWidget);
+    expect(selectedTab(tester), NavTab.map);
+
+    await pressBack(tester);
+    expect(find.text('Directions'), findsNothing);
+    expect(selectedTab(tester), NavTab.map);
+    expect(platform.exits, 0);
+  });
+
   testWidgets(
       'a recently viewed facility opens its full card on the Map, '
       'and back returns Home', (tester) async {
@@ -116,7 +142,7 @@ void main() {
     final full = createTestFacility(
       id: 'far',
       name: 'Far Legal Aid',
-      servicesSummary: 'Free legal advice for renters.',
+      otherEligibilitySummary: 'Free legal advice for renters.',
       location: LatLng(home.latitude + 0.2, home.longitude),
     );
     platform = await resetAppState(tester);

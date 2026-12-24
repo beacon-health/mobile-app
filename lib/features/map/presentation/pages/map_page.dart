@@ -17,6 +17,7 @@ import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
+import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/features/map/presentation/services/facility_filter_service.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
@@ -1337,12 +1338,18 @@ class MapPageState extends State<MapPage>
     return true;
   }
 
+  /// The preference filters in force. A guest can't set any, so whatever an
+  /// earlier account left behind doesn't count.
+  Map<PreferenceRequirement, bool?> get _activePreferences =>
+      context.read<GuestModeService>().isGuest
+          ? const {}
+          : _selectedPreferenceRequirements;
+
   Widget _buildFilterBar() {
     final isGuest = context.read<GuestModeService>().isGuest;
     return FilterBar(
       selectedCategories: _selectedCategories,
-      selectedPreferenceRequirements:
-          isGuest ? const {} : _selectedPreferenceRequirements,
+      selectedPreferenceRequirements: _activePreferences,
       showFavoritesOnly: _showFavoritesOnly && !isGuest,
       showOpenNowOnly: _showOpenNowOnly,
       isGuestMode: isGuest,
@@ -1518,6 +1525,33 @@ class MapPageState extends State<MapPage>
     showFacilityCorrectionDialog(context, facility: facility);
   }
 
+  /// Where a facility's distance is measured from: the saved location, GPS or
+  /// ZIP code, not the middle of the map. Null when none is saved, since the
+  /// map's own default is nowhere the person said they are.
+  LatLng? get _distanceOrigin {
+    final location = ZipCodeService();
+    return location.zipCode?.isNotEmpty ?? false
+        ? LatLng(location.latitude, location.longitude)
+        : null;
+  }
+
+  /// "View more details": a page of its own over the tabs, so back returns to
+  /// the map just as it was.
+  void _openDetails(Facility facility) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FacilityDetailsPage(
+          facility: facility,
+          origin: _distanceOrigin,
+          onToggleFavorite: () => _toggleFavorite(facility.id),
+          onLaunchUrl: _launchUrl,
+          onRate: () => _onRateFacility(facility),
+          onSubmitCorrection: () => _onCorrectFacility(facility),
+        ),
+      ),
+    );
+  }
+
   String? _expandedFacilityId;
 
   void _toggleFacilityExpansion(String facilityId) {
@@ -1686,8 +1720,9 @@ class MapPageState extends State<MapPage>
                             buildCategoryIcon:
                                 FacilityCategoryIcons.buildCategoryIcon,
                             onRequestFacility: _onRequestFacility,
-                            onRateFacility: _onRateFacility,
-                            onCorrectFacility: _onCorrectFacility,
+                            onViewDetails: _openDetails,
+                            origin: _distanceOrigin,
+                            preferences: _activePreferences,
                             onPanelStateChange: (isPanelOpen, isFullyExpanded) {
                               setState(() {
                                 _isPanelOpen = isPanelOpen;
@@ -1760,8 +1795,12 @@ class MapPageState extends State<MapPage>
               onLaunchUrl: _launchUrl,
               buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
               showExpandButton: false,
-              onRate: () => _onRateFacility(_selectedFacility!),
-              onSubmitCorrection: () => _onCorrectFacility(_selectedFacility!),
+              onViewDetails: () => _openDetails(_selectedFacility!),
+              origin: _distanceOrigin,
+              unconfirmed: FacilityFilterService.unconfirmed(
+                _selectedFacility!,
+                _activePreferences,
+              ),
               margin: EdgeInsets.zero,
               shape: const RoundedRectangleBorder(
                 borderRadius: AppRadii.sheetTop,

@@ -331,6 +331,10 @@
     }
   },
   "filterOnlyShowPlacesThat": "Mostrar solo lugares que",
+  "filterUnconfirmedHint": "Los lugares de los que no estamos seguros también aparecen, con la nota \"Sin confirmar\".",
+  "@filterUnconfirmedHint": {
+    "description": "Under \"Only show places that\": a place with no answer on file is kept, and says so."
+  },
   "filterClose": "Cerrar filtros",
   "filterCategoriesSelected": "{count, plural, =1{1 categoría} other{{count} categorías}}",
   "@filterCategoriesSelected": {
@@ -424,20 +428,6 @@
   "@cardHoursUnknown": {
     "description": "Beside a day whose hours are not known."
   },
-  "cardPlaceAndCategory": "{place} • {category}",
-  "@cardPlaceAndCategory": {
-    "description": "A facility row's second line: city and state, then the kind of place.",
-    "placeholders": {
-      "place": {
-        "type": "String",
-        "example": "Chicago, IL"
-      },
-      "category": {
-        "type": "String",
-        "example": "Senior Services"
-      }
-    }
-  },
   "cardLastUpdated": "Última actualización: {date}",
   "@cardLastUpdated": {
     "description": "When the team last checked a facility's details. The date is always MM/DD/YYYY.",
@@ -456,5 +446,164 @@
   "cardAddressCopied": "Dirección copiada",
   "@cardAddressCopied": {
     "description": "Shown after a facility's address is copied."
+  },
+  "visitTitle": "Antes de ir",
+  "@visitTitle": {
+    "description": "Heading of the short lists on an opened facility."
+  },
+  "visitNotNeeded": "No necesitas",
+  "@visitNotNeeded": {
+    "description": "Heading over things a facility does not ask for: health insurance, a doctor's referral…"
+  },
+  "visitNeeded": "Necesitarás",
+  "@visitNeeded": {
+    "description": "Heading over things a facility asks for: an appointment, proof of address…"
+  },
+  "visitCost": "Costo",
+  "@visitCost": {
+    "description": "Heading over what a visit costs."
+  },
+  "visitGoodToKnow": "Información útil",
+  "@visitGoodToKnow": {
+    "description": "Heading over the listing's own notes, income limit and service area."
+  },
+  "visitAppointment": "Una cita",
+  "@visitAppointment": {
+    "description": "Under \"You'll need\"."
+  },
+  "visitAppointmentHint": "Pídela antes de ir",
+  "@visitAppointmentHint": {
+    "description": "Under \"An appointment\"."
+  },
+  "visitWalkIn": "Una cita. Puedes ir sin ella.",
+  "@visitWalkIn": {
+    "description": "Under \"You don't need\"."
+  },
+  "visitMedicaid": "Aceptan Medicaid",
+  "@visitMedicaid": {
+    "description": "Under \"Cost\", and on a result row."
+  },
+  "visitSlidingScaleHint": "Lo que pagas depende de tus ingresos",
+  "@visitSlidingScaleHint": {
+    "description": "Explains \"Sliding scale\"."
+  },
+  "visitNothingKnown": "Todavía no tenemos esta información.",
+  "@visitNothingKnown": {
+    "description": "Under \"Before you go\" when nothing is on file."
+  },
+  "visitNotSure": "¿No sabes si es para ti?",
+  "@visitNotSure": {
+    "description": "Leads into \"Call and ask\" or \"Check their website\"."
+  },
+  "visitCallAndAsk": "Llama y pregunta",
+  "@visitCallAndAsk": {
+    "description": "Link that calls the facility."
+  },
+  "visitCheckWebsite": "Consulta su sitio web",
+  "@visitCheckWebsite": {
+    "description": "Link shown in place of \"Call and ask\" for a facility with no phone."
+  },
+  "cardViewMoreDetails": "Ver más detalles",
+  "@cardViewMoreDetails": {
+    "description": "Opens the page with the address, hours, services and the rest."
+  },
+  "factFreeServices": "Servicios gratis",
+  "@factFreeServices": {
+    "description": "On a result row. Some services are free, not necessarily all."
+  },
+  "factNotConfirmed": "Sin confirmar: {facts}",
+  "@factNotConfirmed": {
+    "description": "On a result, the chosen filters its listing has no answer for: \"Not confirmed: Telehealth • Walk-ins\".",
+    "placeholders": {
+      "facts": {
+        "type": "String",
+        "example": "Telehealth"
+      }
+    }
+  },
+  "factServesImmigrants": "Atiende a inmigrantes",
+  "@factServesImmigrants": {
+    "description": "A fact about one facility; follows \"Not confirmed:\"."
+  },
+  "factServesOutsideArea": "Atiende a personas de fuera de su zona",
+  "@factServesOutsideArea": {
+    "description": "A fact about one facility; follows \"Not confirmed:\"."
+  },
+  "visitWhoFor": "Para quién es",
+  "@visitWhoFor": {
+    "description": "Label over a facility's own limits on whom it serves: \"60+\", \"Veterans only\"."
+  },
+  "factWalkIn": "Sin cita",
+  "@factWalkIn": {
+    "description": "On a result row: no appointment needed."
+  },
+  "factByAppointment": "Con cita",
+  "@factByAppointment": {
+    "description": "On a result row: an appointment is needed."
+  },
+  "statusOpen": "Abierto",
+  "@statusOpen": {
+    "description": "A facility that is open now."
+  },
+  "statusOpenAllDay": "Abierto las 24 horas",
+  "@statusOpenAllDay": {
+    "description": "A facility open around the clock today."
+  },
+  "statusClosed": "Cerrado",
+  "@statusClosed": {
+    "description": "A facility that is closed now, with no known next opening."
+  },
+  "factBringPapers": "{count, plural, =1{Lleva 1 documento} other{Lleva {count} documentos}}",
+  "@factBringPapers": {
+    "description": "On a result row: how many papers to bring.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceMiles": "{miles} mi",
+  "@distanceMiles": {
+    "description": "Distance from the person's location or ZIP code.",
+    "placeholders": {
+      "miles": {
+        "type": "String",
+        "example": "0.4"
+      }
+    }
+  },
+  "statusOpenUntil": "Abierto hasta: {time}",
+  "@statusOpenUntil": {
+    "description": "A facility that is open now, and when it closes.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "6 PM"
+      }
+    }
+  },
+  "statusOpens": "Abre: {time}",
+  "@statusOpens": {
+    "description": "A closed facility that opens later today.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 PM"
+      }
+    }
+  },
+  "statusOpensDay": "Abre {day}: {time}",
+  "@statusOpensDay": {
+    "description": "A closed facility, and the day and time it next opens.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tue"
+      },
+      "time": {
+        "type": "String",
+        "example": "9 AM"
+      }
+    }
   }
 }

@@ -850,6 +850,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterOnlyShowPlacesThat => 'Only show places that';
 
   @override
+  String get filterUnconfirmedHint =>
+      'Places we\'re not sure about still show, marked \"Not confirmed\".';
+
+  @override
   String get filterClose => 'Close filters';
 
   @override
@@ -969,11 +973,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardHoursUnknown => 'Unknown';
 
   @override
-  String cardPlaceAndCategory(String place, String category) {
-    return '$place • $category';
-  }
-
-  @override
   String cardLastUpdated(DateTime date) {
     final intl.DateFormat dateDateFormat =
         intl.DateFormat('MM/dd/yyyy', localeName);
@@ -987,4 +986,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardAddressCopied => 'Address copied';
+
+  @override
+  String get visitTitle => 'Before you go';
+
+  @override
+  String get visitNotNeeded => 'You don\'t need';
+
+  @override
+  String get visitNeeded => 'You\'ll need';
+
+  @override
+  String get visitCost => 'Cost';
+
+  @override
+  String get visitGoodToKnow => 'Good to know';
+
+  @override
+  String get visitAppointment => 'An appointment';
+
+  @override
+  String get visitAppointmentHint => 'Book one before you go';
+
+  @override
+  String get visitWalkIn => 'An appointment. You can walk in.';
+
+  @override
+  String get visitMedicaid => 'Medicaid accepted';
+
+  @override
+  String get visitSlidingScaleHint => 'What you pay depends on your income';
+
+  @override
+  String get visitNothingKnown => 'We don\'t have this information yet.';
+
+  @override
+  String get visitNotSure => 'Not sure if this is for you?';
+
+  @override
+  String get visitCallAndAsk => 'Call and ask';
+
+  @override
+  String get visitCheckWebsite => 'Check their website';
+
+  @override
+  String get cardViewMoreDetails => 'View more details';
+
+  @override
+  String get factFreeServices => 'Free services';
+
+  @override
+  String factNotConfirmed(String facts) {
+    return 'Not confirmed: $facts';
+  }
+
+  @override
+  String get factServesImmigrants => 'Serves immigrants';
+
+  @override
+  String get factServesOutsideArea => 'Serves people outside its area';
+
+  @override
+  String get visitWhoFor => 'Who it\'s for';
+
+  @override
+  String get factWalkIn => 'Walk in';
+
+  @override
+  String get factByAppointment => 'By appointment';
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get statusOpenAllDay => 'Open 24 hours';
+
+  @override
+  String get statusClosed => 'Closed';
+
+  @override
+  String factBringPapers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bring $count papers',
+      one: 'Bring 1 paper',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String distanceMiles(String miles) {
+    return '$miles mi';
+  }
+
+  @override
+  String statusOpenUntil(String time) {
+    return 'Open until $time';
+  }
+
+  @override
+  String statusOpens(String time) {
+    return 'Opens $time';
+  }
+
+  @override
+  String statusOpensDay(String day, String time) {
+    return 'Opens $day $time';
+  }
 }

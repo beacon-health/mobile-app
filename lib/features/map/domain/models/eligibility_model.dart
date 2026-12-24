@@ -65,7 +65,10 @@ class FacilityEligibility {
   /// residents only").
   final String? serviceArea;
 
+  /// Free text: the ages the facility serves ("60+", "Children only").
   final String? ageRestriction;
+
+  /// Free text: whom the facility is for ("Veterans only").
   final String? restrictedGroups;
   final String? operatingHours;
   final String? otherEligibilitySummary;
@@ -158,8 +161,8 @@ class FacilityEligibility {
       ),
       incomeLimit: _cleanSummary(data['income_limit'] as String?),
       serviceArea: _cleanSummary(data['service_area'] as String?),
-      ageRestriction: _nullIfN(data['age_restriction'] as String?),
-      restrictedGroups: _nullIfN(data['restricted_groups'] as String?),
+      ageRestriction: _cleanSummary(data['age_restriction'] as String?),
+      restrictedGroups: _cleanSummary(data['restricted_groups'] as String?),
       operatingHours: _nullIfN(data['operating_hours'] as String?),
       otherEligibilitySummary: _cleanSummary(
         data['other_eligibility_summary'] as String?,
