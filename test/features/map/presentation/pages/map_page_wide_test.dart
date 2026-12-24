@@ -1,4 +1,5 @@
 import 'package:beacon_app/core/services/accessibility_settings.dart';
+import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_chip.dart';
@@ -77,6 +78,28 @@ void main() {
       expect(rect.right, lessThanOrEqualTo(list.right));
     }
   });
+
+  for (final size in [phoneSize, wideSize]) {
+    testWidgets('without Google Maps the list still works (${size.width})',
+        (tester) async {
+      MapsAvailability.isMissing = true;
+      addTearDown(() => MapsAvailability.isMissing = false);
+      await resetAppState(tester);
+      await saveLocation(home);
+      await pumpAppShell(
+        tester,
+        repository: FakeFacilityRepository([near, mid]),
+        size: size,
+      );
+      await openTab(tester, 'Map');
+
+      expect(find.byType(GoogleMap), findsNothing);
+      expect(find.text("The map couldn't load"), findsOneWidget);
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      expect(find.text('Directions'), findsOneWidget);
+    });
+  }
 
   testWidgets('opening a row centers its pin, and closing it goes back',
       (tester) async {

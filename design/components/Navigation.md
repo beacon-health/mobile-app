@@ -12,3 +12,6 @@ Four tabs, always in this order: Home, Map, Profile, Settings.
   `--color-tertiary-text` label; its icon is `--color-tertiary-text` in light
   mode and `--color-on-secondary-container` in dark. The others are outlined
   icons in `--color-on-surface-variant`.
+- **Side tabs:** from 840px wide, the same four tabs stand down the left edge
+  instead, in the tab bar's colors, icons, and labels, with the rule on their
+  right.

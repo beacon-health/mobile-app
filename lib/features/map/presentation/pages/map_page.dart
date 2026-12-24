@@ -6,10 +6,12 @@ import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
+import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/window_size.dart';
+import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/facility_request_dialog.dart';
 import 'package:beacon_app/core/widgets/over_map.dart';
 import 'package:beacon_app/core/widgets/sign_in_prompt_dialog.dart';
@@ -1607,6 +1609,24 @@ class MapPageState extends State<MapPage>
   }
 
   Widget _buildMap() {
+    if (MapsAvailability.isMissing) {
+      final l10n = AppLocalizations.of(context)!;
+      return ColoredBox(
+        color: Theme.of(context).cardTheme.color ??
+            Theme.of(context).colorScheme.surface,
+        // Clear of the search bar and the list where they overlap the map.
+        child: Align(
+          alignment: _isWide ? Alignment.center : const Alignment(0, -0.2),
+          child: SingleChildScrollView(
+            child: EmptyState(
+              icon: Icons.map_outlined,
+              title: l10n.mapUnavailable,
+              message: l10n.mapUnavailableDetail,
+            ),
+          ),
+        ),
+      );
+    }
     // A dialog or sheet is open over the page, map included.
     final isCovered = !(ModalRoute.isCurrentOf(context) ?? true);
     return Stack(

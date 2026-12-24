@@ -24,6 +24,8 @@
   "mapRequestFacility": "Request a facility",
   "mapLoadFailed": "Failed to load facilities. Please try again.",
   "mapRetry": "Retry",
+  "mapUnavailable": "The map couldn't load",
+  "mapUnavailableDetail": "The list still works. If your browser blocks Google Maps, allow it and reload the page.",
   "mapBackToList": "Back to list",
   "placeLoadFailed": "Couldn't load this place",
   "placeNotFound": "This place isn't in Beacon",

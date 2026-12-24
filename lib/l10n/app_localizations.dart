@@ -244,6 +244,18 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get mapRetry;
 
+  /// No description provided for @mapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The map couldn\'t load'**
+  String get mapUnavailable;
+
+  /// No description provided for @mapUnavailableDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The list still works. If your browser blocks Google Maps, allow it and reload the page.'**
+  String get mapUnavailableDetail;
+
   /// No description provided for @mapBackToList.
   ///
   /// In en, this message translates to:

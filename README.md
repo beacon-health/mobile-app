@@ -11,12 +11,12 @@ new state goes live with a single SQL `insert` and no app release.
 
 | | |
 |---|---|
-| **Platform** | iOS (App Store) and Android (Google Play) |
+| **Platform** | iOS (App Store), Android (Google Play), and the web |
 | **Flutter / Dart** | 3.47.0 stable / 3.13.0 (SDK constraint `^3.6.0`) |
 | **Android toolchain** | Gradle 8.14.5 · AGP 8.11.1 · Kotlin 2.2.20 |
-| **Backend** | Supabase — Postgres + PostGIS, RLS, native Sign in with Apple and Google (iOS) / Google (Android) |
+| **Backend** | Supabase — Postgres + PostGIS, RLS, Sign in with Apple and Google (iOS, web) / Google (Android) |
 | **State management** | `provider` + `ChangeNotifier` singletons |
-| **Maps** | `google_maps_flutter` (Maps SDK for iOS and for Android — separate keys) |
+| **Maps** | `google_maps_flutter` (Maps SDK for iOS, for Android, and Maps JavaScript API — separate keys) |
 | **Languages** | English, Spanish, Chinese |
 | **Bundle ID** | `org.beaconhealth.app` |
 
@@ -25,15 +25,16 @@ new state goes live with a single SQL `insert` and no app release.
 ## Prerequisites
 
 - **Flutter 3.47.0** (stable channel) — check with `flutter --version`. Match
-  this exactly: all three workflows in `.github/workflows/` pin it, and a newer
-  analyzer will fail the build with no code change. Bump all three together.
+  this exactly: every workflow in `.github/workflows/` pins it, and a newer
+  analyzer will fail the build with no code change. Bump them all together.
 - **Xcode 27.1+**, so iPhone Duo gets the same full-screen layout as store
   builds, and CocoaPods (`brew install cocoapods`)
 - **JDK 17** and the Android SDK, for Android builds
 - Access to the **Supabase project** (URL + publishable anon key)
-- **Two Google Maps API keys** — one restricted to iOS + the Maps SDK for iOS,
-  one restricted to Android + the Maps SDK for Android. They are separate APIs;
-  a single key cannot serve both.
+- **A Google Maps API key per platform** — one restricted to iOS + the Maps SDK
+  for iOS, one to Android + the Maps SDK for Android, and one to the site's own
+  addresses + the Maps JavaScript API. They are separate APIs; a single key
+  cannot serve them all.
 
 > CocoaPods needs a UTF-8 locale. If `pod install` dies with
 > `Encoding::CompatibilityError` in `unicode_normalize`, your shell has `LANG`
@@ -104,12 +105,13 @@ lib/
   app.dart                     MaterialApp, providers, routing
   core/
     constants/                 Routes, legal URLs
+    navigation/                The router: every screen's address
     services/                  App-wide singletons (see "Key services")
     theme/                     Design tokens + AppTheme (see design/README.md)
-    utils/                     Formatting, ZIP → state lookup, coverage text
+    utils/                     Formatting, ZIP → state and ZIP → place lookups, coverage text
     widgets/                   Shared dialogs, sign-in button, gates
   features/
-    auth/                      Onboarding, login, ZIP entry, AuthGate
+    auth/                      Onboarding, login, ZIP entry
     home/                      Home page, quick actions, nav bar
     map/
       constants/               Map + filter + category constants
@@ -123,19 +125,38 @@ lib/
 test/                          Unit, widget, and golden tests mirroring lib/
   helpers/                     Fake map, fake data source, app-shell harness
 design/                        Brand book, component guidelines + generated token export
-tool/                          Repo scripts: golden adoption, Claude Design bundle
+tool/                          Repo scripts: golden adoption, Claude Design bundle, ZIP list
+web/                           The page the web version starts in, icons, manifest
 ```
 
 ### Architecture at a glance
 
-**Entry flow:** `AuthGate` → `LoginPage` (a language picker, then Apple and
-Google on iOS, Google on Android, or guest) → `LocationChoicePage` (GPS, or a ZIP on
+**Entry flow:** `/` → `LoginPage` (a language picker, then the platform's
+sign-in providers, or guest) → `LocationChoicePage` (GPS, or a ZIP on
 `ZipEntryPage`) → `EligibilityOnboardingPage` (signed in only; a guest skips
 it) → `MainNavBar`. The steps after
 sign-in share `OnboardingScaffold`, which draws the step count and the back
 button; each step is pushed over the one before it, so back returns there.
 Returning users go straight to `MainNavBar`; the `hasCompletedOnboarding`
 flag in `SharedPreferences` decides.
+
+**Every screen has an address, and `app_router.dart` is where they meet.** The
+addresses are in `AppRoutes`; pages move with `context.go` and `context.push`,
+and `redirectFor` decides who may open what: `/` sends people to the right
+first screen, and an address inside the app sends someone who hasn't finished
+onboarding to the start. `/place/<id>` is open to anyone, so a facility can be
+shared; the map hands `PlacePage` the facility it already has, and a link or a
+reload looks it up. The four tabs share one page, which is how they keep their
+state while the address changes. Phones follow the same router but don't open
+web links.
+
+**One wide layout.** From `wideWindowWidth` up — a laptop browser, or a folding
+phone opened and turned sideways — the tabs move to the side (`MainNavBar`) and
+the list stands beside the map (`MapPage`) instead of rising over it; a tapped
+pin's card takes the list's place. The width is asked on every build, and the
+map stays the same widget in both layouts, so resizing or unfolding keeps the
+camera and whatever is open. Every other page keeps its content to a readable
+width with `ContentWidth`.
 
 **Guest mode is a first-class state.** `GuestModeService.isGuest` is derived
 from the Supabase session. Guests can browse, search, and get directions;
@@ -151,6 +172,14 @@ a sign-in prompt is a far better experience than a silent failure.
 ZIP gate in `ZipCodeService.setZipCode` and the `CoverageNotice` text both come
 from it, so never hardcode a state name or a list of states. A ZIP's state
 comes from its three-digit prefix (`ZipState`), which needs no network.
+
+**ZIP codes are placed on the device.** `assets/zip_locations.bin` holds the
+middle of every ZIP the Census Bureau draws an area for (`ZipLocations`), so a
+lookup works offline and tells no one where the person lives. PO box ZIPs have
+no area: phones ask their own geocoder about those, and a browser, which has
+none, suggests a street-address ZIP nearby. To refresh the list, download the
+year's ZCTA Gazetteer file from census.gov and run
+`dart run tool/build_zip_locations.dart <file>`.
 
 **Facility queries are server-side and bounded.** `SupabaseFacilityService`
 calls the PostGIS `facilities_near` RPC with a lat/lng + radius, capped at 250
@@ -256,7 +285,7 @@ unknown rather than closed, and the row then says nothing about hours.
 hand.** `MainNavBar` wraps the shell in a `PopScope`: back first asks
 `MapPageState.handleBack()` to close the innermost thing open on the map
 (facility card, expanded row, raised list, search text — the order lives in
-`mapBackTarget`), then returns to Home, and only leaves the app from Home.
+`mapBackTarget`; beside the map, the list is never "raised"), then returns to Home, and only leaves the app from Home.
 Dialogs, sheets, and pushed pages are routes and pop on their own. Anything new
 that opens over a tab without being a route must be added to that chain.
 
@@ -271,6 +300,7 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 | `CoverageService` | Which states are live, from `launched_states`; drives the ZIP gate and coverage notice |
 | `AppleSignInService` | Native Sign in with Apple (iOS) → `signInWithIdToken` |
 | `GoogleSignInService` | Native Sign in with Google (Android: Credential Manager; iOS: Google's sign-in sheet) → `signInWithIdToken` |
+| `WebSignInService` | Sign-in on the web: off to the provider's own page through Supabase, and back at `/signed-in` |
 | `ZipCodeService` | ZIP ↔ coordinates (covered ZIPs only), GPS toggle, onboarding flag; tells an unknown ZIP from a lookup that got no answer |
 | `EligibilityPreferencesService` | What the person can provide (income, address, insurance, referral, Medicaid) and whether it filters the map; account-only: guests aren't asked and are never filtered by it |
 | `AccessibilitySettings` | Beacon's own accessibility options (open Map as a list, larger pins); device-only |
@@ -301,7 +331,8 @@ the first pin, because signing in or out replaces the whole shell mid-loop.
 
 **Sign-in providers by platform:** Sign in with Apple, then Sign in with
 Google on iOS (Apple first, the option the App Store asks to see beside any
-other); Sign in with Google alone on Android. `nativeSignInProvidersFor` is the
+other); Sign in with Google alone on Android; Google, then Apple, on the web.
+`nativeSignInProvidersFor` is the
 only place the rule lives (unit-tested), and every sign-in surface uses
 `NativeSignInButtons`. Supabase links an Apple and a Google sign-in with the
 same verified email into one account; someone who chose Apple's "Hide My
@@ -326,6 +357,34 @@ app's URL scheme must also be declared natively — `<queries>` in
 `AndroidManifest.xml`, `LSApplicationQueriesSchemes` in `Info.plist` — or the OS
 reports it as not installed; `test/core/config/platform_config_test.dart`
 checks the two stay in step.
+
+### The web version
+
+```bash
+flutter build web --release --dart-define-from-file=config/dart_defines.json
+```
+
+The build in `build/web` is plain files that any host can serve. The host must
+answer a path it has no file for with `index.html`, since `/map` and
+`/place/<id>` exist only inside the app. For a site in a folder, add
+`--base-href /folder/`.
+
+What differs in a browser:
+
+- **Everything in the build is public**, dart-defines included. Only the
+  publishable Supabase key, the web client ID, and `GOOGLE_MAPS_WEB_KEY` belong
+  there; the Maps key is protected by the addresses Google accepts it from.
+- **The map is a page element of its own** and takes the clicks meant for
+  anything drawn over it. Wrap whatever sits on a map in `OverMap`.
+- **Google Maps arrives as a separate script** (`loadMapsScript`). If it is
+  blocked, `MapsAvailability.isMissing` is set and the list works without it.
+- **Browser-only code** sits behind `core/services/browser.dart`, which gives
+  phones a stand-in; importing `package:web` anywhere else breaks their build.
+- **Sign-in leaves the page** and returns to `<site>/signed-in`. Each address
+  the site runs at needs that URL under Redirect URLs in Supabase (Auth → URL
+  Configuration). Google also needs Supabase's callback URL on the **Web**
+  OAuth client, and Apple needs a Services ID with that callback plus a client
+  secret, which expires every six months and must be renewed in Supabase.
 
 ---
 
@@ -529,9 +588,10 @@ that depends on how a store build is signed (see "Releasing").
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `.github/workflows/ci.yml` | push / PR to `main` | format check, `flutter analyze --fatal-infos`, `flutter test`, a debug Android build, and a check that the build requests only the permissions in `android/permissions.txt`; uploads a `golden-failures` artifact when a golden test fails |
+| `.github/workflows/ci.yml` | push / PR to `main` | format check, `flutter analyze --fatal-infos`, `flutter test`, a debug Android build, a web build, and a check that the Android build requests only the permissions in `android/permissions.txt`; uploads a `golden-failures` artifact when a golden test fails |
 | `.github/workflows/ios-build.yml` | push to `main` (docs ignored), or manual | builds and uploads to TestFlight via Fastlane |
 | `.github/workflows/android-build.yml` | push to `main` (docs ignored), or manual | builds a signed AAB and uploads to the Play internal track via Fastlane |
+| `.github/workflows/web-preview.yml` | manual only | builds the web version and publishes it to GitHub Pages for testing, hidden from search engines; Pages must be on, with GitHub Actions as its source |
 
 - **PR CI never builds iOS.** Changes that touch native iOS code (plugin
   bumps, the Podfile, Xcode settings) need a local
@@ -601,6 +661,7 @@ Required GitHub secrets:
 | `GOOGLE_WEB_CLIENT_ID` | both (Sign in with Google) |
 | `GOOGLE_MAPS_API_KEY`, `GOOGLE_IOS_CLIENT_ID` | iOS |
 | `GOOGLE_MAPS_API_KEY_ANDROID` | Android |
+| `GOOGLE_MAPS_WEB_KEY` | Web preview |
 | `APP_STORE_CONNECT_API_KEY_ID`, `..._ISSUER_ID`, `..._CONTENT` | iOS / TestFlight |
 | `IOS_DISTRIBUTION_CERT_P12_BASE64`, `IOS_DISTRIBUTION_CERT_PASSWORD` | iOS signing (the one distribution certificate) |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Android signing |
@@ -675,9 +736,14 @@ means an RLS policy is missing its `with check` clause.
 `launched_states`, or you're outside the fixed 5-mile radius. A ZIP in a
 launched state (e.g. `60613`) is the reliable test case.
 
-**A facility field is always empty in the map list but shows for favorites.**
-The `facilities_near` RPC isn't returning that column; the view is. Both must
-expose it.
+**A facility field is always empty in the map list but shows for favorites**,
+or the other way round. Either the `facilities_near` RPC or the view isn't
+returning that column, or the two return it in different shapes, which
+`Facility.fromSupabase` must accept: `contact_phones` is a list from the RPC
+and a bare number from the view.
+
+**The web map says "This page can't load Google Maps correctly."** The build
+has no `GOOGLE_MAPS_WEB_KEY`, or the key doesn't allow the address you're on.
 
 **The Play upload step fails.** The message from Google says which piece is
 missing:

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
+import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
@@ -344,23 +345,29 @@ class _HomePageState extends State<HomePage>
             children: [
               Positioned.fill(
                 child: IgnorePointer(
-                  child: RepaintBoundary(
-                    child: GoogleMap(
-                      onMapCreated: _onMapCreated,
-                      style: _mapStyle,
-                      initialCameraPosition: CameraPosition(
-                        target: _currentLocation,
-                        zoom: MapConstants.homeCutoutZoom,
-                      ),
-                      markers: _markers,
-                      myLocationEnabled: _locationGranted && _gpsMode,
-                      myLocationButtonEnabled: false,
-                      zoomControlsEnabled: false,
-                      mapToolbarEnabled: false,
-                      compassEnabled: false,
-                      minMaxZoomPreference: const MinMaxZoomPreference(12, 18),
-                    ),
-                  ),
+                  child: MapsAvailability.isMissing
+                      ? ColoredBox(
+                          color: theme.cardTheme.color ??
+                              theme.colorScheme.surface,
+                        )
+                      : RepaintBoundary(
+                          child: GoogleMap(
+                            onMapCreated: _onMapCreated,
+                            style: _mapStyle,
+                            initialCameraPosition: CameraPosition(
+                              target: _currentLocation,
+                              zoom: MapConstants.homeCutoutZoom,
+                            ),
+                            markers: _markers,
+                            myLocationEnabled: _locationGranted && _gpsMode,
+                            myLocationButtonEnabled: false,
+                            zoomControlsEnabled: false,
+                            mapToolbarEnabled: false,
+                            compassEnabled: false,
+                            minMaxZoomPreference:
+                                const MinMaxZoomPreference(12, 18),
+                          ),
+                        ),
                 ),
               ),
               const Positioned.fill(child: OverMap.shield()),

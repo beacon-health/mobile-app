@@ -6,6 +6,7 @@ import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
+import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
@@ -91,6 +92,7 @@ Future<void> _loadMaps() async {
   try {
     await loadMapsScript(languageCode: LocaleProvider().locale.languageCode);
   } catch (e, stackTrace) {
+    MapsAvailability.isMissing = true;
     ErrorReporter.instance.report(e, stackTrace, context: 'main._loadMaps');
   }
 }

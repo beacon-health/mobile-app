@@ -1,6 +1,6 @@
 # Beacon — working agreements for agents
 
-Flutter app (iOS + Android) for finding free and low-cost healthcare and social
+Flutter app (iOS, Android, web) for finding free and low-cost healthcare and social
 services. This file loads into every Claude Code session, so it holds **rules
 and traps only**. Facts and procedures have one home each — read the relevant
 section before working in that area:
@@ -41,8 +41,8 @@ flutter test
 
 - PR CI never builds iOS. For native iOS changes (plugin bumps, Podfile, Xcode
   settings), also run `flutter build ios --release --no-codesign`.
-- Flutter is pinned to 3.47.0 in all three workflows; bump them together and
-  match locally.
+- Flutter is pinned to 3.47.0 in every workflow; bump them together and match
+  locally.
 - **A dependency bump can add Android permissions**, and Play can refuse the
   upload over them. CI runs `tool/check_android_permissions.sh` after the
   debug build. When it fails, add the permission to `android/permissions.txt`
@@ -50,7 +50,9 @@ flutter test
   `tools:node="remove"` (README → CI/CD).
 - Changed a screen, navigation, or the map? Run it on an iOS simulator **and**
   an Android emulator, and press Android's back button from wherever you
-  changed. Tests can't see what only a device shows.
+  changed. Tests can't see what only a device shows. Check it in a browser too,
+  narrow and wide: anything drawn over the map needs `OverMap` to be clickable
+  there (README → The web version).
 
 ## Running
 
@@ -63,7 +65,7 @@ flutter test
 
 | File | Holds |
 |---|---|
-| `config/dart_defines.json` | Supabase URL + anon key, Sentry DSN, Google Web client ID |
+| `config/dart_defines.json` | Supabase URL + anon key, Sentry DSN, Google Web client ID, Google Maps web key |
 | `ios/Flutter/Secrets.xcconfig` | Google Maps iOS key, Google iOS OAuth client ID |
 | `sentry.properties` | Sentry auth token |
 | `android/local.properties` | Google Maps Android key |
@@ -97,7 +99,13 @@ commands, or make text edits with the file tools instead of the shell.
   (README → Architecture).
 - **Never hardcode a state or a list of states.** Coverage comes from
   `CoverageService`, which follows `launched_states`.
-- **Tabs and map overlays are not routes**, so Android's back button doesn't
+- **Every screen has an address**: add it to `AppRoutes` and `app_router.dart`,
+  and move with `context.go` / `context.push`, never a bare `MaterialPageRoute`
+  (README → Architecture).
+- **The map page has two layouts.** From `wideWindowWidth` up the list stands
+  beside the map; test a map change in both (`map_page_wide_test.dart`). Other
+  pages limit their content with `ContentWidth`.
+- **Map overlays are not routes, and the tabs share one**, so Android's back button doesn't
   close them on its own. Anything new that opens over a tab without being a
   route joins the chain in `MapPageState.handleBack()` / `mapBackTarget`, with
   a `pressBack` test (README → Architecture).
@@ -106,7 +114,7 @@ commands, or make text edits with the file tools instead of the shell.
   access to" answers hide, and `EligibilityChecklist` for how the question is
   worded.
 - Which sign-in providers a platform offers (Apple then Google on iOS,
-  Google on Android) lives only in `nativeSignInProvidersFor`, and every
+  Google on Android, Google then Apple on the web) lives only in `nativeSignInProvidersFor`, and every
   sign-in surface uses `NativeSignInButtons`.
 - Anything else that differs by platform goes in a function that takes the
   platform (as `MapLauncherService.appsFor` does) so both sides are tested. If

@@ -86,6 +86,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapRetry => 'Reintentar';
 
   @override
+  String get mapUnavailable => 'No se pudo cargar el mapa';
+
+  @override
+  String get mapUnavailableDetail =>
+      'La lista sigue funcionando. Si tu navegador bloquea Google Maps, permítelo y vuelve a cargar la página.';
+
+  @override
   String get mapBackToList => 'Volver a la lista';
 
   @override

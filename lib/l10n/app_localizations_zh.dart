@@ -81,6 +81,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mapRetry => '重试';
 
   @override
+  String get mapUnavailable => '无法加载地图';
+
+  @override
+  String get mapUnavailableDetail => '列表仍可使用。如果浏览器屏蔽了 Google 地图，请允许后重新加载页面。';
+
+  @override
   String get mapBackToList => '返回列表';
 
   @override
