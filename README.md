@@ -158,6 +158,23 @@ map stays the same widget in both layouts, so resizing or unfolding keeps the
 camera and whatever is open. Every other page keeps its content to a readable
 width with `ContentWidth`.
 
+**Folding phones.** Flutter doesn't report an iPhone Duo's fold or its strip (the
+column iOS keeps free beside the camera and clock), so `FoldBridge` from
+`duo_kit`, above the app in `main.dart`, does; on Android, Flutter reports the
+fold itself. Layouts read `FoldGeometry.of(context)`:
+
+- `MainNavBar` puts the tabs in the strip when there is one, below the clock.
+- Half open, `MapPage` keeps the list on one side of the fold and the map on the
+  other: side by side like a book, map above list like a laptop.
+- Flutter keeps dialogs and sheets on one side of the fold. A new sheet passes
+  `anchorPoint: FoldAnchor.controls.resolvePoint(context)`, to open in the half
+  that lies flat.
+
+Beacon stays upright on every phone except an open iPhone Duo, which may turn.
+iOS decides that in `AppDelegate.swift`, by the size of the screen Beacon is on,
+and Android in `main.dart`. `Info.plist` must not set `UIRequiresFullScreen`:
+iOS then hides the fold from the app.
+
 **Guest mode is a first-class state.** `GuestModeService.isGuest` is derived
 from the Supabase session. Guests can browse, search, and get directions;
 Favorites, the preference filters, ratings, and requests are gated by checking `isGuest` and calling

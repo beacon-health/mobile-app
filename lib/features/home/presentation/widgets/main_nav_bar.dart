@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show DisplayFeature;
+
 import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/window_size.dart';
@@ -8,6 +11,7 @@ import 'package:beacon_app/features/map/presentation/pages/map_page.dart';
 import 'package:beacon_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:beacon_app/features/settings/presentation/pages/settings_page.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
+import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,41 +103,76 @@ class _MainNavBarState extends State<MainNavBar> {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final isWide = isWideWindow(context);
+    final strip = FoldGeometry.of(context).strip;
+    final isRailRight = strip?.side == FoldStripSide.right;
+    final isRailLeft = !isRailRight && (strip != null || isWideWindow(context));
+    final hasRail = isRailLeft || isRailRight;
     return Scaffold(
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Always two children, so the pages keep their place (and the map
-          // its state) when the window widens or a phone unfolds.
-          if (isWide) _buildRail(context) else const SizedBox.shrink(),
+          // The key keeps the pages, and the map in them, as they are when the
+          // tabs move from one side to another.
+          if (isRailLeft) _buildRail(context, strip) else const SizedBox(),
           Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeLeft: isWide,
-              child: PageStorage(
-                bucket: _bucket,
-                child: IndexedStack(
-                  index: widget.selectedTab,
-                  children: [
-                    HomePage(
-                      key: const PageStorageKey('home_page'),
-                      onNavigateToMap: _handleNavigateToMap,
-                    ),
-                    if (_isMapBuilt)
-                      _MapPageWrapper(key: _mapPageKey)
-                    else
-                      const SizedBox.shrink(),
-                    const ProfilePage(),
-                    const SettingsPage(),
-                  ],
-                ),
-              ),
+            key: const ValueKey('pages'),
+            child: _buildPages(
+              context,
+              hasRailLeft: isRailLeft,
+              hasRailRight: isRailRight,
             ),
           ),
+          if (isRailRight) _buildRail(context, strip) else const SizedBox(),
         ],
       ),
-      bottomNavigationBar: isWide ? null : _buildBar(context),
+      bottomNavigationBar: hasRail ? null : _buildBar(context),
+    );
+  }
+
+  /// The four pages, told only about the insets and the fold they can reach.
+  Widget _buildPages(
+    BuildContext context, {
+    required bool hasRailLeft,
+    required bool hasRailRight,
+  }) {
+    final window = MediaQuery.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final left = hasRailLeft ? window.size.width - constraints.maxWidth : 0;
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .removePadding(removeLeft: hasRailLeft, removeRight: hasRailRight)
+              .copyWith(
+            // Measured from the pages' own left edge, not the window's.
+            displayFeatures: [
+              for (final feature in window.displayFeatures)
+                DisplayFeature(
+                  bounds: feature.bounds.translate(-left.toDouble(), 0),
+                  type: feature.type,
+                  state: feature.state,
+                ),
+            ],
+          ),
+          child: PageStorage(
+            bucket: _bucket,
+            child: IndexedStack(
+              index: widget.selectedTab,
+              children: [
+                HomePage(
+                  key: const PageStorageKey('home_page'),
+                  onNavigateToMap: _handleNavigateToMap,
+                ),
+                if (_isMapBuilt)
+                  _MapPageWrapper(key: _mapPageKey)
+                else
+                  const SizedBox.shrink(),
+                const ProfilePage(),
+                const SettingsPage(),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -188,39 +227,53 @@ class _MainNavBarState extends State<MainNavBar> {
         ),
       );
 
-  /// The same tabs down the side of a wide window, in the bar's own style.
-  Widget _buildRail(BuildContext context) {
+  /// The same tabs down the side of a wide window, in the bar's own style. An
+  /// iPhone Duo keeps a [strip] free for them, under its camera and clock.
+  Widget _buildRail(BuildContext context, FoldStrip? strip) {
+    final insets = MediaQuery.paddingOf(context);
+    final padding = strip == null
+        ? insets
+        : EdgeInsets.only(
+            top: strip.topClearance,
+            bottom: math.max(strip.bottomClearance, insets.bottom),
+          );
+    final edge =
+        BorderSide(color: Theme.of(context).colorScheme.outlineVariant);
     final bar = NavigationBarTheme.of(context);
     const selected = {WidgetState.selected};
     const unselected = <WidgetState>{};
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: BorderDirectional(
-          end: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
+        border: strip?.side == FoldStripSide.right
+            ? Border(left: edge)
+            : Border(right: edge),
       ),
-      child: NavigationRail(
-        // A phone browser on its side is wide but short.
-        scrollable: true,
-        labelType: NavigationRailLabelType.all,
-        backgroundColor: bar.backgroundColor,
-        indicatorColor: bar.indicatorColor,
-        selectedIconTheme: bar.iconTheme?.resolve(selected),
-        unselectedIconTheme: bar.iconTheme?.resolve(unselected),
-        selectedLabelTextStyle: bar.labelTextStyle?.resolve(selected),
-        unselectedLabelTextStyle: bar.labelTextStyle?.resolve(unselected),
-        selectedIndex: widget.selectedTab,
-        onDestinationSelected: _openTab,
-        destinations: [
-          for (final tab in _tabs(context))
-            NavigationRailDestination(
-              icon: Icon(tab.icon),
-              selectedIcon: Icon(tab.selectedIcon),
-              label: Text(tab.label),
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            ),
-        ],
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(padding: padding),
+        child: NavigationRail(
+          minWidth: strip?.width,
+          // A phone browser on its side is wide but short.
+          scrollable: true,
+          labelType: NavigationRailLabelType.all,
+          backgroundColor: bar.backgroundColor,
+          indicatorColor: bar.indicatorColor,
+          selectedIconTheme: bar.iconTheme?.resolve(selected),
+          unselectedIconTheme: bar.iconTheme?.resolve(unselected),
+          selectedLabelTextStyle: bar.labelTextStyle?.resolve(selected),
+          unselectedLabelTextStyle: bar.labelTextStyle?.resolve(unselected),
+          selectedIndex: widget.selectedTab,
+          onDestinationSelected: _openTab,
+          destinations: [
+            for (final tab in _tabs(context))
+              NavigationRailDestination(
+                icon: Icon(tab.icon),
+                selectedIcon: Icon(tab.selectedIcon),
+                label: Text(tab.label),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              ),
+          ],
+        ),
       ),
     );
   }
