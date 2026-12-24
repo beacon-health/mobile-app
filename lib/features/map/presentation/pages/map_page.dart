@@ -37,6 +37,7 @@ import 'package:beacon_app/features/map/presentation/widgets/search/facility_sea
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/map/utils/map_geometry.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
+import 'package:duo_kit/duo_kit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -209,9 +210,13 @@ class MapPageState extends State<MapPage>
   /// with [_focusCamera].
   bool _focusInFlight = false;
 
-  /// Whether the list stands beside the map instead of rising over it, as of
-  /// the last build. See [isWideWindow].
-  bool _isWide = false;
+  /// Whether the list has a place of its own instead of rising over the map,
+  /// as of the last build: beside the map in a wide window, or across the fold
+  /// of a phone that is half open.
+  bool _isSplit = false;
+
+  /// That place is under the map: the phone is half open like a laptop.
+  bool _isListBelow = false;
 
   /// Size of the map itself, in logical pixels.
   Size _mapSize = Size.zero;
@@ -791,7 +796,7 @@ class MapPageState extends State<MapPage>
   /// Bottom edge of the search bar and filter chips, measured from the top of
   /// the map.
   double _chromeBottom() {
-    if (_isWide) return 0;
+    if (_isSplit && !_isListBelow) return 0;
     final chrome = _chromeKey.currentContext?.findRenderObject();
     final map = context.findRenderObject();
     if (chrome is! RenderBox || map is! RenderBox || !chrome.hasSize) {
@@ -803,7 +808,7 @@ class MapPageState extends State<MapPage>
   }
 
   /// How much of the map the list covers; nothing, when it stands beside it.
-  double _listPanelHeight() => _isWide
+  double _listPanelHeight() => _isSplit
       ? 0
       : FacilityListPanel.heightFor(
           MediaQuery.of(context),
@@ -813,7 +818,7 @@ class MapPageState extends State<MapPage>
         );
 
   /// How much of the map the facility sheet covers at its default size.
-  double _singleCardSheetHeight() => _isWide
+  double _singleCardSheetHeight() => _isSplit
       ? 0
       : MediaQuery.of(context).size.height *
           MapConstants.singleCardDefaultHeightRatio;
@@ -1082,7 +1087,7 @@ class MapPageState extends State<MapPage>
   void _onMapTap(LatLng position) {
     if (_showSingleFacility) {
       _dismissSingleFacilityAnimated(showPanel: false);
-    } else if (_isPanelOpen && !_isWide) {
+    } else if (_isPanelOpen && !_isSplit) {
       setState(() {
         _isPanelOpen = false;
         _isFullyExpanded = false;
@@ -1095,7 +1100,7 @@ class MapPageState extends State<MapPage>
   /// (swipe-down handle, map tap, back) so the collapse is smooth.
   void _dismissSingleFacilityAnimated({bool showPanel = false}) {
     if (!_showSingleFacility || _cardDismissing) return;
-    if (_isWide) {
+    if (_isSplit) {
       // It gives its place back to the list; nothing slides away.
       _dismissSingleFacilityView();
       return;
@@ -1232,7 +1237,7 @@ class MapPageState extends State<MapPage>
       cardOpen: _showSingleFacility,
       rowExpanded: _expandedFacilityId != null,
       hasSearchText: _searchController.text.isNotEmpty,
-      panelFullyExpanded: _isFullyExpanded && !_isWide,
+      panelFullyExpanded: _isFullyExpanded && !_isSplit,
     )) {
       case MapBackTarget.facilityCard:
         _dismissSingleFacilityAnimated(showPanel: true);
@@ -1254,7 +1259,7 @@ class MapPageState extends State<MapPage>
     // At large text sizes the chips would stack up and crowd out the list.
     final hasRoom = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     return FilterBar(
-      wraps: _isWide && hasRoom,
+      wraps: _isSplit && !_isListBelow && hasRoom,
       selectedCategories: _facilities.categories,
       selectedPreferenceRequirements: _facilities.preferences,
       showFavoritesOnly: _facilities.favoritesOnly && !isGuest,
@@ -1361,6 +1366,7 @@ class MapPageState extends State<MapPage>
     final isGuest = context.read<GuestModeService>().isGuest;
     final result = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
+      anchorPoint: FoldAnchor.controls.resolvePoint(context),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => FilterModal(
@@ -1450,7 +1456,7 @@ class MapPageState extends State<MapPage>
       _isSearchActive = false;
       // At its default height the list has no room for "Before you go". Beside
       // the map it always does.
-      if (!_isWide) {
+      if (!_isSplit) {
         _raisedForRow = !_isFullyExpanded;
         _isPanelOpen = true;
         _isFullyExpanded = true;
@@ -1532,25 +1538,32 @@ class MapPageState extends State<MapPage>
     // Rebuild on sign-in and sign-out: the locked chips depend on it.
     context.watch<GuestModeService>();
 
-    _isWide = isWideWindow(context);
-
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final paneWidth = _isWide
-              ? math.min(_sidePaneWidth, constraints.maxWidth / 2)
-              : 0.0;
-          _mapSize = Size(
-            constraints.maxWidth - paneWidth,
-            constraints.maxHeight,
-          );
+          final fold = FoldGeometry.of(context).division;
+          _isListBelow = fold?.axis == Axis.horizontal;
+          _isSplit = fold != null || isWideWindow(context);
+          final paneWidth = !_isSplit || _isListBelow
+              ? 0.0
+              : fold?.bounds.left ??
+                  math.min(_sidePaneWidth, constraints.maxWidth / 2);
+          final mapHeight =
+              _isListBelow ? fold!.bounds.top : constraints.maxHeight;
+          _mapSize = Size(constraints.maxWidth - paneWidth, mapHeight);
           return Stack(
             children: [
               // First in both layouts, so the map itself survives a change of
               // width.
-              Positioned.fill(left: paneWidth, child: _buildMap()),
-              if (_isWide) ...[
+              Positioned(
+                top: 0,
+                left: paneWidth,
+                right: 0,
+                height: mapHeight,
+                child: _buildMap(),
+              ),
+              if (_isSplit && !_isListBelow) ...[
                 Positioned(
                   top: 0,
                   left: paneWidth,
@@ -1562,7 +1575,14 @@ class MapPageState extends State<MapPage>
                   bottom: 0,
                   left: 0,
                   width: paneWidth,
-                  child: _buildSidePane(),
+                  child: _buildPane(
+                    header: [
+                      const SizedBox(height: AppSpacing.xs),
+                      _buildSearchBar(),
+                      const SizedBox(height: AppSpacing.xs),
+                      _buildFilterBar(),
+                    ],
+                  ),
                 ),
               ] else ...[
                 Positioned(
@@ -1581,18 +1601,30 @@ class MapPageState extends State<MapPage>
                     ),
                   ),
                 ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: OverMap(
-                    child: _isKeyboardVisible
-                        ? const SizedBox.shrink()
-                        : _showSingleFacility
-                            ? _buildSingleFacilityCard()
-                            : _buildList(),
+                if (_isListBelow)
+                  Positioned(
+                    top: mapHeight,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    // Nothing to read or tap on the fold itself.
+                    child: _buildPane(
+                      header: [SizedBox(height: fold!.bounds.height)],
+                    ),
+                  )
+                else
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: OverMap(
+                      child: _isKeyboardVisible
+                          ? const SizedBox.shrink()
+                          : _showSingleFacility
+                              ? _buildSingleFacilityCard()
+                              : _buildList(),
+                    ),
                   ),
-                ),
               ],
             ],
           );
@@ -1609,7 +1641,7 @@ class MapPageState extends State<MapPage>
             Theme.of(context).colorScheme.surface,
         // Clear of the search bar and the list where they overlap the map.
         child: Align(
-          alignment: _isWide ? Alignment.center : const Alignment(0, -0.2),
+          alignment: _isSplit ? Alignment.center : const Alignment(0, -0.2),
           child: SingleChildScrollView(
             child: EmptyState(
               icon: Icons.map_outlined,
@@ -1678,14 +1710,14 @@ class MapPageState extends State<MapPage>
 
   Widget _buildList() {
     return FacilityListPanel(
-      isSidePane: _isWide,
+      isSidePane: _isSplit,
       facilities: _listFacilities,
       totalMatches: _facilities.filtered.length,
       isShowingSearchResults: _searchController.text.trim().isNotEmpty,
       scrollController: _scrollController,
       isLoading: _facilities.isLoading,
-      isPanelOpen: _isWide || _isPanelOpen,
-      isFullyExpanded: _isWide || _isFullyExpanded,
+      isPanelOpen: _isSplit || _isPanelOpen,
+      isFullyExpanded: _isSplit || _isFullyExpanded,
       isSearchActive: _isSearchActive,
       expandedFacilityId: _expandedFacilityId,
       onToggleFacilityExpansion: _toggleFacilityExpansion,
@@ -1696,7 +1728,7 @@ class MapPageState extends State<MapPage>
       onViewDetails: _openDetails,
       origin: FacilityActionsService.distanceOrigin,
       preferences: _facilities.preferences,
-      onPanelStateChange: _isWide
+      onPanelStateChange: _isSplit
           ? null
           : (isPanelOpen, isFullyExpanded) {
               setState(() {
@@ -1711,22 +1743,20 @@ class MapPageState extends State<MapPage>
   /// Width of the list beside the map.
   static const double _sidePaneWidth = 400;
 
-  /// Search, filters, and the list, down the side of a wide window. A tapped
-  /// pin's card takes the list's place until it is closed.
-  Widget _buildSidePane() {
+  /// The list in a place of its own, under [header]. A tapped pin's card takes
+  /// the list's place until it is closed.
+  Widget _buildPane({required List<Widget> header}) {
     final facility = _showSingleFacility ? _selectedFacility : null;
     return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
+        top: !_isListBelow,
         right: false,
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: AppSpacing.xs),
-            _buildSearchBar(),
-            const SizedBox(height: AppSpacing.xs),
-            _buildFilterBar(),
+            ...header,
             Expanded(
               child: facility == null
                   ? _buildList()

@@ -24,6 +24,21 @@ import os
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
+  // Beacon stays upright, except on the inner screen of an open iPhone Duo.
+  // Info.plist lists portrait alone, so every phone launches upright too.
+  override func application(
+    _ application: UIApplication,
+    supportedInterfaceOrientationsFor window: UIWindow?
+  ) -> UIInterfaceOrientationMask {
+    guard let screen = window?.windowScene?.screen else { return .portrait }
+    let shortSide = min(screen.bounds.width, screen.bounds.height)
+    return shortSide >= Self.innerScreenShortSide ? .all : .portrait
+  }
+
+  /// In points. The Duo's inner screen is 669 across; the widest other iPhone,
+  /// and the Duo's own cover, are under 500.
+  private static let innerScreenShortSide: CGFloat = 600
+
   // UIScene lifecycle: the scene's storyboard creates the Flutter engine
   // implicitly, and plugins register here once it exists.
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {

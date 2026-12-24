@@ -15,3 +15,6 @@ Four tabs, always in this order: Home, Map, Profile, Settings.
 - **Side tabs:** from 840px wide, the same four tabs stand down the left edge
   instead, in the tab bar's colors, icons, and labels, with the rule on their
   right.
+- **iPhone Duo:** closed, or open and sideways, the side tabs fill the 84px strip
+  iOS keeps free on the right, below the camera and clock, with the rule on
+  their left. Open and upright, the tab bar runs along the bottom.

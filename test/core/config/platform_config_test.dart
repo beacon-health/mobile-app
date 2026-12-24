@@ -121,6 +121,23 @@ void main() {
       expect(infoPlist, contains('<string>FlutterSceneDelegate</string>'));
     });
 
+    test('stays upright, except on an open iPhone Duo', () {
+      // Info.plist keeps every phone upright at launch, and AppDelegate lets
+      // the Duo's inner screen turn. Requiring the full screen would hide the
+      // fold and the strip from the app.
+      expect(
+        RegExp('<string>(.*?)</string>')
+            .allMatches(plistArray('UISupportedInterfaceOrientations'))
+            .map((m) => m.group(1)),
+        ['UIInterfaceOrientationPortrait'],
+      );
+      expect(infoPlist, isNot(contains('UIRequiresFullScreen')));
+      expect(
+        File('ios/Runner/AppDelegate.swift').readAsStringSync(),
+        contains('supportedInterfaceOrientationsFor window'),
+      );
+    });
+
     test('explains why it wants location', () {
       expect(
         infoPlist,

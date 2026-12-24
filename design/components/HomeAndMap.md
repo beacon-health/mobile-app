@@ -15,3 +15,6 @@ Captured on device, signed out. Home is a map preview, six quick actions, then r
   results stand in a 400px `--color-background` pane beside the map, with no
   handle or shadow. A tapped pin's facility takes the list's place under a
   "Back to list" button.
+- **Half open on a folding phone:** the list and the map meet at the fold. Like a
+  book, the pane ends where the fold starts; like a laptop, the map and its
+  chrome stand above the fold and the list lies below it.

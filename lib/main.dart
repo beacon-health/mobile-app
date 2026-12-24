@@ -11,6 +11,7 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
+import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -76,14 +77,17 @@ Future<void> _startApp() async {
   await UserSettingsService.instance.init();
   await maps;
 
-  if (!kIsWeb) {
+  // Upright only. An iPhone decides for itself in AppDelegate.swift, because
+  // an open iPhone Duo may turn.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     await SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
   }
 
-  runApp(const BeaconApp());
+  // Tells the app where an iPhone Duo's fold, camera, and status icons are.
+  runApp(const FoldBridge(child: BeaconApp()));
 }
 
 /// A browser fetches Google Maps separately. Without it the rest of Beacon

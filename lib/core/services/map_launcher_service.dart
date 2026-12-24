@@ -1,6 +1,7 @@
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
+import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -220,6 +221,7 @@ class MapLauncherService {
     final theme = Theme.of(context);
     return showModalBottomSheet<MapApp>(
       context: context,
+      anchorPoint: FoldAnchor.controls.resolvePoint(context),
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: Column(
