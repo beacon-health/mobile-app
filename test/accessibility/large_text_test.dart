@@ -6,6 +6,7 @@ import 'package:beacon_app/core/widgets/sign_in_prompt_dialog.dart';
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
+import 'package:beacon_app/features/manage/data/listing_drafts.dart';
 import 'package:beacon_app/features/manage/domain/listing.dart';
 import 'package:beacon_app/features/manage/domain/listing_part.dart';
 import 'package:beacon_app/features/manage/presentation/pages/access_requests_page.dart';
@@ -281,13 +282,39 @@ void main() {
           );
           await scrollThrough();
 
+          // The same with changes to submit, and the list of them.
+          await ListingDrafts().save('clinic', {
+            ListingField.hours: 'M: 9:00AM-12:00PM & 1:00PM-5:00PM, T: Closed, '
+                'W: U, Th: U, F: U, Sa: U, Su: Closed',
+            ListingField.closure: const {'kind': 'permanent'},
+            ListingField.proofOfIncome: 'N',
+          });
+          await tester.pumpAndSettle();
+          await scrollThrough();
+          final submit = find.byType(FilledButton);
+          if (submit.evaluate().isEmpty) await scrollThrough();
+          await tester.ensureVisible(submit);
+          await tester.pumpAndSettle();
+          await tester.tap(submit);
+          await tester.pumpAndSettle();
+          await tester.drag(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(SingleChildScrollView),
+            ),
+            const Offset(0, -9000),
+          );
+          await tester.pumpAndSettle();
+          tester.state<NavigatorState>(find.byType(Navigator)).pop();
+          await ListingDrafts().clear();
+
           // Every form, top to bottom.
           for (final part in ListingPart.values) {
             await pumpManage(
               Scaffold(
                 body: Builder(
                   builder: (context) => TextButton(
-                    onPressed: () => showListingPartDialog(
+                    onPressed: () => editListingPart(
                       context,
                       listing: listings.listings['clinic']!,
                       part: part,

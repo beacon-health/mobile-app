@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/manage_card.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,7 @@ class ManageLoader<T> extends StatefulWidget {
     required this.failedTitle,
     required this.errorContext,
     required this.builder,
+    this.footer,
   });
 
   final Future<T> Function() load;
@@ -30,6 +32,15 @@ class ManageLoader<T> extends StatefulWidget {
     T data,
     Future<void> Function() reload,
   ) builder;
+
+  /// Stays at the bottom of the page, below what scrolls. Large text would
+  /// leave no room above it, so there it comes last in the page instead. Null
+  /// for nothing.
+  final Widget? Function(
+    BuildContext context,
+    T data,
+    Future<void> Function() reload,
+  )? footer;
 
   @override
   State<ManageLoader<T>> createState() => _ManageLoaderState<T>();
@@ -90,12 +101,28 @@ class _ManageLoaderState<T> extends State<ManageLoader<T>> {
         action: FilledButton(onPressed: _retry, child: Text(l10n.mapRetry)),
       );
     }
-    return RefreshIndicator(
+    final footer = widget.footer?.call(context, _data as T, _load);
+    final isPinned = !hasLargeText(context);
+    final page = RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: widget.builder(context, _data as T, _load),
+      // Clear of an iPhone Duo's strip, at the side of the closed phone.
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            ...widget.builder(context, _data as T, _load),
+            if (footer != null && !isPinned) footer,
+          ],
+        ),
       ),
+    );
+    return Column(
+      children: [
+        Expanded(child: page),
+        if (footer != null && isPinned) footer,
+      ],
     );
   }
 }

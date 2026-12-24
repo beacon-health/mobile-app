@@ -1,8 +1,7 @@
-import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/dialog_text_field.dart';
-import 'package:beacon_app/features/manage/data/listing_repository.dart';
+import 'package:beacon_app/features/manage/data/listing_drafts.dart';
 import 'package:beacon_app/features/manage/domain/listing.dart';
 import 'package:beacon_app/features/manage/domain/listing_input.dart';
 import 'package:beacon_app/features/manage/domain/listing_part.dart';
@@ -11,21 +10,21 @@ import 'package:beacon_app/features/manage/presentation/listing_text.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/answer_choice.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/closure_fields.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/hours_fields.dart';
+import 'package:beacon_app/features/map/domain/models/facility_closure.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-/// Opens the form for one [part] of [listing] and sends what changed for
-/// review. True when something was sent, so the caller loads the listing again.
+/// Opens the form for one [part] of [listing], and keeps what changed on this
+/// device until the manager submits it.
 ///
-/// [closed] opens the status form with "Temporarily closed" already on.
-Future<bool> showListingPartDialog(
+/// [closed] opens the status form with "Temporarily closed" already on or off.
+Future<void> editListingPart(
   BuildContext context, {
   required ManagedListing listing,
   required ListingPart part,
-  bool closed = false,
+  bool? closed,
 }) async {
-  final sent = await showDialog<bool>(
+  final unsent = await showDialog<Map<ListingField, Object?>>(
     context: context,
     // A tap beside a half-filled form shouldn't lose it.
     barrierDismissible: false,
@@ -35,7 +34,7 @@ Future<bool> showListingPartDialog(
       closed: closed,
     ),
   );
-  return sent ?? false;
+  if (unsent != null) await ListingDrafts().save(listing.id, unsent);
 }
 
 /// The name of a part, as its heading and its form's title.
@@ -62,7 +61,7 @@ class _ListingPartDialog extends StatefulWidget {
 
   final ManagedListing listing;
   final ListingPart part;
-  final bool closed;
+  final bool? closed;
 
   @override
   State<_ListingPartDialog> createState() => _ListingPartDialogState();
@@ -72,22 +71,18 @@ class _ListingPartDialogState extends State<_ListingPartDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {};
 
-  /// What the form holds, starting from the change already waiting.
+  /// What the form holds, starting from the last change to each field.
   late final Map<ListingField, Object?> _values = {
     for (final field in widget.part.fields) field: widget.listing.draft(field),
   };
 
-  bool _isSending = false;
-  bool _hasFailed = false;
-
   @override
   void initState() {
     super.initState();
-    if (widget.closed) {
-      _values[ListingField.closure] = {
-        'kind': 'temporary',
-        'reopens_on': null,
-      };
+    if (widget.closed case final bool closed) {
+      _values[ListingField.closure] = ListingText.closureValue(
+        closed ? const FacilityClosure.temporary() : null,
+      );
     }
   }
 
@@ -139,65 +134,23 @@ class _ListingPartDialogState extends State<_ListingPartDialog> {
     }
   }
 
-  Future<void> _send() async {
+  /// Closes with every unsent change of the listing, this form's included.
+  void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     _collectText();
-    final changes = {
+    final listing = widget.listing;
+    Navigator.of(context).pop({
+      for (final MapEntry(key: field, :value) in listing.unsent.entries)
+        if (!_values.containsKey(field)) field: value,
       for (final MapEntry(key: field, :value) in _values.entries)
-        if (!ListingInput.isSame(field, value, widget.listing.draft(field)))
+        if (!ListingInput.isSame(field, value, listing.submitted(field)))
           field: value,
-    };
-    final l10n = AppLocalizations.of(context)!;
-    final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    void finish(String message, {required bool sent}) {
-      navigator.pop(sent);
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
-    }
-
-    if (changes.isEmpty) {
-      finish(l10n.manageUnchanged, sent: false);
-      return;
-    }
-    final repository = context.read<ListingRepository>();
-    setState(() {
-      _isSending = true;
-      _hasFailed = false;
     });
-    try {
-      final result = await repository.submit(widget.listing.id, changes);
-      if (!mounted) return;
-      // "Unchanged" can still have dropped an edit that was waiting, so the
-      // caller loads again whatever the answer.
-      finish(
-        switch (result) {
-          SubmitResult.sent => l10n.manageSent,
-          SubmitResult.unchanged => l10n.manageUnchanged,
-          SubmitResult.notManager => l10n.manageNotYours,
-        },
-        sent: true,
-      );
-    } catch (e, stackTrace) {
-      ErrorReporter.instance.report(
-        e,
-        stackTrace,
-        context: 'ListingPartDialog._send',
-      );
-      if (!mounted) return;
-      // The form stays open: what was typed is worth keeping.
-      setState(() {
-        _isSending = false;
-        _hasFailed = true;
-      });
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     return AlertDialog(
       title: Text(listingPartLabel(l10n, widget.part)),
       scrollable: true,
@@ -212,28 +165,18 @@ class _ListingPartDialogState extends State<_ListingPartDialog> {
               // Room for the first field's label, which sits on its border.
               const SizedBox(height: AppSpacing.sm),
               ..._buildFields(l10n),
-              if (_hasFailed)
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    l10n.manageFailed,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
-                ),
             ],
           ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: _isSending ? null : () => Navigator.of(context).pop(false),
+          onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.commonCancel),
         ),
         FilledButton(
-          onPressed: _isSending ? null : _send,
-          child: Text(l10n.manageSend),
+          onPressed: _save,
+          child: Text(l10n.manageSave),
         ),
       ],
     );
@@ -253,6 +196,9 @@ class _ListingPartDialogState extends State<_ListingPartDialog> {
         ListingPart.hours => [
             HoursFields(
               value: WeeklyHours.parse(_values[ListingField.hours] as String?),
+              submitted: WeeklyHours.parse(
+                widget.listing.submitted(ListingField.hours) as String?,
+              ),
               onChanged: (hours) =>
                   _values[ListingField.hours] = hours.toSource(),
             ),
@@ -276,10 +222,13 @@ class _ListingPartDialogState extends State<_ListingPartDialog> {
       question: ListingText.label(l10n, field),
       value: _values[field] as String? ?? 'U',
       options: {
-        for (final answer in const ['Y', 'N', 'U'])
+        for (final answer in const ['Y', 'N'])
           answer: ListingText.answer(l10n, answer),
       },
       onChanged: (answer) => setState(() => _values[field] = answer),
+      onCleared: ManagedListing.isBlank(widget.listing.submitted(field))
+          ? () => setState(() => _values[field] = 'U')
+          : null,
     );
   }
 
@@ -292,20 +241,27 @@ class _ListingPartDialogState extends State<_ListingPartDialog> {
         options: {
           WalkInAnswer.yes: l10n.answerYes,
           WalkInAnswer.byAppointment: l10n.answerByAppointment,
-          WalkInAnswer.notSure: l10n.answerNotSure,
         },
-        onChanged: (answer) => setState(() {
-          _values[ListingField.walkIns] = answer.walkIns;
-          _values[ListingField.appointmentOnly] = answer.appointmentOnly;
-        }),
+        onChanged: _setWalkIns,
+        onCleared: WalkInAnswer.of(
+                  widget.listing.submitted(ListingField.walkIns),
+                  widget.listing.submitted(ListingField.appointmentOnly),
+                ) ==
+                WalkInAnswer.unanswered
+            ? () => _setWalkIns(WalkInAnswer.unanswered)
+            : null,
       );
+
+  void _setWalkIns(WalkInAnswer answer) => setState(() {
+        _values[ListingField.walkIns] = answer.walkIns;
+        _values[ListingField.appointmentOnly] = answer.appointmentOnly;
+      });
 
   Widget _buildText(AppLocalizations l10n, ListingField field) {
     final isLong = (field.maxLength ?? 0) > 200;
     return DialogTextField(
       controller: _controller(field.key, widget.listing.draft(field)),
       label: ListingText.label(l10n, field),
-      enabled: !_isSending,
       maxLines: isLong ? 5 : 1,
       maxLength: field == ListingField.name ? 200 : field.maxLength,
       keyboardType: switch (field) {
@@ -337,14 +293,12 @@ class _ListingPartDialogState extends State<_ListingPartDialog> {
       DialogTextField(
         controller: _controller('street', _addressPart('street')),
         label: l10n.manageStreet,
-        enabled: !_isSending,
         keyboardType: TextInputType.streetAddress,
         validator: required,
       ),
       DialogTextField(
         controller: _controller('city', _addressPart('city')),
         label: l10n.manageCity,
-        enabled: !_isSending,
         validator: required,
       ),
       DialogTextField(
@@ -356,7 +310,6 @@ class _ListingPartDialogState extends State<_ListingPartDialog> {
       DialogTextField(
         controller: _controller('zip', _addressPart('postal_code')),
         label: l10n.manageZip,
-        enabled: !_isSending,
         keyboardType: TextInputType.number,
         validator: (text) =>
             ListingInput.isZip(text ?? '') ? null : l10n.manageZipInvalid,

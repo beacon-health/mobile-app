@@ -329,6 +329,7 @@ class ManagedListing {
     required this.name,
     required this.values,
     this.edits = const [],
+    this.unsent = const {},
     this.managers = 1,
     this.confirmedAt,
   });
@@ -365,21 +366,40 @@ class ManagedListing {
   /// Newest first.
   final List<ListingEdit> edits;
 
+  /// Changes saved on this device and not submitted yet.
+  final Map<ListingField, Object?> unsent;
+
+  ManagedListing withUnsent(Map<ListingField, Object?> unsent) =>
+      ManagedListing(
+        id: id,
+        name: name,
+        values: values,
+        edits: edits,
+        unsent: unsent,
+        managers: managers,
+        confirmedAt: confirmedAt,
+      );
+
   Iterable<ListingEdit> get pending =>
       edits.where((edit) => edit.status == EditStatus.pending);
 
   ListingEdit? pendingFor(ListingField field) =>
       pending.where((edit) => edit.field == field).firstOrNull;
 
-  /// What an editor starts from: the change already waiting, or else what is
-  /// live. Saving over it replaces the one waiting.
-  Object? draft(ListingField field) {
+  /// What an editor starts from: the change saved but not submitted, or else
+  /// what Beacon has.
+  Object? draft(ListingField field) =>
+      unsent.containsKey(field) ? unsent[field] : submitted(field);
+
+  /// What Beacon has: the change already waiting, or else what is live.
+  /// Submitting another replaces the one waiting.
+  Object? submitted(ListingField field) {
     final waiting = pendingFor(field);
     return waiting == null ? values[field] : waiting.newValue;
   }
 
   /// What visitors ask about most and this listing doesn't say, nor has a
-  /// change waiting that would.
+  /// change saved or waiting that would.
   List<ListingField> get unanswered => [
         for (final field in const [
           ListingField.phone,
@@ -391,13 +411,14 @@ class ManagedListing {
           ListingField.insurance,
           ListingField.freeServices,
         ])
-          if (_isBlank(draft(field))) field,
-        if (_isBlank(draft(ListingField.walkIns)) &&
-            _isBlank(draft(ListingField.appointmentOnly)))
+          if (isBlank(draft(field))) field,
+        if (isBlank(draft(ListingField.walkIns)) &&
+            isBlank(draft(ListingField.appointmentOnly)))
           ListingField.walkIns,
       ];
 
-  static bool _isBlank(Object? value) =>
+  /// Whether a value says nothing: "U" is how the database puts it.
+  static bool isBlank(Object? value) =>
       value == null || value == 'U' || value == '';
 }
 

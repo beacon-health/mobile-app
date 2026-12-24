@@ -125,7 +125,7 @@ void main() {
     expect(WalkInAnswer.of('Y', 'U'), WalkInAnswer.yes);
     expect(WalkInAnswer.of('Y', 'Y'), WalkInAnswer.byAppointment);
     expect(WalkInAnswer.of('N', 'U'), WalkInAnswer.byAppointment);
-    expect(WalkInAnswer.of(null, 'N'), WalkInAnswer.notSure);
+    expect(WalkInAnswer.of(null, 'N'), WalkInAnswer.unanswered);
   });
 
   group('ManagedListing', () {

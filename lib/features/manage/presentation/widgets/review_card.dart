@@ -2,6 +2,7 @@ import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/features/manage/domain/listing.dart';
 import 'package:beacon_app/features/manage/presentation/listing_text.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/change_text.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/edit_status_chip.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/manage_card.dart';
 import 'package:beacon_app/features/map/utils/facility_text.dart';
@@ -253,25 +254,11 @@ class ConfirmUpdateDialog extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(l10n.reviewConfirmBody, style: theme.textTheme.bodyMedium),
           for (final item in items)
-            for (final change in ListingText.changes(
-              l10n,
-              item.edit.field,
-              item.liveValue,
-              item.edit.newValue,
-            )) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(change.label, style: theme.textTheme.titleSmall),
-              Text(
-                l10n.reviewValueNow(change.from),
-                style: theme.textTheme.bodyMedium,
-              ),
-              Text(
-                l10n.reviewValueNew(change.to),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+            ChangeText(
+              field: item.edit.field,
+              from: item.liveValue,
+              to: item.edit.newValue,
+            ),
         ],
       ),
       actions: [

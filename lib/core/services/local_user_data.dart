@@ -1,6 +1,7 @@
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
+import 'package:beacon_app/features/manage/data/listing_drafts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Clears every per-user value cached on the device. Shared by sign-out and
@@ -12,6 +13,7 @@ Future<void> clearLocalUserData({required String logContext}) async {
   try {
     await ZipCodeService().clear();
     RecentFacilitiesService().clear();
+    await ListingDrafts().clear();
   } catch (e, stackTrace) {
     ErrorReporter.instance.report(e, stackTrace, context: logContext);
   }

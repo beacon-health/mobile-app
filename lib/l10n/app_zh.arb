@@ -696,7 +696,7 @@
   "@manageEditListing": {
     "description": "Opens the page where a manager edits the listing. Also its title."
   },
-  "manageEditIntro": "这是访客看到的内容。每项修改经 Beacon 审核后才会显示。",
+  "manageEditIntro": "这是访客看到的内容。请逐项保存修改，完成后在底部一并提交。每项修改经 Beacon 审核后才会显示。",
   "@manageEditIntro": {
     "description": "At the top of the edit page."
   },
@@ -934,9 +934,9 @@
   "@answerByAppointment": {
     "description": "Answer to \"Can visitors walk in?\""
   },
-  "answerNotSure": "不确定",
-  "@answerNotSure": {
-    "description": "Answer to a question about a facility."
+  "answerNone": "尚未回答",
+  "@answerNone": {
+    "description": "The listing has no answer to a question about the facility."
   },
   "manageNotListed": "未填写",
   "@manageNotListed": {
@@ -1041,6 +1041,53 @@
       "day": {
         "type": "String",
         "example": "Friday"
+      }
+    }
+  },
+  "manageSave": "保存修改",
+  "@manageSave": {
+    "description": "Button: keeps the changes made in one form. Nothing is sent to Beacon yet."
+  },
+  "manageUnsentValue": "尚未提交：{value}",
+  "@manageUnsentValue": {
+    "description": "A saved change the manager hasn't sent to Beacon.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "manageUnsentCount": "{count, plural, other{{count} 项修改可以提交}}",
+  "@manageUnsentCount": {
+    "description": "Beside the \"Submit for review\" button, at the bottom of the page.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manageUnsentHint": "提交或退出登录之前，修改会保存在此设备上。",
+  "@manageUnsentHint": {
+    "description": "Under the count of changes ready to submit."
+  },
+  "manageSubmitTitle": "提交这些修改？",
+  "@manageSubmitTitle": {
+    "description": "Title of the list of everything about to be sent."
+  },
+  "manageSubmitBody": "每项修改经 Beacon 审核后，访客才能看到。",
+  "@manageSubmitBody": {
+    "description": "Above the list of everything about to be sent."
+  },
+  "manageSubmit": "提交",
+  "@manageSubmit": {
+    "description": "Button under the list: sends all of it to Beacon."
+  },
+  "manageRemoveChange": "移除修改：{part}",
+  "@manageRemoveChange": {
+    "description": "Tooltip: drops one saved change instead of sending it.",
+    "placeholders": {
+      "part": {
+        "type": "String"
       }
     }
   },
@@ -1288,13 +1335,12 @@
   "@accessTitle": {
     "description": "Title of the access request form."
   },
-  "accessIntro": "为确认身份，Beacon 会拨打 {facility} 页面上已有的电话。请告知您的同事。",
+  "accessIntro": "Beacon 团队会审核这些信息，并可能与您联系，确认您在该机构的职务。您也可以通过 {email} 联系我们。",
   "@accessIntro": {
-    "description": "At the top of the form.",
+    "description": "Top of the form that asks to manage a facility. The address is a link.",
     "placeholders": {
-      "facility": {
-        "type": "String",
-        "example": "Near North Health Service"
+      "email": {
+        "type": "String"
       }
     }
   },
@@ -1550,9 +1596,9 @@
   "@managersRemoved": {
     "description": "After removing someone's access."
   },
-  "accessPending": "等待 Beacon 致电 {facility}",
+  "accessPending": "Beacon 正在审核您对 {facility} 的申请",
   "@accessPending": {
-    "description": "On Profile, about an access request.",
+    "description": "On Profile: a request to manage a facility that Beacon has not answered.",
     "placeholders": {
       "facility": {
         "type": "String",
@@ -1560,7 +1606,7 @@
       }
     }
   },
-  "accessPendingHint": "通话时，点按“显示编号”并读出。",
+  "accessPendingHint": "如果 Beacon 致电确认您的职务，请点按“显示编号”并读出。",
   "@accessPendingHint": {
     "description": "Under \"Waiting for Beacon to call\"."
   },

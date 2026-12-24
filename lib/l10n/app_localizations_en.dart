@@ -1230,7 +1230,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manageEditIntro =>
-      'This is what visitors see. Beacon reviews every edit before it shows.';
+      'This is what visitors see. Save your changes as you go, then submit them all at the bottom. Beacon reviews every edit before it shows.';
 
   @override
   String get manageToCheck => 'To check';
@@ -1394,7 +1394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answerByAppointment => 'No, by appointment';
 
   @override
-  String get answerNotSure => 'Not sure';
+  String get answerNone => 'Not answered yet';
 
   @override
   String get manageNotListed => 'Not listed';
@@ -1462,7 +1462,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get manageSend => 'Send for review';
+  String get manageSave => 'Save changes';
+
+  @override
+  String manageUnsentValue(String value) {
+    return 'Not submitted yet: $value';
+  }
+
+  @override
+  String manageUnsentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes ready to submit',
+      one: '1 change ready to submit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get manageUnsentHint =>
+      'Kept on this device until you submit or sign out.';
+
+  @override
+  String get manageSubmitTitle => 'Submit these changes?';
+
+  @override
+  String get manageSubmitBody =>
+      'Beacon reviews each one before visitors see it.';
+
+  @override
+  String get manageSubmit => 'Submit';
+
+  @override
+  String manageRemoveChange(String part) {
+    return 'Remove change: $part';
+  }
+
+  @override
+  String get manageSend => 'Submit for review';
 
   @override
   String get manageSent =>
@@ -1652,8 +1690,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessTitle => 'Request access';
 
   @override
-  String accessIntro(String facility) {
-    return 'To confirm, Beacon calls $facility on the number already on its page. Let your team know.';
+  String accessIntro(String email) {
+    return 'The Beacon team will review this information and may contact you to confirm your role at this facility. You can also reach out to us at $email.';
   }
 
   @override
@@ -1811,12 +1849,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accessPending(String facility) {
-    return 'Waiting for Beacon to call $facility';
+    return 'Beacon is reviewing your request for $facility';
   }
 
   @override
   String get accessPendingHint =>
-      'During the call, tap \"Show number\" and read it out.';
+      'If Beacon calls to confirm your role, tap \"Show number\" and read it out.';
 
   @override
   String get accessShowNumber => 'Show number';

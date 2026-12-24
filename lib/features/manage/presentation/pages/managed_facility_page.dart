@@ -7,11 +7,10 @@ import 'package:beacon_app/features/manage/domain/listing.dart';
 import 'package:beacon_app/features/manage/domain/listing_input.dart';
 import 'package:beacon_app/features/manage/domain/listing_part.dart';
 import 'package:beacon_app/features/manage/presentation/listing_text.dart';
-import 'package:beacon_app/features/manage/presentation/providers/listing_access_provider.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/edit_status_chip.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/listing_loader.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/listing_part_dialog.dart';
 import 'package:beacon_app/features/manage/presentation/widgets/manage_card.dart';
-import 'package:beacon_app/features/manage/presentation/widgets/manage_loader.dart';
 import 'package:beacon_app/features/map/utils/facility_text.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -48,28 +47,16 @@ class ManagedFacilityView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final repository = context.read<ListingRepository>();
-    return ManageLoader<ManagedListing?>(
-      load: () => repository.listing(facilityId),
-      failedTitle: l10n.manageLoadFailed,
+    return ListingLoader(
+      facilityId: facilityId,
       errorContext: 'ManagedFacilityView.load',
-      builder: (context, listing, reload) {
-        if (listing == null) return const [NotYourFacility()];
-
-        /// After a change: this page, and the counts on Profile.
-        Future<void> refresh() async {
-          final access = context.read<ListingAccessProvider>();
-          await reload();
-          await access.refresh();
-        }
-
+      builder: (context, listing, refresh) {
         return [
           _Header(listing: listing, refresh: refresh),
           _ToCheck(listing: listing, refresh: refresh),
           if (listing.pending.isNotEmpty)
             _Waiting(listing: listing, refresh: refresh),
-          _ClosureSwitch(listing: listing, refresh: refresh),
+          _ClosureSwitch(listing: listing),
           if (_decided(listing) case final List<ListingEdit> decided
               when decided.isNotEmpty)
             _Decided(edits: decided),
@@ -83,21 +70,6 @@ class ManagedFacilityView extends StatelessWidget {
         for (final edit in listing.edits)
           if (edit.status != EditStatus.pending) edit,
       ].take(_maxDecided).toList();
-}
-
-/// Shown in place of a facility the person doesn't manage, or no longer does.
-class NotYourFacility extends StatelessWidget {
-  const NotYourFacility({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return ManageMessage(
-      icon: Icons.lock_outline,
-      title: l10n.manageNotYours,
-      message: l10n.manageNotYoursHint,
-    );
-  }
 }
 
 class _Header extends StatelessWidget {
@@ -184,15 +156,6 @@ class _ToCheck extends StatelessWidget {
     await refresh();
   }
 
-  Future<void> _answer(BuildContext context, ListingField field) async {
-    final sent = await showListingPartDialog(
-      context,
-      listing: listing,
-      part: ListingPart.of(field),
-    );
-    if (sent && context.mounted) await refresh();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -223,7 +186,11 @@ class _ToCheck extends StatelessWidget {
           button: Tooltip(
             message: l10n.manageAddTo(ListingText.label(l10n, field)),
             child: OutlinedButton(
-              onPressed: () => _answer(context, field),
+              onPressed: () => editListingPart(
+                context,
+                listing: listing,
+                part: ListingPart.of(field),
+              ),
               child: Text(field.isAnswer ? l10n.manageAnswer : l10n.manageAdd),
             ),
           ),
@@ -382,12 +349,11 @@ class _EditRow extends StatelessWidget {
 }
 
 /// "Temporarily closed", as a switch. It shows what was asked for, so it
-/// stays on while that waits for review.
+/// stays on while that waits to be submitted or reviewed.
 class _ClosureSwitch extends StatelessWidget {
-  const _ClosureSwitch({required this.listing, required this.refresh});
+  const _ClosureSwitch({required this.listing});
 
   final ManagedListing listing;
-  final Future<void> Function() refresh;
 
   @override
   Widget build(BuildContext context) {
@@ -400,19 +366,8 @@ class _ClosureSwitch extends StatelessWidget {
       listing.draft(ListingField.closure),
       listing.values[ListingField.closure],
     );
+    final isUnsent = listing.unsent.containsKey(ListingField.closure);
     final isPermanent = wanted?.isPermanent ?? false;
-
-    /// Turning it on or off opens the form, where a date can be added and
-    /// nothing is sent before "Send for review".
-    Future<void> open({bool closed = false}) async {
-      final sent = await showListingPartDialog(
-        context,
-        listing: listing,
-        part: ListingPart.status,
-        closed: closed,
-      );
-      if (sent && context.mounted) await refresh();
-    }
 
     return ManageCard(
       children: [
@@ -424,14 +379,22 @@ class _ClosureSwitch extends StatelessWidget {
                 : l10n.statusTemporarilyClosed,
           ),
           subtitle: Text(
-            isWaiting
-                ? l10n.manageWaitingValue(ListingText.closure(l10n, wanted))
-                : live == null
-                    ? l10n.manageClosureHint
-                    : ListingText.closure(l10n, live),
+            isUnsent
+                ? l10n.manageUnsentValue(ListingText.closure(l10n, wanted))
+                : isWaiting
+                    ? l10n.manageWaitingValue(ListingText.closure(l10n, wanted))
+                    : live == null
+                        ? l10n.manageClosureHint
+                        : ListingText.closure(l10n, live),
           ),
           value: wanted != null,
-          onChanged: (on) => open(closed: on),
+          // Opens the form, where a date can be added.
+          onChanged: (on) => editListingPart(
+            context,
+            listing: listing,
+            part: ListingPart.status,
+            closed: on,
+          ),
         ),
       ],
     );

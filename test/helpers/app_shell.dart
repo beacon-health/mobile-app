@@ -10,6 +10,7 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/features/manage/data/listing_drafts.dart';
 import 'package:beacon_app/features/manage/data/listing_repository.dart';
 import 'package:beacon_app/features/manage/presentation/providers/listing_access_provider.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
@@ -171,6 +172,7 @@ Future<PlatformLog> resetAppState(
   await AccessibilitySettings().setOpenMapAsList(false);
   await AccessibilitySettings().setLargerMapPins(false);
   RecentFacilitiesService().clear();
+  ListingDrafts().debugReset();
   final zip = ZipCodeService();
   await zip.clear();
   await zip.setZipAndLocation(
