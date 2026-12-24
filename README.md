@@ -307,6 +307,10 @@ Every user table has RLS with `using (auth.uid() = user_id)` **and** a matching
 (`request_type`); a correction with `reported_closed = true` is a user saying
 the facility has permanently closed.
 
+People can submit requests and read their own, nothing more: the app's roles
+have no update or delete rights, and the insert grant lists only the columns
+the forms fill in. A new form field needs its column added to that grant.
+
 **Launching a state** is one statement, and the app follows without a release:
 
 ```sql
