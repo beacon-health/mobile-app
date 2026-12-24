@@ -2,6 +2,7 @@ import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/coverage_text.dart';
+import 'package:beacon_app/core/utils/zip_keyboard.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
 import 'package:beacon_app/features/auth/presentation/widgets/onboarding_scaffold.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -84,7 +85,7 @@ class _ZipEntryPageState extends State<ZipEntryPage> {
           const SizedBox(height: AppSpacing.xxl),
           TextFormField(
             controller: _controller,
-            keyboardType: TextInputType.number,
+            keyboardType: zipKeyboard(context),
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.postalCode],
             inputFormatters: [

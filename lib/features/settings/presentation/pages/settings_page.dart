@@ -7,6 +7,7 @@ import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/coverage_text.dart';
 import 'package:beacon_app/core/utils/window_size.dart';
+import 'package:beacon_app/core/utils/zip_keyboard.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/section_header.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
@@ -566,7 +567,7 @@ class _ZipEditDialogState extends State<_ZipEditDialog> {
           children: [
             TextFormField(
               controller: _controller,
-              keyboardType: TextInputType.number,
+              keyboardType: zipKeyboard(context),
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(5),
