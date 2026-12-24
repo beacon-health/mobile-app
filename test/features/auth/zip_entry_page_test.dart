@@ -19,6 +19,7 @@ void main() {
       ..debugReset()
       ..debugSetStates(['IL', 'OK']);
     geocodeCalls = 0;
+    zipService.debugLocate = (_) async => null;
     zipService.debugGeocode = (_) async {
       geocodeCalls++;
       return [
@@ -27,7 +28,9 @@ void main() {
     };
   });
   tearDown(() {
-    zipService.debugGeocode = null;
+    zipService
+      ..debugLocate = null
+      ..debugGeocode = null;
     coverage.debugReset();
   });
 
@@ -75,8 +78,7 @@ void main() {
       (tester) async {
     await submit(tester, '00000');
 
-    expect(
-        find.text("Couldn't find that ZIP code. Try again."), findsOneWidget);
+    expect(find.textContaining("Couldn't find that ZIP code."), findsOneWidget);
     expect(zipService.zipCode, isNull);
   });
 

@@ -7,6 +7,7 @@ import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/services/facility_filter_service.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_card.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -49,6 +50,10 @@ class FacilityListPanel extends StatelessWidget {
   /// listing has no answer for.
   final Map<PreferenceRequirement, bool?> preferences;
 
+  /// Beside the map rather than over its bottom edge: it fills the height it
+  /// is given and there is nothing to drag. Pass it fully expanded.
+  final bool isSidePane;
+
   const FacilityListPanel({
     super.key,
     required this.facilities,
@@ -69,6 +74,7 @@ class FacilityListPanel extends StatelessWidget {
     this.onPanelStateChange,
     this.onRequestFacility,
     this.origin,
+    this.isSidePane = false,
   });
 
   /// How much taller than usual the header's one line of title is at the
@@ -105,6 +111,12 @@ class FacilityListPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isSidePane) {
+      return Column(
+        children: [_buildPanelHeader(context), _buildFacilityList(context)],
+      );
+    }
+
     final targetHeight = heightFor(
       MediaQuery.of(context),
       isPanelOpen: isPanelOpen,
@@ -112,50 +124,60 @@ class FacilityListPanel extends StatelessWidget {
       isSearchActive: isSearchActive,
     );
 
-    return GestureDetector(
-      onVerticalDragEnd: isSearchActive
-          ? null
-          : (details) {
-              final double velocity = details.primaryVelocity ?? 0;
-              const double minFlickVelocity = MapConstants.minFlickVelocity;
+    return Listener(
+      onPointerSignal: isSearchActive ? null : _raiseOnScroll,
+      child: GestureDetector(
+        onVerticalDragEnd: isSearchActive
+            ? null
+            : (details) {
+                final double velocity = details.primaryVelocity ?? 0;
+                const double minFlickVelocity = MapConstants.minFlickVelocity;
 
-              if (velocity < -minFlickVelocity) {
-                // Swipe up
-                if (!isPanelOpen) {
-                  // From collapsed to default
-                  onPanelStateChange?.call(true, false);
-                } else if (!isFullyExpanded) {
-                  // From default to expanded
-                  onPanelStateChange?.call(true, true);
+                if (velocity < -minFlickVelocity) {
+                  // Swipe up
+                  if (!isPanelOpen) {
+                    // From collapsed to default
+                    onPanelStateChange?.call(true, false);
+                  } else if (!isFullyExpanded) {
+                    // From default to expanded
+                    onPanelStateChange?.call(true, true);
+                  }
+                } else if (velocity > minFlickVelocity) {
+                  // Swipe down
+                  if (isFullyExpanded) {
+                    // From expanded to default
+                    onPanelStateChange?.call(true, false);
+                  } else if (isPanelOpen) {
+                    // From default to collapsed
+                    onPanelStateChange?.call(false, false);
+                  }
                 }
-              } else if (velocity > minFlickVelocity) {
-                // Swipe down
-                if (isFullyExpanded) {
-                  // From expanded to default
-                  onPanelStateChange?.call(true, false);
-                } else if (isPanelOpen) {
-                  // From default to collapsed
-                  onPanelStateChange?.call(false, false);
-                }
-              }
-            },
-      child: AnimatedContainer(
-        duration: AppMotion.of(context, MapConstants.animationDuration),
-        curve: MapConstants.animationCurve,
-        height: targetHeight,
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: AppRadii.sheetTop,
-          boxShadow: AppShadows.sheet,
-        ),
-        child: Column(
-          children: [
-            _buildPanelHeader(context),
-            if (isPanelOpen || isFullyExpanded) _buildFacilityList(context),
-          ],
+              },
+        child: AnimatedContainer(
+          duration: AppMotion.of(context, MapConstants.animationDuration),
+          curve: MapConstants.animationCurve,
+          height: targetHeight,
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: AppRadii.sheetTop,
+            boxShadow: AppShadows.sheet,
+          ),
+          child: Column(
+            children: [
+              _buildPanelHeader(context),
+              if (isPanelOpen || isFullyExpanded) _buildFacilityList(context),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  /// A mouse wheel or trackpad has no flick to raise the panel with, so
+  /// scrolling down over it does, and from there the list itself scrolls.
+  void _raiseOnScroll(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent || event.scrollDelta.dy <= 0) return;
+    if (!isFullyExpanded) onPanelStateChange?.call(true, true);
   }
 
   Widget _buildPanelHeader(BuildContext context) {
@@ -167,8 +189,10 @@ class FacilityListPanel extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: AppSpacing.sm),
-          const DragHandle(),
-          const SizedBox(height: AppSpacing.sm),
+          if (!isSidePane) ...const [
+            DragHandle(),
+            SizedBox(height: AppSpacing.sm),
+          ],
           // The header is one line tall at the person's text size. A line
           // too long for the width shrinks to fit rather than wrapping or
           // spilling out — in a language that runs long, or at the very

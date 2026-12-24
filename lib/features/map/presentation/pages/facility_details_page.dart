@@ -18,6 +18,7 @@ class FacilityDetailsPage extends StatelessWidget {
     required this.facility,
     required this.onToggleFavorite,
     required this.onLaunchUrl,
+    this.leading,
     this.origin,
     this.onRate,
     this.onSubmitCorrection,
@@ -32,6 +33,9 @@ class FacilityDetailsPage extends StatelessWidget {
   /// The heart was tapped. Callers decide what that means for a guest.
   final VoidCallback onToggleFavorite;
   final Future<void> Function(String) onLaunchUrl;
+
+  /// Replaces the app bar's back button, for a page with nothing beneath it.
+  final Widget? leading;
 
   /// Where the distance is measured from; see `FacilityCard.origin`.
   final LatLng? origin;
@@ -55,6 +59,7 @@ class FacilityDetailsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: leading,
         actions: [
           FavoriteButton(
             facilityName: facility.name,

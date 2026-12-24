@@ -81,6 +81,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mapRetry => '重试';
 
   @override
+  String get mapUnavailable => '无法加载地图';
+
+  @override
+  String get mapUnavailableDetail => '列表仍可使用。如果浏览器屏蔽了 Google 地图，请允许后重新加载页面。';
+
+  @override
+  String get mapBackToList => '返回列表';
+
+  @override
+  String get placeLoadFailed => '无法加载此地点';
+
+  @override
+  String get placeNotFound => 'Beacon 中没有此地点';
+
+  @override
+  String get placeNotFoundDetail => '该地点可能已关闭，或者链接已失效。';
+
+  @override
+  String get placeNotFoundAction => '查找附近的医疗服务';
+
+  @override
   String get mapInvalidZip => '请输入 5 位邮政编码。';
 
   @override
@@ -266,7 +287,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsZipValidation => '请输入 5 位邮政编码。';
 
   @override
-  String get settingsZipNotFoundError => '找不到该邮政编码，请重试。';
+  String get settingsZipNotFoundError => '找不到该邮政编码。如果是邮政信箱的编码，请尝试附近街道地址的邮政编码。';
 
   @override
   String get settingsZipCheckFailed => '无法查询该邮政编码。请检查号码和网络连接，然后重试。';

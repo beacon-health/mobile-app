@@ -85,6 +85,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapRetry => 'Retry';
 
   @override
+  String get mapUnavailable => 'The map couldn\'t load';
+
+  @override
+  String get mapUnavailableDetail =>
+      'The list still works. If your browser blocks Google Maps, allow it and reload the page.';
+
+  @override
+  String get mapBackToList => 'Back to list';
+
+  @override
+  String get placeLoadFailed => 'Couldn\'t load this place';
+
+  @override
+  String get placeNotFound => 'This place isn\'t in Beacon';
+
+  @override
+  String get placeNotFoundDetail =>
+      'It may have closed, or the link may be out of date.';
+
+  @override
+  String get placeNotFoundAction => 'Find care near you';
+
+  @override
   String get mapInvalidZip => 'Enter a 5-digit ZIP code.';
 
   @override
@@ -277,7 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsZipNotFoundError =>
-      'Couldn\'t find that ZIP code. Try again.';
+      'Couldn\'t find that ZIP code. If it\'s for a PO box, try one for a street address nearby.';
 
   @override
   String get settingsZipCheckFailed =>

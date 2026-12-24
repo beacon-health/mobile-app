@@ -86,6 +86,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapRetry => 'Reintentar';
 
   @override
+  String get mapUnavailable => 'No se pudo cargar el mapa';
+
+  @override
+  String get mapUnavailableDetail =>
+      'La lista sigue funcionando. Si tu navegador bloquea Google Maps, permítelo y vuelve a cargar la página.';
+
+  @override
+  String get mapBackToList => 'Volver a la lista';
+
+  @override
+  String get placeLoadFailed => 'No se pudo cargar este lugar';
+
+  @override
+  String get placeNotFound => 'Este lugar no está en Beacon';
+
+  @override
+  String get placeNotFoundDetail =>
+      'Puede que haya cerrado o que el enlace ya no sea válido.';
+
+  @override
+  String get placeNotFoundAction => 'Buscar atención cerca de ti';
+
+  @override
   String get mapInvalidZip => 'Ingresa un código postal de 5 dígitos.';
 
   @override
@@ -283,7 +306,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsZipNotFoundError =>
-      'No se encontró ese código postal. Inténtalo de nuevo.';
+      'No se encontró ese código postal. Si es de un apartado postal, prueba con el de una dirección cercana.';
 
   @override
   String get settingsZipCheckFailed =>

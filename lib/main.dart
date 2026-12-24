@@ -1,9 +1,12 @@
 import 'package:beacon_app/app.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
+import 'package:beacon_app/core/services/browser.dart';
 import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
+import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
+import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
@@ -11,6 +14,7 @@ import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -20,6 +24,8 @@ const _sentryDsn = String.fromEnvironment('SENTRY_DSN');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Addresses like /map rather than /#/map. Does nothing on phones.
+  usePathUrlStrategy();
 
   // Sentry starts first, so a failure in any service below is reported too.
   // Debug skips it so hot-reload exceptions don't burn the free-tier quota;
@@ -47,6 +53,8 @@ Future<void> _startApp() async {
   await LocaleProvider().init();
   await ThemeModeProvider().init();
   await AccessibilitySettings().init();
+  // Fetched while the services below start, and waited for at the end.
+  final maps = _loadMaps();
 
   if (_supabaseUrl.isEmpty || _supabaseAnonKey.isEmpty) {
     throw Exception(
@@ -66,11 +74,25 @@ Future<void> _startApp() async {
   await EligibilityPreferencesService().init();
   await RecentFacilitiesService().init();
   await UserSettingsService.instance.init();
+  await maps;
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  if (!kIsWeb) {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  }
 
   runApp(const BeaconApp());
+}
+
+/// A browser fetches Google Maps separately. Without it the rest of Beacon
+/// still works, so a failure is reported and the app goes on.
+Future<void> _loadMaps() async {
+  try {
+    await loadMapsScript(languageCode: LocaleProvider().locale.languageCode);
+  } catch (e, stackTrace) {
+    MapsAvailability.isMissing = true;
+    ErrorReporter.instance.report(e, stackTrace, context: 'main._loadMaps');
+  }
 }

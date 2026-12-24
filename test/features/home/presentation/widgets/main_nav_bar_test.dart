@@ -3,6 +3,7 @@ import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart'
 import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -87,6 +88,26 @@ void main() {
 
     await pressBack(tester);
     expect(platform.frameworkHandlesBack, isFalse, reason: 'Home again');
+  });
+
+  testWidgets('a mouse wheel over the list raises it, and back lowers it',
+      (tester) async {
+    await pumpShell(tester);
+    await openTab(tester, 'Map');
+    final before = panelHeight(tester);
+
+    await tester.sendEventToBinding(
+      PointerScrollEvent(
+        position: tester.getCenter(find.byType(FacilityListPanel)),
+        scrollDelta: const Offset(0, 40),
+      ),
+    );
+    await settle(tester);
+    expect(panelHeight(tester), greaterThan(before));
+
+    await pressBack(tester);
+    expect(panelHeight(tester), before);
+    expect(selectedTab(tester), NavTab.map);
   });
 
   testWidgets('back closes an open facility card, then leaves the map',

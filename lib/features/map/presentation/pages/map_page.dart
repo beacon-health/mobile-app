@@ -1,25 +1,28 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
+import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:beacon_app/core/widgets/facility_correction_dialog.dart';
-import 'package:beacon_app/core/widgets/facility_rating_dialog.dart';
+import 'package:beacon_app/core/utils/window_size.dart';
+import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/facility_request_dialog.dart';
+import 'package:beacon_app/core/widgets/over_map.dart';
 import 'package:beacon_app/core/widgets/sign_in_prompt_dialog.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
-import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/features/map/presentation/providers/map_facilities.dart';
+import 'package:beacon_app/features/map/presentation/services/facility_actions_service.dart';
 import 'package:beacon_app/features/map/presentation/services/facility_filter_service.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
 import 'package:beacon_app/features/map/presentation/services/map_style_service.dart';
@@ -35,6 +38,7 @@ import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/map/utils/map_geometry.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -204,6 +208,10 @@ class MapPageState extends State<MapPage>
   /// The focus animation is still running, so [_camera] can't yet be compared
   /// with [_focusCamera].
   bool _focusInFlight = false;
+
+  /// Whether the list stands beside the map instead of rising over it, as of
+  /// the last build. See [isWideWindow].
+  bool _isWide = false;
 
   /// Size of the map itself, in logical pixels.
   Size _mapSize = Size.zero;
@@ -741,7 +749,7 @@ class MapPageState extends State<MapPage>
   /// saved location, so it orders them while it is on screen; looking
   /// somewhere else, the middle of the map does.
   LatLng _listCenter(LatLngBounds bounds) {
-    final origin = _distanceOrigin;
+    final origin = FacilityActionsService.distanceOrigin;
     return origin != null && bounds.contains(origin)
         ? origin
         : _mapCenter ?? MapGeometry.centerOf(bounds);
@@ -785,6 +793,7 @@ class MapPageState extends State<MapPage>
   /// Bottom edge of the search bar and filter chips, measured from the top of
   /// the map.
   double _chromeBottom() {
+    if (_isWide) return 0;
     final chrome = _chromeKey.currentContext?.findRenderObject();
     final map = context.findRenderObject();
     if (chrome is! RenderBox || map is! RenderBox || !chrome.hasSize) {
@@ -795,17 +804,21 @@ class MapPageState extends State<MapPage>
         .dy;
   }
 
-  double _listPanelHeight() => FacilityListPanel.heightFor(
-        MediaQuery.of(context),
-        isPanelOpen: _isPanelOpen,
-        isFullyExpanded: _isFullyExpanded,
-        isSearchActive: _isSearchActive,
-      );
+  /// How much of the map the list covers; nothing, when it stands beside it.
+  double _listPanelHeight() => _isWide
+      ? 0
+      : FacilityListPanel.heightFor(
+          MediaQuery.of(context),
+          isPanelOpen: _isPanelOpen,
+          isFullyExpanded: _isFullyExpanded,
+          isSearchActive: _isSearchActive,
+        );
 
-  /// Height the facility sheet takes at its default size.
-  double _singleCardSheetHeight() =>
-      MediaQuery.of(context).size.height *
-      MapConstants.singleCardDefaultHeightRatio;
+  /// How much of the map the facility sheet covers at its default size.
+  double _singleCardSheetHeight() => _isWide
+      ? 0
+      : MediaQuery.of(context).size.height *
+          MapConstants.singleCardDefaultHeightRatio;
 
   /// Where the camera must point, at [zoom], for [point] to sit in the middle
   /// of the strip a sheet [sheetHeight] tall leaves visible.
@@ -1078,7 +1091,7 @@ class MapPageState extends State<MapPage>
   void _onMapTap(LatLng position) {
     if (_showSingleFacility) {
       _dismissSingleFacilityAnimated(showPanel: false);
-    } else if (_isPanelOpen) {
+    } else if (_isPanelOpen && !_isWide) {
       setState(() {
         _isPanelOpen = false;
         _isFullyExpanded = false;
@@ -1091,6 +1104,11 @@ class MapPageState extends State<MapPage>
   /// (swipe-down handle, map tap, back) so the collapse is smooth.
   void _dismissSingleFacilityAnimated({bool showPanel = false}) {
     if (!_showSingleFacility || _cardDismissing) return;
+    if (_isWide) {
+      // It gives its place back to the list; nothing slides away.
+      _dismissSingleFacilityView();
+      return;
+    }
     setState(() => _cardDismissing = true);
     Future.delayed(AppMotion.of(context, MapConstants.animationDuration), () {
       if (!mounted) return;
@@ -1223,7 +1241,7 @@ class MapPageState extends State<MapPage>
       cardOpen: _showSingleFacility,
       rowExpanded: _expandedFacilityId != null,
       hasSearchText: _searchController.text.isNotEmpty,
-      panelFullyExpanded: _isFullyExpanded,
+      panelFullyExpanded: _isFullyExpanded && !_isWide,
     )) {
       case MapBackTarget.facilityCard:
         _dismissSingleFacilityAnimated(showPanel: true);
@@ -1249,7 +1267,10 @@ class MapPageState extends State<MapPage>
 
   Widget _buildFilterBar() {
     final isGuest = context.read<GuestModeService>().isGuest;
+    // At large text sizes the chips would stack up and crowd out the list.
+    final hasRoom = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     return FilterBar(
+      wraps: _isWide && hasRoom,
       selectedCategories: _facilities.categories,
       selectedPreferenceRequirements: _activePreferences,
       showFavoritesOnly: _facilities.favoritesOnly && !isGuest,
@@ -1284,52 +1305,54 @@ class MapPageState extends State<MapPage>
           : Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: Center(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: AppRadii.pillAll,
-                    onTap: _isSearchingArea ? null : _searchThisArea,
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minHeight: AppSizes.minTouchTarget,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xl,
-                        vertical: AppSpacing.md,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        borderRadius: AppRadii.pillAll,
-                        boxShadow: AppShadows.raised,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (_isSearchingArea)
-                            SizedBox.square(
-                              dimension: AppIconSize.sm,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
+                child: OverMap(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: AppRadii.pillAll,
+                      onTap: _isSearchingArea ? null : _searchThisArea,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minHeight: AppSizes.minTouchTarget,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl,
+                          vertical: AppSpacing.md,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          borderRadius: AppRadii.pillAll,
+                          boxShadow: AppShadows.raised,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_isSearchingArea)
+                              SizedBox.square(
+                                dimension: AppIconSize.sm,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: onPrimary,
+                                ),
+                              )
+                            else
+                              Icon(
+                                Icons.refresh,
+                                color: onPrimary,
+                                size: AppIconSize.md,
+                              ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(
+                              _isSearchingArea
+                                  ? AppLocalizations.of(context)!.mapSearching
+                                  : AppLocalizations.of(context)!
+                                      .mapSearchThisArea,
+                              style: theme.textTheme.titleSmall?.copyWith(
                                 color: onPrimary,
                               ),
-                            )
-                          else
-                            Icon(
-                              Icons.refresh,
-                              color: onPrimary,
-                              size: AppIconSize.md,
                             ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            _isSearchingArea
-                                ? AppLocalizations.of(context)!.mapSearching
-                                : AppLocalizations.of(context)!
-                                    .mapSearchThisArea,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: onPrimary,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1401,16 +1424,6 @@ class MapPageState extends State<MapPage>
     }
   }
 
-  /// Rating entry point on facility cards ("Already visited? Rate your
-  /// experience"). Guests get the sign-in prompt.
-  void _onRateFacility(Facility facility) {
-    if (context.read<GuestModeService>().isGuest) {
-      showSignInPromptDialog(context);
-      return;
-    }
-    showFacilityRatingDialog(context, facility: facility);
-  }
-
   /// Empty-state "request a facility" entry point. Requests are attributed to
   /// a user (RLS), so guests get the sign-in prompt.
   void _onRequestFacility() {
@@ -1421,42 +1434,11 @@ class MapPageState extends State<MapPage>
     showFacilityRequestDialog(context);
   }
 
-  /// "Incorrect info? Submit corrections" entry point on facility cards.
-  /// Guests get the sign-in prompt.
-  void _onCorrectFacility(Facility facility) {
-    if (context.read<GuestModeService>().isGuest) {
-      showSignInPromptDialog(context);
-      return;
-    }
-    showFacilityCorrectionDialog(context, facility: facility);
-  }
-
-  /// Where a facility's distance is measured from: the saved location, GPS or
-  /// ZIP code, not the middle of the map. Null when none is saved, since the
-  /// map's own default is nowhere the person said they are.
-  LatLng? get _distanceOrigin {
-    final location = ZipCodeService();
-    return location.zipCode?.isNotEmpty ?? false
-        ? LatLng(location.latitude, location.longitude)
-        : null;
-  }
-
   /// "View more details": a page of its own over the tabs, so back returns to
   /// the map just as it was.
-  void _openDetails(Facility facility) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => FacilityDetailsPage(
-          facility: facility,
-          origin: _distanceOrigin,
-          onToggleFavorite: () => _toggleFavorite(facility.id),
-          onLaunchUrl: _launchUrl,
-          onRate: () => _onRateFacility(facility),
-          onSubmitCorrection: () => _onCorrectFacility(facility),
-        ),
-      ),
-    );
-  }
+  void _openDetails(Facility facility) => unawaited(
+        context.push(AppRoutes.place(facility.id), extra: facility),
+      );
 
   String? _expandedFacilityId;
 
@@ -1483,10 +1465,13 @@ class MapPageState extends State<MapPage>
       }
       _expandedFacilityId = facilityId;
       _isSearchActive = false;
-      // At its default height the list has no room for "Before you go".
-      _raisedForRow = !_isFullyExpanded;
-      _isPanelOpen = true;
-      _isFullyExpanded = true;
+      // At its default height the list has no room for "Before you go". Beside
+      // the map it always does.
+      if (!_isWide) {
+        _raisedForRow = !_isFullyExpanded;
+        _isPanelOpen = true;
+        _isFullyExpanded = true;
+      }
     });
 
     if (!isOpening) {
@@ -1510,16 +1495,9 @@ class MapPageState extends State<MapPage>
     }
   }
 
-  /// The provider flips the heart and notifies; [_onFavoritesChanged] carries
-  /// the change into this page's lists. Favorites live with an account, so a
-  /// guest is offered sign-in instead.
-  void _toggleFavorite(String facilityId) {
-    if (context.read<GuestModeService>().isGuest) {
-      showSignInPromptDialog(context);
-      return;
-    }
-    _facilityProvider.toggleFavorite(facilityId);
-  }
+  /// [_onFavoritesChanged] carries the change into this page's lists.
+  void _toggleFavorite(String facilityId) =>
+      FacilityActionsService.toggleFavorite(context, facilityId);
 
   Future<void> _launchUrl(String url) async {
     await UrlLauncherService.launchUrlString(url, context);
@@ -1561,110 +1539,228 @@ class MapPageState extends State<MapPage>
     // Rebuild on sign-in and sign-out: the locked chips depend on it.
     context.watch<GuestModeService>();
 
+    _isWide = isWideWindow(context);
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          _mapSize = constraints.biggest;
+          final paneWidth = _isWide
+              ? math.min(_sidePaneWidth, constraints.maxWidth / 2)
+              : 0.0;
+          _mapSize = Size(
+            constraints.maxWidth - paneWidth,
+            constraints.maxHeight,
+          );
           return Stack(
             children: [
-              RepaintBoundary(
-                child: GoogleMap(
-                  onMapCreated: _onMapCreated,
-                  style: _mapStyle,
-                  initialCameraPosition: _initialCamera,
-                  markers: _markers,
-                  onCameraMove: (CameraPosition position) {
-                    _camera = position;
-                    _currentZoom = position.zoom;
-                    _mapCenter = position.target;
-                  },
-                  onCameraIdle: _onCameraIdle,
-                  onTap: _onMapTap,
-                  myLocationEnabled: _locationGranted && _gpsMode,
-                  myLocationButtonEnabled: false,
-                  zoomControlsEnabled: false,
-                  mapToolbarEnabled: false,
+              // First in both layouts, so the map itself survives a change of
+              // width.
+              Positioned.fill(left: paneWidth, child: _buildMap()),
+              if (_isWide) ...[
+                Positioned(
+                  top: 0,
+                  left: paneWidth,
+                  right: 0,
+                  child: SafeArea(child: _buildSearchAreaButton()),
                 ),
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: SafeArea(
-                  child: Column(
-                    key: _chromeKey,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardTheme.color,
-                          borderRadius: AppRadii.pillAll,
-                          boxShadow: AppShadows.raised,
-                        ),
-                        child: FacilitySearch(
-                          controller: _searchController,
-                          focusNode: _searchFocusNode,
-                          onChanged: _onSearchChanged,
-                          onClear: _onSearchChanged,
-                          onUseMyLocation: _useMyLocation,
-                          isLocatingUser: _isLocatingUser,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      _buildFilterBar(),
-                      _buildSearchAreaButton(),
-                    ],
+                Positioned(
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  width: paneWidth,
+                  child: _buildSidePane(),
+                ),
+              ] else ...[
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SafeArea(
+                    child: Column(
+                      key: _chromeKey,
+                      children: [
+                        OverMap(child: _buildSearchBar()),
+                        const SizedBox(height: AppSpacing.xs),
+                        OverMap(child: _buildFilterBar()),
+                        _buildSearchAreaButton(),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _isKeyboardVisible
-                    ? const SizedBox.shrink()
-                    : _showSingleFacility
-                        ? _buildSingleFacilityCard()
-                        : FacilityListPanel(
-                            facilities: _listFacilities,
-                            totalMatches: _facilities.filtered.length,
-                            isShowingSearchResults:
-                                _searchController.text.trim().isNotEmpty,
-                            scrollController: _scrollController,
-                            isLoading: _facilities.isLoading,
-                            isPanelOpen: _isPanelOpen,
-                            isFullyExpanded: _isFullyExpanded,
-                            isSearchActive: _isSearchActive,
-                            expandedFacilityId: _expandedFacilityId,
-                            onToggleFacilityExpansion: _toggleFacilityExpansion,
-                            onToggleFavorite: _toggleFavorite,
-                            onLaunchUrl: _launchUrl,
-                            buildCategoryIcon:
-                                FacilityCategoryIcons.buildCategoryIcon,
-                            onRequestFacility: _onRequestFacility,
-                            onViewDetails: _openDetails,
-                            origin: _distanceOrigin,
-                            preferences: _activePreferences,
-                            onPanelStateChange: (isPanelOpen, isFullyExpanded) {
-                              setState(() {
-                                _isPanelOpen = isPanelOpen;
-                                _isFullyExpanded = isFullyExpanded;
-                                _raisedForRow = false;
-                              });
-                            },
-                          ),
-              ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: OverMap(
+                    child: _isKeyboardVisible
+                        ? const SizedBox.shrink()
+                        : _showSingleFacility
+                            ? _buildSingleFacilityCard()
+                            : _buildList(),
+                  ),
+                ),
+              ],
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildMap() {
+    if (MapsAvailability.isMissing) {
+      final l10n = AppLocalizations.of(context)!;
+      return ColoredBox(
+        color: Theme.of(context).cardTheme.color ??
+            Theme.of(context).colorScheme.surface,
+        // Clear of the search bar and the list where they overlap the map.
+        child: Align(
+          alignment: _isWide ? Alignment.center : const Alignment(0, -0.2),
+          child: SingleChildScrollView(
+            child: EmptyState(
+              icon: Icons.map_outlined,
+              title: l10n.mapUnavailable,
+              message: l10n.mapUnavailableDetail,
+            ),
+          ),
+        ),
+      );
+    }
+    // A dialog or sheet is open over the page, map included.
+    final isCovered = !(ModalRoute.isCurrentOf(context) ?? true);
+    return Stack(
+      children: [
+        RepaintBoundary(
+          child: GoogleMap(
+            onMapCreated: _onMapCreated,
+            style: _mapStyle,
+            initialCameraPosition: _initialCamera,
+            markers: _markers,
+            onCameraMove: (CameraPosition position) {
+              _camera = position;
+              _currentZoom = position.zoom;
+              _mapCenter = position.target;
+            },
+            onCameraIdle: _onCameraIdle,
+            onTap: _onMapTap,
+            myLocationEnabled: _locationGranted && _gpsMode,
+            myLocationButtonEnabled: false,
+            zoomControlsEnabled: false,
+            mapToolbarEnabled: false,
+            // The page has nothing else to scroll, so the wheel zooms.
+            webGestureHandling: WebGestureHandling.greedy,
+          ),
+        ),
+        if (isCovered) const OverMap.shield(),
+      ],
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: AppRadii.pillAll,
+        boxShadow: AppShadows.raised,
+      ),
+      child: FacilitySearch(
+        controller: _searchController,
+        focusNode: _searchFocusNode,
+        onChanged: _onSearchChanged,
+        onClear: _onSearchChanged,
+        onUseMyLocation: _useMyLocation,
+        isLocatingUser: _isLocatingUser,
+      ),
+    );
+  }
+
+  Widget _buildList() {
+    return FacilityListPanel(
+      isSidePane: _isWide,
+      facilities: _listFacilities,
+      totalMatches: _facilities.filtered.length,
+      isShowingSearchResults: _searchController.text.trim().isNotEmpty,
+      scrollController: _scrollController,
+      isLoading: _facilities.isLoading,
+      isPanelOpen: _isWide || _isPanelOpen,
+      isFullyExpanded: _isWide || _isFullyExpanded,
+      isSearchActive: _isSearchActive,
+      expandedFacilityId: _expandedFacilityId,
+      onToggleFacilityExpansion: _toggleFacilityExpansion,
+      onToggleFavorite: _toggleFavorite,
+      onLaunchUrl: _launchUrl,
+      buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
+      onRequestFacility: _onRequestFacility,
+      onViewDetails: _openDetails,
+      origin: FacilityActionsService.distanceOrigin,
+      preferences: _activePreferences,
+      onPanelStateChange: _isWide
+          ? null
+          : (isPanelOpen, isFullyExpanded) {
+              setState(() {
+                _isPanelOpen = isPanelOpen;
+                _isFullyExpanded = isFullyExpanded;
+                _raisedForRow = false;
+              });
+            },
+    );
+  }
+
+  /// Width of the list beside the map.
+  static const double _sidePaneWidth = 400;
+
+  /// Search, filters, and the list, down the side of a wide window. A tapped
+  /// pin's card takes the list's place until it is closed.
+  Widget _buildSidePane() {
+    final facility = _showSingleFacility ? _selectedFacility : null;
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SafeArea(
+        right: false,
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: AppSpacing.xs),
+            _buildSearchBar(),
+            const SizedBox(height: AppSpacing.xs),
+            _buildFilterBar(),
+            Expanded(
+              child: facility == null
+                  ? _buildList()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: _dismissSingleFacilityView,
+                            icon: const Icon(Icons.arrow_back),
+                            label: Text(
+                              AppLocalizations.of(context)!.mapBackToList,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildFacilityCard(
+                            facility,
+                            shape: const RoundedRectangleBorder(),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1718,21 +1814,8 @@ class MapPageState extends State<MapPage>
           ),
           child: ClipRRect(
             borderRadius: AppRadii.sheetTop,
-            child: FacilityCard(
-              facility: _selectedFacility!,
-              isExpanded: true,
-              onToggleExpand: () {},
-              onToggleFavorite: () => _toggleFavorite(_selectedFacility!.id),
-              onLaunchUrl: _launchUrl,
-              buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
-              showExpandButton: false,
-              onViewDetails: () => _openDetails(_selectedFacility!),
-              origin: _distanceOrigin,
-              unconfirmed: FacilityFilterService.unconfirmed(
-                _selectedFacility!,
-                _activePreferences,
-              ),
-              margin: EdgeInsets.zero,
+            child: _buildFacilityCard(
+              _selectedFacility!,
               shape: const RoundedRectangleBorder(
                 borderRadius: AppRadii.sheetTop,
               ),
@@ -1743,4 +1826,29 @@ class MapPageState extends State<MapPage>
       ),
     );
   }
+
+  /// A tapped pin's facility, open, and filling the space it is given.
+  Widget _buildFacilityCard(
+    Facility facility, {
+    required ShapeBorder shape,
+    bool showDragHandle = false,
+  }) =>
+      FacilityCard(
+        facility: facility,
+        isExpanded: true,
+        onToggleExpand: () {},
+        onToggleFavorite: () => _toggleFavorite(facility.id),
+        onLaunchUrl: _launchUrl,
+        buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
+        showExpandButton: false,
+        onViewDetails: () => _openDetails(facility),
+        origin: FacilityActionsService.distanceOrigin,
+        unconfirmed: FacilityFilterService.unconfirmed(
+          facility,
+          _activePreferences,
+        ),
+        margin: EdgeInsets.zero,
+        shape: shape,
+        showDragHandle: showDragHandle,
+      );
 }

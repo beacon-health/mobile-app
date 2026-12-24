@@ -1,27 +1,31 @@
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/apple_sign_in_service.dart';
 import 'package:beacon_app/core/services/google_sign_in_service.dart';
 import 'package:beacon_app/core/services/sign_in_result.dart';
-import 'package:beacon_app/core/services/zip_code_service.dart';
+import 'package:beacon_app/core/services/web_sign_in_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/apple_mark.dart';
-import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
 
 /// A sign-in provider Beacon offers.
 enum NativeSignInProvider { apple, google }
 
 /// Beacon's platform rule: Sign in with Apple and then Sign in with Google on
-/// iOS, Google alone on Android, and nothing on platforms the app doesn't
-/// ship to. Apple leads on iOS, where it is the privacy-preserving option the
+/// iOS, Google alone on Android, Google then Apple in any browser, and nothing
+/// on platforms the app doesn't ship to. Apple leads on iOS, where it is the privacy-preserving option the
 /// App Store asks to see beside any other. Every sign-in surface goes through
 /// [NativeSignInButtons], so this is the only place the rule lives.
 List<NativeSignInProvider> nativeSignInProvidersFor(
   TargetPlatform platform, {
   bool isWeb = kIsWeb,
 }) {
-  if (isWeb) return const [];
+  if (isWeb) {
+    return const [NativeSignInProvider.google, NativeSignInProvider.apple];
+  }
   return switch (platform) {
     TargetPlatform.iOS => const [
         NativeSignInProvider.apple,
@@ -38,7 +42,7 @@ List<NativeSignInProvider> nativeSignInProvidersFor(
 
 /// The platform's sign-in buttons, stacked: "Continue with Apple" and
 /// "Continue with Google" on iOS, "Continue with Google" on Android. On
-/// success routes to [LocationChoicePage] with the guest's ZIP pre-filled; on
+/// success restarts onboarding at the location step; on
 /// cancel or failure it just stops loading and the caller stays put. While
 /// one provider is working, every button waits. Renders nothing on platforms
 /// with no provider.
@@ -53,7 +57,7 @@ class NativeSignInButtons extends StatefulWidget {
   });
 
   /// Optional hook fired after a successful sign-in. Default behavior is to
-  /// push [LocationChoicePage]; provide this to override (e.g. to also pop a
+  /// go to the location step; provide this to override (e.g. to also pop a
   /// hosting dialog first).
   final VoidCallback? onSuccess;
 
@@ -86,6 +90,12 @@ class _NativeSignInButtonsState extends State<NativeSignInButtons> {
   Future<void> _handleTap(NativeSignInProvider provider) async {
     _setPending(provider);
     final result = switch (provider) {
+      _ when kIsWeb => await WebSignInService.signIn(
+          switch (provider) {
+            NativeSignInProvider.apple => OAuthProvider.apple,
+            NativeSignInProvider.google => OAuthProvider.google,
+          },
+        ),
       NativeSignInProvider.apple => await AppleSignInService.signIn(),
       NativeSignInProvider.google => await GoogleSignInService.signIn(),
     };
@@ -97,20 +107,15 @@ class _NativeSignInButtonsState extends State<NativeSignInButtons> {
         widget.onSuccess!.call();
         return;
       }
-      // Default: restart onboarding from the location preference page,
-      // pre-filling the guest's last-entered ZIP if we have one.
-      final prefilledZip =
-          ZipCodeService().previousZipCode ?? ZipCodeService().zipCode;
-      await Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => LocationChoicePage(prefilledZip: prefilledZip),
-        ),
-        (route) => false,
-      );
+      // Default: restart onboarding from the location step, which knows the
+      // ZIP a guest had.
+      context.go(AppRoutes.location);
       return;
     }
 
-    if (result.isCancelled) return;
+    if (result.isCancelled || result.outcome == SignInOutcome.leftForProvider) {
+      return;
+    }
 
     final l10n = AppLocalizations.of(context);
     final msg = switch (result.outcome) {

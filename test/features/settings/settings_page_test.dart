@@ -26,6 +26,7 @@ void main() {
       locationPermission: locationPermission,
     );
     CoverageService().debugSetStates(['IL', 'OK']);
+    zipService.debugLocate = (_) async => null;
     zipService.debugGeocode = (_) async => [
           Location(
             latitude: 36.154,
@@ -33,7 +34,11 @@ void main() {
             timestamp: DateTime(2026),
           ),
         ];
-    addTearDown(() => zipService.debugGeocode = null);
+    addTearDown(() {
+      zipService
+        ..debugLocate = null
+        ..debugGeocode = null;
+    });
     await pumpThemed(tester, const SettingsPage(), locale: locale);
   }
 
@@ -80,6 +85,19 @@ void main() {
       expect(zipService.latitude, 36.154);
     });
 
+    testWidgets('Enter on a keyboard saves', (tester) async {
+      await pumpSettings(tester);
+
+      await tester.tap(find.text('ZIP code'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '74103');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(zipService.zipCode, '74103');
+    });
+
     testWidgets('turns away a ZIP outside coverage and keeps the old one',
         (tester) async {
       await pumpSettings(tester);
@@ -101,7 +119,7 @@ void main() {
       await saveZip(tester, '00000');
 
       expect(
-        find.text("Couldn't find that ZIP code. Try again."),
+        find.textContaining("Couldn't find that ZIP code."),
         findsOneWidget,
       );
       expect(zipService.zipCode, '60601');

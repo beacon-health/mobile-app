@@ -23,6 +23,22 @@ void main() {
     return match!.group(1)!;
   }
 
+  test('neither platform hands sign-in links to the router', () {
+    // The only links that open the app belong to sign-in, whose plugins read
+    // them. The router would take one for a screen that doesn't exist, and
+    // send the person to Home in the middle of signing in.
+    expect(
+      infoPlist,
+      contains('<key>FlutterDeepLinkingEnabled</key>\n\t<false/>'),
+    );
+    expect(
+      RegExp(
+        r'android:name="flutter_deeplinking_enabled"\s+android:value="false"',
+      ).hasMatch(manifest),
+      isTrue,
+    );
+  });
+
   group('Android', () {
     test('declares every map app the code looks for', () {
       // Without a <queries> entry, Android 11+ reports the app as not

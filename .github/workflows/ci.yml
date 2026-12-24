@@ -85,6 +85,28 @@ jobs:
       - name: Check requested permissions
         run: tool/check_android_permissions.sh
 
+  web:
+    name: Web Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pinned to match the analyze job and the other workflows.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Compile-only and secret-free. Tests run on the Dart VM, so nothing
+      # else on a PR compiles the browser-only code or notices a plugin that
+      # can't be built for the web.
+      - name: Build web
+        run: flutter build web --release
+
   # Uncomment when gitleaks is desired — requires GitHub Advanced Security or public repo
   # secrets-scan:
   #   name: Secrets Scan

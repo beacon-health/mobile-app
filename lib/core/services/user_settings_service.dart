@@ -135,7 +135,7 @@ class UserSettingsService {
     final eligibilityJson = row['eligibility'];
     final preferencesJson = row['preferences'];
 
-    // Lat/lng are re-derived by geocoding the ZIP, so the cloud row holds no
+    // Lat/lng are looked up again from the ZIP, so the cloud row holds no
     // device-derived coordinates that could go stale. Anything that isn't five
     // digits is a GPS label written by an older build, not a ZIP. The ZIP
     // this device already has needs no second lookup.
@@ -150,8 +150,9 @@ class UserSettingsService {
       );
       // A ZIP saved before its state was gated is expected, not a fault, and
       // so is being offline; the device keeps the location it already has.
+      // A browser can't place every ZIP a phone can, which is expected too.
       // The ZIP itself stays out of the report: it says where someone lives.
-      if (result == ZipResult.notFound) {
+      if (result == ZipResult.notFound && ZipCodeService.hasDeviceGeocoder()) {
         ErrorReporter.instance.report(
           Exception('Could not geocode the cloud-stored ZIP'),
           StackTrace.current,

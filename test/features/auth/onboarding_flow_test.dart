@@ -1,3 +1,4 @@
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
@@ -6,7 +7,6 @@ import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboardi
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
-import 'package:beacon_app/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +31,7 @@ void main() {
     await resetAppState(tester, locationPermission: locationPermission);
     await zipService.clear();
     CoverageService().debugSetStates(['IL', 'OK']);
+    zipService.debugLocate = (_) async => null;
     zipService.debugGeocode = (_) async => [
           Location(
             latitude: tulsa.latitude,
@@ -38,14 +39,18 @@ void main() {
             timestamp: DateTime(2026),
           ),
         ];
-    addTearDown(() => zipService.debugGeocode = null);
+    addTearDown(() {
+      zipService
+        ..debugLocate = null
+        ..debugGeocode = null;
+    });
     repository = FakeFacilityRepository([
       createTestFacility(id: 'a', name: 'Tulsa Clinic', location: tulsa),
     ]);
     await pumpAppShell(
       tester,
       repository: repository,
-      home: const AuthGate(),
+      location: AppRoutes.start,
     );
   }
 
@@ -57,7 +62,7 @@ void main() {
     await pumpAppShell(
       tester,
       repository: repository,
-      home: const LocationChoicePage(),
+      location: AppRoutes.location,
     );
   }
 
@@ -96,7 +101,7 @@ void main() {
     await pumpAppShell(
       tester,
       repository: FakeFacilityRepository(),
-      home: const AuthGate(),
+      location: AppRoutes.start,
     );
 
     expect(find.byType(MainNavBar), findsOneWidget);
@@ -227,7 +232,7 @@ void main() {
       await pumpAppShell(
         tester,
         repository: FakeFacilityRepository(),
-        home: const LocationChoicePage(),
+        location: AppRoutes.location,
       );
       await tester.tap(find.text('Use my location'));
       await settle(tester);
@@ -281,6 +286,7 @@ void main() {
     Future<PlatformLog> pumpAtLogin(WidgetTester tester) async {
       final platform = await resetAppState(tester);
       await zipService.clear();
+      zipService.debugLocate = (_) async => null;
       zipService.debugGeocode = (_) async => [
             Location(
               latitude: chicago.latitude,
@@ -288,11 +294,15 @@ void main() {
               timestamp: DateTime(2026),
             ),
           ];
-      addTearDown(() => zipService.debugGeocode = null);
+      addTearDown(() {
+        zipService
+          ..debugLocate = null
+          ..debugGeocode = null;
+      });
       await pumpAppShell(
         tester,
         repository: FakeFacilityRepository(),
-        home: const AuthGate(),
+        location: AppRoutes.start,
       );
       return platform;
     }

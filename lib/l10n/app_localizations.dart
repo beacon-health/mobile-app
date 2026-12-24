@@ -244,6 +244,48 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get mapRetry;
 
+  /// No description provided for @mapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The map couldn\'t load'**
+  String get mapUnavailable;
+
+  /// No description provided for @mapUnavailableDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The list still works. If your browser blocks Google Maps, allow it and reload the page.'**
+  String get mapUnavailableDetail;
+
+  /// No description provided for @mapBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to list'**
+  String get mapBackToList;
+
+  /// No description provided for @placeLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this place'**
+  String get placeLoadFailed;
+
+  /// No description provided for @placeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This place isn\'t in Beacon'**
+  String get placeNotFound;
+
+  /// No description provided for @placeNotFoundDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have closed, or the link may be out of date.'**
+  String get placeNotFoundDetail;
+
+  /// No description provided for @placeNotFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Find care near you'**
+  String get placeNotFoundAction;
+
   /// No description provided for @mapInvalidZip.
   ///
   /// In en, this message translates to:
@@ -613,7 +655,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsZipNotFoundError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t find that ZIP code. Try again.'**
+  /// **'Couldn\'t find that ZIP code. If it\'s for a PO box, try one for a street address nearby.'**
   String get settingsZipNotFoundError;
 
   /// No description provided for @settingsZipCheckFailed.

@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
+import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/beacon_logo.dart';
+import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
+import 'package:beacon_app/core/widgets/over_map.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
@@ -282,29 +285,31 @@ class _HomePageState extends State<HomePage>
       // Recently Viewed and Favorites.
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: statusBarHeight + AppSpacing.sm),
-            const Center(
-              child: BeaconLogo(height: AppSizes.logoCompact),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            sectionTitle(l10n.homeGreeting),
-            const SizedBox(height: AppSpacing.md),
-            _buildMapPreview(l10n),
-            const SizedBox(height: AppSpacing.sm),
-            _buildCategoryGrid(l10n),
-            const SizedBox(height: AppSpacing.xl),
-            sectionTitle(l10n.homeRecentlyViewed),
-            const SizedBox(height: AppSpacing.md),
-            _buildRecentlyViewedSection(),
-            const SizedBox(height: AppSpacing.xl),
-            sectionTitle(l10n.homeFavorites),
-            const SizedBox(height: AppSpacing.md),
-            _buildFavoritesSection(l10n, isGuest: isGuest),
-            const SizedBox(height: AppSpacing.lg),
-          ],
+        child: ContentWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: statusBarHeight + AppSpacing.sm),
+              const Center(
+                child: BeaconLogo(height: AppSizes.logoCompact),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              sectionTitle(l10n.homeGreeting),
+              const SizedBox(height: AppSpacing.md),
+              _buildMapPreview(l10n),
+              const SizedBox(height: AppSpacing.sm),
+              _buildCategoryGrid(l10n),
+              const SizedBox(height: AppSpacing.xl),
+              sectionTitle(l10n.homeRecentlyViewed),
+              const SizedBox(height: AppSpacing.md),
+              _buildRecentlyViewedSection(),
+              const SizedBox(height: AppSpacing.xl),
+              sectionTitle(l10n.homeFavorites),
+              const SizedBox(height: AppSpacing.md),
+              _buildFavoritesSection(l10n, isGuest: isGuest),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+          ),
         ),
       ),
     );
@@ -340,25 +345,32 @@ class _HomePageState extends State<HomePage>
             children: [
               Positioned.fill(
                 child: IgnorePointer(
-                  child: RepaintBoundary(
-                    child: GoogleMap(
-                      onMapCreated: _onMapCreated,
-                      style: _mapStyle,
-                      initialCameraPosition: CameraPosition(
-                        target: _currentLocation,
-                        zoom: MapConstants.homeCutoutZoom,
-                      ),
-                      markers: _markers,
-                      myLocationEnabled: _locationGranted && _gpsMode,
-                      myLocationButtonEnabled: false,
-                      zoomControlsEnabled: false,
-                      mapToolbarEnabled: false,
-                      compassEnabled: false,
-                      minMaxZoomPreference: const MinMaxZoomPreference(12, 18),
-                    ),
-                  ),
+                  child: MapsAvailability.isMissing
+                      ? ColoredBox(
+                          color: theme.cardTheme.color ??
+                              theme.colorScheme.surface,
+                        )
+                      : RepaintBoundary(
+                          child: GoogleMap(
+                            onMapCreated: _onMapCreated,
+                            style: _mapStyle,
+                            initialCameraPosition: CameraPosition(
+                              target: _currentLocation,
+                              zoom: MapConstants.homeCutoutZoom,
+                            ),
+                            markers: _markers,
+                            myLocationEnabled: _locationGranted && _gpsMode,
+                            myLocationButtonEnabled: false,
+                            zoomControlsEnabled: false,
+                            mapToolbarEnabled: false,
+                            compassEnabled: false,
+                            minMaxZoomPreference:
+                                const MinMaxZoomPreference(12, 18),
+                          ),
+                        ),
                 ),
               ),
+              const Positioned.fill(child: OverMap.shield()),
               PositionedDirectional(
                 end: AppSpacing.md,
                 bottom: AppSpacing.md,

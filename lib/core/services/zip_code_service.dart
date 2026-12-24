@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:beacon_app/core/services/coverage_service.dart';
+import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
+import 'package:beacon_app/core/utils/zip_locations.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +15,7 @@ enum ZipResult {
   /// The ZIP is covered, was located, and is now the saved location.
   saved,
 
-  /// Not a real ZIP, or the geocoder couldn't place it.
+  /// Not a real ZIP, or one nothing here can place.
   notFound,
 
   /// The geocoder couldn't be asked, usually for want of a connection.
@@ -109,8 +111,8 @@ class ZipCodeService extends ChangeNotifier {
     }
   }
 
-  /// Checks that [zipCode] is in a launched state, then geocodes and stores
-  /// it. Nothing is stored unless the result is [ZipResult.saved].
+  /// Checks that [zipCode] is in a launched state, then finds where it is and
+  /// stores it. Nothing is stored unless the result is [ZipResult.saved].
   Future<ZipResult> setZipCode(
     String zipCode, {
     bool syncToCloud = true,
@@ -128,6 +130,19 @@ class ZipCodeService extends ChangeNotifier {
         break;
     }
 
+    final known = await (debugLocate ?? _locate)(zip);
+    if (known != null) {
+      await setZipAndLocation(
+        zip,
+        known.latitude,
+        known.longitude,
+        syncToCloud: syncToCloud,
+      );
+      return ZipResult.saved;
+    }
+
+    // A PO box ZIP isn't an area on the Census map, but a phone may know it.
+    if (!hasDeviceGeocoder()) return ZipResult.notFound;
     try {
       final locations = await (debugGeocode ?? Geocoding().locationFromAddress)(
         '$zip, USA',
@@ -151,6 +166,28 @@ class ZipCodeService extends ChangeNotifier {
       return ZipResult.notFound;
     }
   }
+
+  /// Whether there is a second place to ask about a ZIP missing from
+  /// [ZipLocations]. Phones have one built in; a browser doesn't.
+  static bool hasDeviceGeocoder({bool isWeb = kIsWeb}) => !isWeb;
+
+  static Future<({double latitude, double longitude})?> _locate(
+    String zip,
+  ) async {
+    try {
+      final data = await rootBundle.load(ZipLocations.asset);
+      return ZipLocations.find(Uint8List.sublistView(data), zip);
+    } catch (e, stackTrace) {
+      ErrorReporter.instance
+          .report(e, stackTrace, context: 'ZipCodeService._locate');
+      return null;
+    }
+  }
+
+  /// Replaces the list that ships with the app in tests.
+  @visibleForTesting
+  Future<({double latitude, double longitude})?> Function(String zip)?
+      debugLocate;
 
   /// The platform geocoder can leave a failed lookup unanswered.
   static const Duration _geocodeTimeout = Duration(seconds: 10);
