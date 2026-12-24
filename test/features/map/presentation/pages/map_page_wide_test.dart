@@ -1,6 +1,10 @@
 import 'package:beacon_app/core/services/accessibility_settings.dart';
+import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
+import 'package:beacon_app/features/manage/data/listing_repository.dart';
+import 'package:beacon_app/features/manage/domain/listing.dart';
+import 'package:beacon_app/features/manage/presentation/pages/managed_facility_page.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_details.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
@@ -13,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/app_shell.dart';
 import '../../../../helpers/fake_google_maps.dart';
+import '../../../../helpers/fake_listings.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/test_facility.dart';
 
@@ -35,13 +40,19 @@ void main() {
   late FakeGoogleMaps maps;
   late FakeMap map;
 
-  Future<void> pumpMap(WidgetTester tester, {Size size = wideSize}) async {
+  Future<void> pumpMap(
+    WidgetTester tester, {
+    Size size = wideSize,
+    ListingRepository listings = const NoListingBackend(),
+  }) async {
     await resetAppState(tester);
+    if (listings.isAvailable) GuestModeService().debugUser = testUser();
     await saveLocation(home);
     maps = await pumpAppShell(
       tester,
       repository: FakeFacilityRepository([near, mid]),
       size: size,
+      listings: listings,
     );
     await openTab(tester, 'Map');
     map = maps.tabMap;
@@ -262,6 +273,38 @@ void main() {
   });
 
   for (final size in [wideSize, upright, openDuo]) {
+    testWidgets('$size: an open facility offers whoever runs it a way in',
+        (tester) async {
+      final listings = FakeListings()
+        ..listings['mid'] = testListing(id: 'mid', name: 'Mid Pantry')
+        ..accessNow = const ListingAccess(
+          facilities: [ManagedFacility(id: 'mid', name: 'Mid Pantry')],
+        );
+      await pumpMap(tester, size: size, listings: listings);
+
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      final ask = find.textContaining('Are you a facility admin?');
+      await tester.ensureVisible(ask);
+      await settle(tester);
+      await tester.tap(ask);
+      await settle(tester);
+      expect(find.text('Send request'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+
+      await tester.tap(find.text('Back to list'));
+      await settle(tester);
+      await tester.tap(find.text('Mid Pantry'));
+      await settle(tester);
+      final manage = find.textContaining('You manage this facility');
+      await tester.ensureVisible(manage);
+      await settle(tester);
+      await tester.tap(manage);
+      await settle(tester);
+      expect(find.byType(ManagedFacilityPage), findsOneWidget);
+    });
+
     testWidgets("$size: a row opens in the list's place, with everything",
         (tester) async {
       await pumpMap(tester, size: size);
