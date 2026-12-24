@@ -2,7 +2,7 @@ import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/coverage_text.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Coverage disclaimer, shown wherever "no results" could otherwise read as a
 /// broken app: both onboarding location steps and the empty facility list.

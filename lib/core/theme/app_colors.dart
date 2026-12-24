@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Raw palette. Widgets should prefer the semantic [ColorScheme] roles built
 /// from it in `AppTheme` (primary = reseda green, secondary = Payne's gray,

@@ -12,8 +12,8 @@ import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/pages/place_page.dart';
 import 'package:beacon_app/features/settings/presentation/pages/my_ratings_page.dart';
 import 'package:beacon_app/features/settings/presentation/pages/my_requests_page.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds the app's router: every screen that has an address, and who may
 /// open it. Make one and keep it; a rebuilt router forgets where it was.

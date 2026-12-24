@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The Beacon wordmark, in the artwork for the current mode: brand colors on
 /// a light screen, the white version on a dark one. It carries no tagline —

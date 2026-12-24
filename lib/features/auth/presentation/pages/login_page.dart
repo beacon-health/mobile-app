@@ -8,9 +8,10 @@ import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
 import 'package:beacon_app/features/map/presentation/services/url_launcher_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
+import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Sign-in entry point: a language picker, the platform's providers, and
@@ -61,6 +62,7 @@ class _LoginPageState extends State<LoginPage> {
     final currentCode = localeProvider.locale.languageCode;
     final selected = await showModalBottomSheet<String>(
       context: context,
+      anchorPoint: FoldAnchor.controls.resolvePoint(context),
       showDragHandle: true,
       builder: (ctx) {
         return SafeArea(

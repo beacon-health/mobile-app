@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Type scale. Inter is bundled (see `pubspec.yaml`) so iOS and Android render
 /// the same letterforms — without it iOS falls back to SF Pro and Android to

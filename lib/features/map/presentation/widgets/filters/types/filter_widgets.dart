@@ -1,5 +1,5 @@
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ToggleFilter extends StatelessWidget {
   final String label;

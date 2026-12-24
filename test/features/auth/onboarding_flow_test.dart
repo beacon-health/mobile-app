@@ -6,11 +6,11 @@ import 'package:beacon_app/features/auth/presentation/pages/location_choice_page
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/app_shell.dart';
 import '../../helpers/test_facility.dart';

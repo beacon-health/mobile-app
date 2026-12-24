@@ -5,8 +5,8 @@ import 'package:beacon_app/core/theme/app_spacing.dart';
 import 'package:beacon_app/core/theme/app_typography.dart';
 import 'package:beacon_app/core/theme/color_scheme_ext.dart';
 import 'package:beacon_app/core/theme/focus_ring_border.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds the light and dark [ThemeData] from the design tokens.
 ///

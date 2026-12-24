@@ -41,7 +41,7 @@ flutter test
 
 - PR CI never builds iOS. For native iOS changes (plugin bumps, Podfile, Xcode
   settings), also run `flutter build ios --release --no-codesign`.
-- Flutter is pinned to 3.47.0 in every workflow; bump them together and match
+- Flutter is pinned to 3.50.4 in every workflow; bump them together and match
   locally.
 - **A dependency bump can add Android permissions**, and Play can refuse the
   upload over them. CI runs `tool/check_android_permissions.sh` after the
@@ -105,6 +105,10 @@ commands, or make text edits with the file tools instead of the shell.
 - **The map page has two layouts.** From `wideWindowWidth` up the list stands
   beside the map; test a map change in both (`map_page_wide_test.dart`). Other
   pages limit their content with `ContentWidth`.
+- **A folding phone splits the map page at its fold** and moves the tabs to an
+  iPhone Duo's strip. Test either with `FoldTestPose` (`fold_test.dart`), and
+  give a new bottom sheet `FoldAnchor.controls` as its `anchorPoint` (README →
+  Architecture).
 - **Map overlays are not routes, and the tabs share one**, so Android's back button doesn't
   close them on its own. Anything new that opens over a tab without being a
   route joins the chain in `MapPageState.handleBack()` / `mapBackTarget`, with

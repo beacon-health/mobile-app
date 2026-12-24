@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Grab handle for bottom sheets and draggable panels. Matches the handle
 /// Material draws for `showModalBottomSheet(showDragHandle: true)` (sized and

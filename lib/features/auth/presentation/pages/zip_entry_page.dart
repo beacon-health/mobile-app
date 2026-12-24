@@ -5,9 +5,9 @@ import 'package:beacon_app/core/utils/coverage_text.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
 import 'package:beacon_app/features/auth/presentation/widgets/onboarding_scaffold.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ZipEntryPage extends StatefulWidget {
   const ZipEntryPage({super.key, this.prefilledZip, this.locationOff = false});

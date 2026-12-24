@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A dashed vertical rule, lighter than a [Divider]: it separates columns of
 /// one list rather than one section from the next. Takes its parent's height.

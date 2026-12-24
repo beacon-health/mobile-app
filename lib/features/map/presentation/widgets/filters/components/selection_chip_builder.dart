@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Selection-chip rows for the Filter modal. The helpers take a [BuildContext]
 /// so chips theme correctly instead of rendering invisibly on dark surfaces.

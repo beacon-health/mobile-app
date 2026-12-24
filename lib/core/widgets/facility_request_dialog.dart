@@ -6,7 +6,7 @@ import 'package:beacon_app/core/widgets/dialog_text_field.dart';
 import 'package:beacon_app/core/widgets/withdraw_request_button.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modal for requesting a new facility (name + website required). Lands in
 /// `facility_requests` as `request_type = 'new'`. Callers gate guests with

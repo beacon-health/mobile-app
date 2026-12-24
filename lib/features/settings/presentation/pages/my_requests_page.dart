@@ -7,7 +7,7 @@ import 'package:beacon_app/core/widgets/facility_correction_dialog.dart';
 import 'package:beacon_app/core/widgets/facility_request_dialog.dart';
 import 'package:beacon_app/core/widgets/tag_chip.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lists the requests and corrections the signed-in user has submitted, with
 /// their review status. Tapping one that is still pending opens it to edit or

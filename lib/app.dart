@@ -9,10 +9,9 @@ import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class BeaconApp extends StatefulWidget {
@@ -76,12 +75,7 @@ class _BeaconAppState extends State<BeaconApp> {
             themeMode: themeModeProvider.themeMode,
             locale: localeProvider.locale,
             supportedLocales: LocaleProvider.supportedLocales,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             // Status/nav-bar icons follow the in-app theme (which can differ
             // from the OS setting) on both platforms, including screens
             // without an AppBar. The theme itself is fitted to the reader

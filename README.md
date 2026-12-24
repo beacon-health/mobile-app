@@ -12,8 +12,8 @@ new state goes live with a single SQL `insert` and no app release.
 | | |
 |---|---|
 | **Platform** | iOS (App Store), Android (Google Play), and the web |
-| **Flutter / Dart** | 3.47.0 stable / 3.13.0 (SDK constraint `^3.6.0`) |
-| **Android toolchain** | Gradle 8.14.5 · AGP 8.11.1 · Kotlin 2.2.20 |
+| **Flutter / Dart** | 3.50.4 stable / 3.14.4 (SDK constraint `^3.6.0`) |
+| **Android toolchain** | Gradle 9.5.0 · AGP 9.3.3 · Kotlin 2.4.20 |
 | **Backend** | Supabase — Postgres + PostGIS, RLS, Sign in with Apple and Google (iOS, web) / Google (Android) |
 | **State management** | `provider` + `ChangeNotifier` singletons |
 | **Maps** | `google_maps_flutter` (Maps SDK for iOS, for Android, and Maps JavaScript API — separate keys) |
@@ -24,7 +24,7 @@ new state goes live with a single SQL `insert` and no app release.
 
 ## Prerequisites
 
-- **Flutter 3.47.0** (stable channel) — check with `flutter --version`. Match
+- **Flutter 3.50.4** (stable channel) — check with `flutter --version`. Match
   this exactly: every workflow in `.github/workflows/` pins it, and a newer
   analyzer will fail the build with no code change. Bump them all together.
 - **Xcode 27.1+**, so iPhone Duo gets the same full-screen layout as store
@@ -158,6 +158,23 @@ pin's card takes the list's place. The width is asked on every build, and the
 map stays the same widget in both layouts, so resizing or unfolding keeps the
 camera and whatever is open. Every other page keeps its content to a readable
 width with `ContentWidth`.
+
+**Folding phones.** Flutter doesn't report an iPhone Duo's fold or its strip (the
+column iOS keeps free beside the camera and clock), so `FoldBridge` from
+`duo_kit`, above the app in `main.dart`, does; on Android, Flutter reports the
+fold itself. Layouts read `FoldGeometry.of(context)`:
+
+- `MainNavBar` puts the tabs in the strip when there is one, below the clock.
+- Half open, `MapPage` keeps the list on one side of the fold and the map on the
+  other: side by side like a book, map above list like a laptop.
+- Flutter keeps dialogs and sheets on one side of the fold. A new sheet passes
+  `anchorPoint: FoldAnchor.controls.resolvePoint(context)`, to open in the half
+  that lies flat.
+
+Beacon stays upright on every phone except an open iPhone Duo, which may turn.
+iOS decides that in `AppDelegate.swift`, by the size of the screen Beacon is on,
+and Android in `main.dart`. `Info.plist` must not set `UIRequiresFullScreen`:
+iOS then hides the fold from the app.
 
 **Guest mode is a first-class state.** `GuestModeService.isGuest` is derived
 from the Supabase session. Guests can browse, search, and get directions;
@@ -607,7 +624,7 @@ that depends on how a store build is signed (see "Releasing").
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `.github/workflows/ci.yml` | push / PR to `main` | format check, `flutter analyze --fatal-infos`, `flutter test`, a debug Android build, a web build, and a check that the Android build requests only the permissions in `android/permissions.txt`; uploads a `golden-failures` artifact when a golden test fails |
+| `.github/workflows/ci.yml` | push / PR to `main` | format check, `flutter analyze --fatal-infos`, `flutter test`, a debug Android build and the release build's lint, a web build, and a check that the Android build requests only the permissions in `android/permissions.txt`; uploads a `golden-failures` artifact when a golden test fails |
 | `.github/workflows/ios-build.yml` | push to `main` (docs ignored), or manual | builds and uploads to TestFlight via Fastlane |
 | `.github/workflows/android-build.yml` | push to `main` (docs ignored), or manual | builds a signed AAB and uploads to the Play internal track via Fastlane |
 | `.github/workflows/web-preview.yml` | manual only | builds the web version and publishes it to GitHub Pages for testing, hidden from search engines; Pages must be on, with GitHub Actions as its source |

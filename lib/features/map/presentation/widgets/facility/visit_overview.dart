@@ -5,7 +5,7 @@ import 'package:beacon_app/features/map/constants/filter_l10n.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/domain/models/visit_facts.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// "Before you go": what a visitor doesn't need, what they'll need, and what
 /// it costs, as short lists, then a way to ask. A heading shows only when

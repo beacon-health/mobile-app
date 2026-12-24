@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Keeps a page's content to a comfortable width, centered, however wide the
 /// window. It changes nothing on a phone.
