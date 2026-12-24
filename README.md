@@ -624,7 +624,7 @@ that depends on how a store build is signed (see "Releasing").
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `.github/workflows/ci.yml` | push / PR to `main` | format check, `flutter analyze --fatal-infos`, `flutter test`, a debug Android build and the release build's lint, a web build, and a check that the Android build requests only the permissions in `android/permissions.txt`; uploads a `golden-failures` artifact when a golden test fails |
+| `.github/workflows/ci.yml` | push / PR to `main` | format check, `flutter analyze --fatal-infos`, `flutter test`, a debug Android build and the release build's lint, a web build, and a check that the Android build requests only the permissions in `android/permissions.txt`; uploads a `golden-failures` artifact when a golden test fails; merges Dependabot's patch updates |
 | `.github/workflows/ios-build.yml` | push to `main` (docs ignored), or manual | builds and uploads to TestFlight via Fastlane |
 | `.github/workflows/android-build.yml` | push to `main` (docs ignored), or manual | builds a signed AAB and uploads to the Play internal track via Fastlane |
 | `.github/workflows/web-preview.yml` | manual only | builds the web version and publishes it to GitHub Pages for testing, hidden from search engines; Pages must be on, with GitHub Actions as its source |
@@ -635,7 +635,8 @@ that depends on how a store build is signed (see "Releasing").
 - **Every merge to `main` ships builds** to Play's internal track and to
   TestFlight; only `**.md` / `docs/**` changes are skipped. Each workflow
   cancels its in-progress run, so merge related PRs in one sitting and only
-  the last build completes.
+  the last build completes. Dependabot's patch updates are the exception: they
+  ship with the next merge.
 - **TestFlight builds use GitHub's `xcode-27` runner**, not `macos-latest`. Apps
   built with Xcode 26 run in a smaller window on iPhone Duo; filling its
   screens takes the iOS 27.1 SDK or later.
@@ -690,6 +691,21 @@ fails CI when the built app's permissions differ from `android/permissions.txt`.
 If Beacon doesn't use a new permission, remove it in the app manifest with
 `tools:node="remove"`, as is done for geolocator's foreground-service
 permission.
+
+**Dependabot's patch updates merge themselves.** Each Monday Dependabot gathers
+the patch updates that have been out for a week into one PR, and opens a PR each
+for the larger ones. When the other CI jobs pass, the Merge Patch Updates job
+merges the PR if `tool/check_patch_updates.sh` finds that every package in
+`pubspec.lock`, including the ones Beacon doesn't name itself, moved by a patch
+version at most. Everything else stays open for review, because CI can't see
+what an update does on a device. The job also leaves the PR open if `main` moved
+while the checks ran; comment `@dependabot rebase` to try again.
+
+GitHub starts no workflows for that merge, since it is made with the workflow's
+own `GITHUB_TOKEN`. It ships no build and cancels none, and the updates go out
+with the next merge that isn't docs-only. To send them out sooner, run both
+release workflows by hand. PR CI doesn't build iOS, so if the next TestFlight
+build fails on a plugin, check the updates merged since the last one.
 
 Required GitHub secrets:
 
