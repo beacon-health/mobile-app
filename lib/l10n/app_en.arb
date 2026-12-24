@@ -501,20 +501,6 @@
   "@cardHoursUnknown": {
     "description": "Beside a day whose hours are not known."
   },
-  "cardPlaceAndCategory": "{place} • {category}",
-  "@cardPlaceAndCategory": {
-    "description": "A facility row's second line: city and state, then the kind of place.",
-    "placeholders": {
-      "place": {
-        "type": "String",
-        "example": "Chicago, IL"
-      },
-      "category": {
-        "type": "String",
-        "example": "Senior Services"
-      }
-    }
-  },
   "cardLastUpdated": "Last updated: {date}",
   "@cardLastUpdated": {
     "description": "When the team last checked a facility's details. The date is always MM/DD/YYYY.",
@@ -533,5 +519,142 @@
   "cardAddressCopied": "Address copied",
   "@cardAddressCopied": {
     "description": "Shown after a facility's address is copied."
+  },
+  "visitTitle": "Before you go",
+  "@visitTitle": {
+    "description": "Heading of the short lists on an opened facility."
+  },
+  "visitNotNeeded": "You don't need",
+  "@visitNotNeeded": {
+    "description": "Heading over things a facility does not ask for: health insurance, a doctor's referral…"
+  },
+  "visitNeeded": "You'll need",
+  "@visitNeeded": {
+    "description": "Heading over things a facility asks for: an appointment, proof of address…"
+  },
+  "visitCost": "Cost",
+  "@visitCost": {
+    "description": "Heading over what a visit costs."
+  },
+  "visitGoodToKnow": "Good to know",
+  "@visitGoodToKnow": {
+    "description": "Heading over the listing's own notes, income limit and service area."
+  },
+  "visitAppointment": "An appointment",
+  "@visitAppointment": {
+    "description": "Under \"You'll need\"."
+  },
+  "visitAppointmentHint": "Book one before you go",
+  "@visitAppointmentHint": {
+    "description": "Under \"An appointment\"."
+  },
+  "visitWalkIn": "An appointment. You can walk in.",
+  "@visitWalkIn": {
+    "description": "Under \"You don't need\"."
+  },
+  "visitMedicaid": "Medicaid accepted",
+  "@visitMedicaid": {
+    "description": "Under \"Cost\", and on a result row."
+  },
+  "visitSlidingScaleHint": "What you pay depends on your income",
+  "@visitSlidingScaleHint": {
+    "description": "Explains \"Sliding scale\"."
+  },
+  "visitNothingKnown": "We don't have this information yet.",
+  "@visitNothingKnown": {
+    "description": "Under \"Before you go\" when nothing is on file."
+  },
+  "visitNotSure": "Not sure if this is for you?",
+  "@visitNotSure": {
+    "description": "Leads into \"Call and ask\" or \"Check their website\"."
+  },
+  "visitCallAndAsk": "Call and ask",
+  "@visitCallAndAsk": {
+    "description": "Link that calls the facility."
+  },
+  "visitCheckWebsite": "Check their website",
+  "@visitCheckWebsite": {
+    "description": "Link shown in place of \"Call and ask\" for a facility with no phone."
+  },
+  "cardViewMoreDetails": "View more details",
+  "@cardViewMoreDetails": {
+    "description": "Opens the page with the address, hours, services and the rest."
+  },
+  "factFreeServices": "Free services",
+  "@factFreeServices": {
+    "description": "On a result row. Some services are free, not necessarily all."
+  },
+  "factWalkIn": "Walk in",
+  "@factWalkIn": {
+    "description": "On a result row: no appointment needed."
+  },
+  "factByAppointment": "By appointment",
+  "@factByAppointment": {
+    "description": "On a result row: an appointment is needed."
+  },
+  "statusOpen": "Open",
+  "@statusOpen": {
+    "description": "A facility that is open now."
+  },
+  "statusOpenAllDay": "Open 24 hours",
+  "@statusOpenAllDay": {
+    "description": "A facility open around the clock today."
+  },
+  "statusClosed": "Closed",
+  "@statusClosed": {
+    "description": "A facility that is closed now, with no known next opening."
+  },
+  "factBringPapers": "{count, plural, =1{Bring 1 paper} other{Bring {count} papers}}",
+  "@factBringPapers": {
+    "description": "On a result row: how many papers to bring.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceMiles": "{miles} mi",
+  "@distanceMiles": {
+    "description": "Distance from the person's location or ZIP code.",
+    "placeholders": {
+      "miles": {
+        "type": "String",
+        "example": "0.4"
+      }
+    }
+  },
+  "statusOpenUntil": "Open until {time}",
+  "@statusOpenUntil": {
+    "description": "A facility that is open now, and when it closes.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "6 PM"
+      }
+    }
+  },
+  "statusOpens": "Opens {time}",
+  "@statusOpens": {
+    "description": "A closed facility that opens later today.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 PM"
+      }
+    }
+  },
+  "statusOpensDay": "Opens {day} {time}",
+  "@statusOpensDay": {
+    "description": "A closed facility, and the day and time it next opens.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tue"
+      },
+      "time": {
+        "type": "String",
+        "example": "9 AM"
+      }
+    }
   }
 }

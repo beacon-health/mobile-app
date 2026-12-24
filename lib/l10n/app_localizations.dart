@@ -1648,12 +1648,6 @@ abstract class AppLocalizations {
   /// **'Unknown'**
   String get cardHoursUnknown;
 
-  /// A facility row's second line: city and state, then the kind of place.
-  ///
-  /// In en, this message translates to:
-  /// **'{place} • {category}'**
-  String cardPlaceAndCategory(String place, String category);
-
   /// When the team last checked a facility's details. The date is always MM/DD/YYYY.
   ///
   /// In en, this message translates to:
@@ -1671,6 +1665,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Address copied'**
   String get cardAddressCopied;
+
+  /// Heading of the short lists on an opened facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you go'**
+  String get visitTitle;
+
+  /// Heading over things a facility does not ask for: health insurance, a doctor's referral…
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t need'**
+  String get visitNotNeeded;
+
+  /// Heading over things a facility asks for: an appointment, proof of address…
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need'**
+  String get visitNeeded;
+
+  /// Heading over what a visit costs.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get visitCost;
+
+  /// Heading over the listing's own notes, income limit and service area.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get visitGoodToKnow;
+
+  /// Under "You'll need".
+  ///
+  /// In en, this message translates to:
+  /// **'An appointment'**
+  String get visitAppointment;
+
+  /// Under "An appointment".
+  ///
+  /// In en, this message translates to:
+  /// **'Book one before you go'**
+  String get visitAppointmentHint;
+
+  /// Under "You don't need".
+  ///
+  /// In en, this message translates to:
+  /// **'An appointment. You can walk in.'**
+  String get visitWalkIn;
+
+  /// Under "Cost", and on a result row.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicaid accepted'**
+  String get visitMedicaid;
+
+  /// Explains "Sliding scale".
+  ///
+  /// In en, this message translates to:
+  /// **'What you pay depends on your income'**
+  String get visitSlidingScaleHint;
+
+  /// Under "Before you go" when nothing is on file.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t have this information yet.'**
+  String get visitNothingKnown;
+
+  /// Leads into "Call and ask" or "Check their website".
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure if this is for you?'**
+  String get visitNotSure;
+
+  /// Link that calls the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Call and ask'**
+  String get visitCallAndAsk;
+
+  /// Link shown in place of "Call and ask" for a facility with no phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Check their website'**
+  String get visitCheckWebsite;
+
+  /// Opens the page with the address, hours, services and the rest.
+  ///
+  /// In en, this message translates to:
+  /// **'View more details'**
+  String get cardViewMoreDetails;
+
+  /// On a result row. Some services are free, not necessarily all.
+  ///
+  /// In en, this message translates to:
+  /// **'Free services'**
+  String get factFreeServices;
+
+  /// On a result row: no appointment needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk in'**
+  String get factWalkIn;
+
+  /// On a result row: an appointment is needed.
+  ///
+  /// In en, this message translates to:
+  /// **'By appointment'**
+  String get factByAppointment;
+
+  /// A facility that is open now.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get statusOpen;
+
+  /// A facility open around the clock today.
+  ///
+  /// In en, this message translates to:
+  /// **'Open 24 hours'**
+  String get statusOpenAllDay;
+
+  /// A facility that is closed now, with no known next opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get statusClosed;
+
+  /// On a result row: how many papers to bring.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Bring 1 paper} other{Bring {count} papers}}'**
+  String factBringPapers(int count);
+
+  /// Distance from the person's location or ZIP code.
+  ///
+  /// In en, this message translates to:
+  /// **'{miles} mi'**
+  String distanceMiles(String miles);
+
+  /// A facility that is open now, and when it closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {time}'**
+  String statusOpenUntil(String time);
+
+  /// A closed facility that opens later today.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {time}'**
+  String statusOpens(String time);
+
+  /// A closed facility, and the day and time it next opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {day} {time}'**
+  String statusOpensDay(String day, String time);
 }
 
 class _AppLocalizationsDelegate

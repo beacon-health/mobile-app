@@ -8,6 +8,7 @@ import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart'
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/domain/models/eligibility_model.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
+import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_card.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
@@ -58,6 +59,9 @@ void main() {
     eligibility: const FacilityEligibility(
       acceptsMedicaid: EligibilityValue.yes,
       acceptsWalkins: EligibilityValue.yes,
+      insuranceRequired: EligibilityValue.no,
+      proofOfResidency: EligibilityValue.yes,
+      slidingScaleAvailable: EligibilityValue.yes,
       freeServicesAvailable: EligibilityValue.yes,
       otherLanguages: EligibilityValue.yes,
       incomeLimit: 'At or below 200% of the Federal Poverty Level',
@@ -223,6 +227,18 @@ void main() {
         await settle(tester);
         expect(find.byType(FacilityCard), findsOneWidget);
         expect(find.textContaining('200%'), findsOneWidget);
+
+        // And everything else, on its own page.
+        await tester.ensureVisible(find.text('View more details'));
+        await settle(tester);
+        await tester.tap(find.text('View more details'));
+        await settle(tester);
+        expect(find.byType(FacilityDetailsPage), findsOneWidget);
+        await tester.drag(
+          find.byType(SingleChildScrollView).last,
+          const Offset(0, -6000),
+        );
+        await settle(tester);
       });
     });
   }

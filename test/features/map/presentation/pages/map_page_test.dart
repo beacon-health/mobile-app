@@ -707,7 +707,7 @@ void main() {
       // Directions sits under the name, above everything else.
       expect(
         tester.getTopLeft(find.text('Directions')).dy,
-        lessThan(tester.getTopLeft(find.text('Services')).dy),
+        lessThan(tester.getTopLeft(find.text('Before you go')).dy),
       );
     });
   });

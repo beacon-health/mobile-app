@@ -908,11 +908,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cardHoursUnknown => '未知';
 
   @override
-  String cardPlaceAndCategory(String place, String category) {
-    return '$place · $category';
-  }
-
-  @override
   String cardLastUpdated(DateTime date) {
     final intl.DateFormat dateDateFormat =
         intl.DateFormat('MM/dd/yyyy', localeName);
@@ -926,4 +921,97 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cardAddressCopied => '地址已复制';
+
+  @override
+  String get visitTitle => '出发之前';
+
+  @override
+  String get visitNotNeeded => '您不需要';
+
+  @override
+  String get visitNeeded => '您需要';
+
+  @override
+  String get visitCost => '费用';
+
+  @override
+  String get visitGoodToKnow => '须知';
+
+  @override
+  String get visitAppointment => '预约';
+
+  @override
+  String get visitAppointmentHint => '请在前往之前预约';
+
+  @override
+  String get visitWalkIn => '预约，可直接前往。';
+
+  @override
+  String get visitMedicaid => '接受 Medicaid';
+
+  @override
+  String get visitSlidingScaleHint => '费用根据您的收入而定';
+
+  @override
+  String get visitNothingKnown => '我们暂时没有这些信息。';
+
+  @override
+  String get visitNotSure => '不确定是否适合您？';
+
+  @override
+  String get visitCallAndAsk => '致电咨询';
+
+  @override
+  String get visitCheckWebsite => '查看其网站';
+
+  @override
+  String get cardViewMoreDetails => '查看更多详情';
+
+  @override
+  String get factFreeServices => '免费服务';
+
+  @override
+  String get factWalkIn => '无需预约';
+
+  @override
+  String get factByAppointment => '需预约';
+
+  @override
+  String get statusOpen => '营业中';
+
+  @override
+  String get statusOpenAllDay => '24 小时营业';
+
+  @override
+  String get statusClosed => '已关门';
+
+  @override
+  String factBringPapers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '携带 $count 份文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String distanceMiles(String miles) {
+    return '$miles 英里';
+  }
+
+  @override
+  String statusOpenUntil(String time) {
+    return '营业至 $time';
+  }
+
+  @override
+  String statusOpens(String time) {
+    return '$time 开门';
+  }
+
+  @override
+  String statusOpensDay(String day, String time) {
+    return '$day $time 开门';
+  }
 }

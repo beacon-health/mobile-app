@@ -415,20 +415,6 @@
   "@cardHoursUnknown": {
     "description": "Beside a day whose hours are not known."
   },
-  "cardPlaceAndCategory": "{place} · {category}",
-  "@cardPlaceAndCategory": {
-    "description": "A facility row's second line: city and state, then the kind of place.",
-    "placeholders": {
-      "place": {
-        "type": "String",
-        "example": "Chicago, IL"
-      },
-      "category": {
-        "type": "String",
-        "example": "Senior Services"
-      }
-    }
-  },
   "cardLastUpdated": "最后更新：{date}",
   "@cardLastUpdated": {
     "description": "When the team last checked a facility's details. The date is always MM/DD/YYYY.",
@@ -447,5 +433,142 @@
   "cardAddressCopied": "地址已复制",
   "@cardAddressCopied": {
     "description": "Shown after a facility's address is copied."
+  },
+  "visitTitle": "出发之前",
+  "@visitTitle": {
+    "description": "Heading of the short lists on an opened facility."
+  },
+  "visitNotNeeded": "您不需要",
+  "@visitNotNeeded": {
+    "description": "Heading over things a facility does not ask for: health insurance, a doctor's referral…"
+  },
+  "visitNeeded": "您需要",
+  "@visitNeeded": {
+    "description": "Heading over things a facility asks for: an appointment, proof of address…"
+  },
+  "visitCost": "费用",
+  "@visitCost": {
+    "description": "Heading over what a visit costs."
+  },
+  "visitGoodToKnow": "须知",
+  "@visitGoodToKnow": {
+    "description": "Heading over the listing's own notes, income limit and service area."
+  },
+  "visitAppointment": "预约",
+  "@visitAppointment": {
+    "description": "Under \"You'll need\"."
+  },
+  "visitAppointmentHint": "请在前往之前预约",
+  "@visitAppointmentHint": {
+    "description": "Under \"An appointment\"."
+  },
+  "visitWalkIn": "预约，可直接前往。",
+  "@visitWalkIn": {
+    "description": "Under \"You don't need\"."
+  },
+  "visitMedicaid": "接受 Medicaid",
+  "@visitMedicaid": {
+    "description": "Under \"Cost\", and on a result row."
+  },
+  "visitSlidingScaleHint": "费用根据您的收入而定",
+  "@visitSlidingScaleHint": {
+    "description": "Explains \"Sliding scale\"."
+  },
+  "visitNothingKnown": "我们暂时没有这些信息。",
+  "@visitNothingKnown": {
+    "description": "Under \"Before you go\" when nothing is on file."
+  },
+  "visitNotSure": "不确定是否适合您？",
+  "@visitNotSure": {
+    "description": "Leads into \"Call and ask\" or \"Check their website\"."
+  },
+  "visitCallAndAsk": "致电咨询",
+  "@visitCallAndAsk": {
+    "description": "Link that calls the facility."
+  },
+  "visitCheckWebsite": "查看其网站",
+  "@visitCheckWebsite": {
+    "description": "Link shown in place of \"Call and ask\" for a facility with no phone."
+  },
+  "cardViewMoreDetails": "查看更多详情",
+  "@cardViewMoreDetails": {
+    "description": "Opens the page with the address, hours, services and the rest."
+  },
+  "factFreeServices": "免费服务",
+  "@factFreeServices": {
+    "description": "On a result row. Some services are free, not necessarily all."
+  },
+  "factWalkIn": "无需预约",
+  "@factWalkIn": {
+    "description": "On a result row: no appointment needed."
+  },
+  "factByAppointment": "需预约",
+  "@factByAppointment": {
+    "description": "On a result row: an appointment is needed."
+  },
+  "statusOpen": "营业中",
+  "@statusOpen": {
+    "description": "A facility that is open now."
+  },
+  "statusOpenAllDay": "24 小时营业",
+  "@statusOpenAllDay": {
+    "description": "A facility open around the clock today."
+  },
+  "statusClosed": "已关门",
+  "@statusClosed": {
+    "description": "A facility that is closed now, with no known next opening."
+  },
+  "factBringPapers": "{count, plural, other{携带 {count} 份文件}}",
+  "@factBringPapers": {
+    "description": "On a result row: how many papers to bring.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceMiles": "{miles} 英里",
+  "@distanceMiles": {
+    "description": "Distance from the person's location or ZIP code.",
+    "placeholders": {
+      "miles": {
+        "type": "String",
+        "example": "0.4"
+      }
+    }
+  },
+  "statusOpenUntil": "营业至 {time}",
+  "@statusOpenUntil": {
+    "description": "A facility that is open now, and when it closes.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "6 PM"
+      }
+    }
+  },
+  "statusOpens": "{time} 开门",
+  "@statusOpens": {
+    "description": "A closed facility that opens later today.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2 PM"
+      }
+    }
+  },
+  "statusOpensDay": "{day} {time} 开门",
+  "@statusOpensDay": {
+    "description": "A closed facility, and the day and time it next opens.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tue"
+      },
+      "time": {
+        "type": "String",
+        "example": "9 AM"
+      }
+    }
   }
 }

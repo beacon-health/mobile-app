@@ -197,17 +197,35 @@ runs once. Pages that must react to changes made elsewhere (Settings editing the
 ZIP, Profile editing what you can provide, favorites finishing their load)
 subscribe to the relevant service in `initState` and re-filter on notify.
 
-**A facility is one card on one surface.** `FacilityCard` is a row of the
-map's list, expanding in place, and the whole of the sheet a tapped pin opens.
-Its header is kept short: the name, then "City, ST • kind of place"
-(`category_detail`); in a collapsed row the name is one line, in full once
-the row opens. The whole row shows and hides the details; the arrow at the
-header's bottom-right is only a cue. Directions, Call, and Website sit directly under the
-header, with the street address below them; a tap copies it. In the sheet, a
-band a full touch target tall around the handle takes the swipes, since
-everything beneath it scrolls. "Last updated" closes the details for listings
-the team has checked (`last_checked_at`). Home's Favorites and Recently viewed
-both open the card on the Map; feedback is given from the card.
+**A facility is one card on one surface, and a page for the rest.**
+`FacilityCard` is a row of the map's list, expanding in place, and the whole of
+the sheet a tapped pin opens. Its header is the name, then `FacilityText.caption`:
+distance, kind of place (`category_detail`), and whether it is open. Distance is
+measured from the saved location or ZIP, never the middle of the map; with none
+saved, the city stands in. A collapsed row adds up to three facts (cost, access,
+papers to bring), and keeps the name to one line. The whole row shows and hides
+the details; the arrow at the header's bottom-right is only a cue. Opened, the
+card holds Directions, Call, and Website, then "Before you go"
+(`VisitOverview`), and "View more details" pushes `FacilityDetailsPage`: the
+address (a tap copies it), description, At a glance, services, hours, "Last
+updated" for listings the team has checked (`last_checked_at`), and feedback.
+That page is a route, so back returns to the map as it was. In the sheet, a band
+a full touch target tall around the handle takes the swipes, since everything
+beneath it scrolls. Home's Favorites and Recently viewed both open the card on
+the Map.
+
+**"Before you go" says only what is on file.** `VisitFacts` sorts a facility's
+Y/N/U eligibility fields into "You don't need", "You'll need", "Cost", and "Good
+to know". Unknown appears nowhere, because it must never read as "you don't need
+it"; a heading with nothing under it is left out, and a facility with nothing at
+all says so and offers a call. "You can walk in" needs `accepts_walkins`: not
+being appointment-only doesn't promise it. There is no field for ID, so the app
+makes no claim about one; the listing's own note often does, under "Good to
+know".
+
+**Open or closed comes from `OpenStatus`**, which agrees with the Open now
+filter. Days the source doesn't know, or qualifies ("1st Saturday only"), are
+unknown rather than closed, and the row then says nothing about hours.
 
 **Tabs and map overlays are not routes, so Android's back button is handled by
 hand.** `MainNavBar` wraps the shell in a `PopScope`: back first asks
@@ -423,8 +441,8 @@ render widgets with the real theme, localizations, and providers.
 
 - **Unit tests** cover services, models, filtering, map geometry, marker
   grouping, and the category taxonomy.
-- **Widget tests** cover the shared components, the facility card and list
-  panel, the dialogs, sign-in, Settings, Profile, and the first-run flow.
+- **Widget tests** cover the shared components, the facility card, "Before you
+  go", the details page, the list panel, the dialogs, sign-in, Settings, Profile, and the first-run flow.
 - **Accessibility tests** (`test/accessibility/`) run every screen at 200% and
   310% text on a small phone, in English and Spanish, and fail on any
   overflow. `test/core/theme/contrast_test.dart` holds the painted color

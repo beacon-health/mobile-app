@@ -162,7 +162,8 @@ void main() {
           eligibility: const FacilityEligibility(
             acceptsWalkins: EligibilityValue.yes,
             freeServicesAvailable: EligibilityValue.yes,
-            wheelchairAccessible: EligibilityValue.yes,
+            insuranceRequired: EligibilityValue.no,
+            proofOfResidency: EligibilityValue.yes,
           ),
         );
         await pumpThemed(
@@ -178,8 +179,7 @@ void main() {
                     onToggleFavorite: () {},
                     buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
                     onLaunchUrl: (_) async {},
-                    onRate: () {},
-                    onSubmitCorrection: () {},
+                    onViewDetails: () {},
                   ),
               ],
             ),
