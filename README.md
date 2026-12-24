@@ -669,6 +669,9 @@ that depends on how a store build is signed (see "Releasing").
 - **Each App Store release needs a version bump** in `pubspec.yaml`. Once a
   version is approved, TestFlight rejects further builds on it (ITMS-90186, "the
   pre-release train is closed"), so `ios-build.yml` fails until the bump lands.
+- **Beacon runs on iPad as an iPad app.** Apple doesn't let a later version drop
+  it, and the App Store listing needs at least one 13-inch iPad screenshot
+  (2064 × 2752 or 2048 × 2732, either way up).
 
 TestFlight uses **automatic signing with an App Store Connect API key** — no
 Fastlane Match, no certificates repo. Every run signs with the team's one
