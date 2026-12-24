@@ -17,7 +17,6 @@ import 'package:beacon_app/core/widgets/drag_handle.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/section_header.dart';
 import 'package:beacon_app/core/widgets/tag_chip.dart';
-import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
@@ -419,7 +418,6 @@ final _screens = <String, Widget Function()>{
   'login': () => const LoginPage(),
   'location_choice': () => const LocationChoicePage(),
   'zip_entry': () => const ZipEntryPage(),
-  'eligibility_onboarding': () => const EligibilityOnboardingPage(),
   'settings': () => const SettingsPage(),
   'profile_guest': () => const ProfilePage(),
 };

@@ -143,6 +143,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get eligReferralRequired => '医生转诊单';
 
   @override
+  String get prefNoProofOfIncome => '不要求收入证明';
+
+  @override
+  String get prefNoProofOfAddress => '不要求住址证明';
+
+  @override
+  String get prefNoInsurance => '不要求医疗保险';
+
+  @override
+  String get prefNoReferral => '不要求医生转诊单';
+
+  @override
+  String get prefAcceptsMedicaid => '接受 Medicaid（医疗补助）';
+
+  @override
   String get prefAcceptsWalkIns => '接受无预约就诊';
 
   @override
@@ -296,6 +311,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonCheckConnection => '请检查网络连接，然后重试。';
 
   @override
+  String get commonTooManySearches => '短时间内搜索次数过多。请等一分钟后重试。';
+
+  @override
   String get homeFavoritesLoadFailed => '无法加载您的收藏';
 
   @override
@@ -356,9 +374,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAppearance => '外观';
-
-  @override
-  String get settingsEligibility => '您具备的条件';
 
   @override
   String get settingsZipCode => '邮政编码';
@@ -439,7 +454,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authSignInPromptTitle => '请登录以使用此功能';
 
   @override
-  String get authSignInPromptBody => '登录即可保存收藏、按偏好筛选并评价机构。';
+  String get authSignInPromptBody => '登录即可保存收藏并评价机构。';
 
   @override
   String get authSignInError => '登录失败，请重试。';
@@ -503,9 +518,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navProfile => '个人资料';
-
-  @override
-  String get profileApplyEligibility => '按我具备的条件筛选';
 
   @override
   String get profileSignedIn => '已登录';
@@ -610,13 +622,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonLinkFailed => '无法打开该链接。';
-
-  @override
-  String get onboardingEligibilityTitle => '您具备以下哪些条件？';
-
-  @override
-  String get onboardingEligibilitySubtitle =>
-      '这些信息有助于我们为您匹配能够为您服务的机构。您可以随时在个人资料中更新。';
 
   @override
   String get onboardingContinue => '继续';
@@ -804,9 +809,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mapNothingInViewHint => '缩小或移动地图以查看更多。';
 
   @override
-  String get eligAcceptsMedicaid => 'Medicaid（医疗补助）';
-
-  @override
   String get chipMedicaid => 'Medicaid';
 
   @override
@@ -895,14 +897,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get eligProofOfResidencyHint => '身份证件、租约或水电费账单';
-
-  @override
-  String get onboardingSkip => '暂时跳过';
-
-  @override
-  String onboardingStep(int step, int total) {
-    return '第 $step 步，共 $total 步';
-  }
 
   @override
   String get authTermsSuffix => '。';

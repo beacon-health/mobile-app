@@ -4,7 +4,6 @@ import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/navigation/app_router.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/coverage_service.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
@@ -12,6 +11,7 @@ import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
+import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/features/map/presentation/widgets/markers/marker_icon_factory.dart';
@@ -57,7 +57,11 @@ class FakeFacilityRepository implements FacilityRepositoryBase {
   /// While true, every read throws, as the real repository does offline.
   bool offline = false;
 
+  /// While true, every read is turned away for asking too often.
+  bool limited = false;
+
   void _checkOnline() {
+    if (limited) throw const SearchLimitException();
     if (offline) throw Exception('offline');
   }
 
@@ -88,21 +92,14 @@ class FakeFacilityRepository implements FacilityRepositoryBase {
       );
 
   @override
-  Future<List<Facility>> loadFacilities() async => List.of(facilities);
-
-  @override
-  Stream<List<Facility>> getFacilitiesStream() =>
-      Stream.value(List.of(facilities));
-
-  @override
   Future<List<Facility>> searchFacilities(
     String query, {
-    double? latitude,
-    double? longitude,
+    required double latitude,
+    required double longitude,
     double? radiusMiles,
   }) async {
     _checkOnline();
-    final coveredStates = radiusMiles == null && latitude != null;
+    final coveredStates = radiusMiles == null;
     if (coveredStates) searches.add(query);
     return [
       for (final f in [...facilities, if (coveredStates) ...elsewhere])
@@ -169,7 +166,6 @@ Future<PlatformLog> resetAppState(
   GuestModeService().debugUser = null;
   CoverageService().debugReset();
   CoverageService().debugSetStates(['IL']);
-  await EligibilityPreferencesService().clear();
   await AccessibilitySettings().setOpenMapAsList(false);
   await AccessibilitySettings().setLargerMapPins(false);
   RecentFacilitiesService().clear();
@@ -288,9 +284,6 @@ Future<FakeGoogleMaps> pumpAppShell(
         ),
         ChangeNotifierProvider<RecentFacilitiesService>.value(
           value: RecentFacilitiesService(),
-        ),
-        ChangeNotifierProvider<EligibilityPreferencesService>.value(
-          value: EligibilityPreferencesService(),
         ),
         ChangeNotifierProvider<AccessibilitySettings>.value(
           value: AccessibilitySettings(),

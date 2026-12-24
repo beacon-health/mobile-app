@@ -1,6 +1,9 @@
 import 'package:beacon_app/features/map/data/facility_repository.dart';
+import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/data/supabase_facility_service.dart';
+import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The data layer around the `facilities_near` query: what it asks for, what
 /// it caches, and how it copes with bad rows and failures.
@@ -236,6 +239,74 @@ void main() {
       expect(facility.eligibilityRequirements['accepts_medicaid'], isTrue);
       expect(facility.eligibility!.incomeLimit, 'Below 200% FPL');
       expect(facility.eligibility!.serviceArea, 'Cook County');
+    });
+  });
+
+  group('SupabaseFacilityService lookups by id', () {
+    late List<List<String>> asked;
+
+    SupabaseFacilityService service() => SupabaseFacilityService(
+          idsQuery: (params) async {
+            final ids = params['ids'] as List<String>;
+            asked.add(ids);
+            return [
+              for (final id in ids)
+                if (id != 'gone') row(id),
+            ];
+          },
+        );
+
+    setUp(() => asked = []);
+
+    test('asks for exactly the ids it was given', () async {
+      final found = await service().getFacilitiesByIds(['a', 'gone', 'b']);
+
+      expect(asked, [
+        ['a', 'gone', 'b'],
+      ]);
+      expect(found.map((f) => f.id), ['a', 'b']);
+    });
+
+    test('asks nothing when there are none', () async {
+      expect(await service().getFacilitiesByIds([]), isEmpty);
+      expect(asked, isEmpty);
+    });
+
+    test('splits a long list, since one call answers 100', () async {
+      final ids = [for (var i = 0; i < 250; i++) 'f$i'];
+
+      final found = await service().getFacilitiesByIds(ids);
+
+      expect(asked.map((a) => a.length), [100, 100, 50]);
+      expect(found.map((f) => f.id), ids);
+    });
+
+    test('one facility, or null when Beacon has none by that id', () async {
+      expect((await service().getFacilityById('a'))!.id, 'a');
+      expect(await service().getFacilityById('gone'), isNull);
+    });
+  });
+
+  group('SupabaseFacilityService over the search limit', () {
+    Future<List<Facility>> nearby(PostgrestException answer) =>
+        SupabaseFacilityService(nearbyQuery: (_) async => throw answer)
+            .getFacilitiesNearLocation(
+          latitude: 41.88,
+          longitude: -87.63,
+          radiusKm: 8,
+        );
+
+    test('says so, apart from any other failure', () {
+      expect(
+        nearby(
+          const PostgrestException(message: 'wait', code: 'rate_limited'),
+        ),
+        throwsA(isA<SearchLimitException>()),
+      );
+      expect(
+        nearby(const PostgrestException(message: 'denied', code: '42501')),
+        throwsA(isA<PostgrestException>()),
+      );
     });
   });
 

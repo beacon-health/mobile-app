@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:beacon_app/core/services/auth_stream_errors.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
@@ -13,6 +12,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Bridges local preferences (ZIP, theme, locale, location opt-in) with the
 /// signed-in user's `user_settings` row. On sign-in it applies the remote row
 /// locally (inserting one if absent); call [pushLocal] after any local change.
+///
+/// The row's `eligibility` and `preferences` columns belong to older app
+/// versions. Nothing here reads or sends them, so what those versions saved
+/// stays as it was.
 class UserSettingsService {
   UserSettingsService._();
   static final UserSettingsService instance = UserSettingsService._();
@@ -132,8 +135,6 @@ class UserSettingsService {
     final themeMode = row['theme_mode'] as String?;
     final locale = row['locale'] as String?;
     final locationSearchEnabled = row['location_search_enabled'] as bool?;
-    final eligibilityJson = row['eligibility'];
-    final preferencesJson = row['preferences'];
 
     // Lat/lng are looked up again from the ZIP, so the cloud row holds no
     // device-derived coordinates that could go stale. Anything that isn't five
@@ -173,14 +174,6 @@ class UserSettingsService {
     if (locale != null && locale.isNotEmpty) {
       await LocaleProvider().setLocale(Locale(locale), syncToCloud: false);
     }
-    await EligibilityPreferencesService().applyFromCloud(
-      eligibility: eligibilityJson is Map<String, dynamic>
-          ? EligibilityState.fromJson(eligibilityJson)
-          : null,
-      preferences: preferencesJson is Map<String, dynamic>
-          ? PreferencesState.fromJson(preferencesJson)
-          : null,
-    );
   }
 
   Map<String, dynamic> _payload(
@@ -188,7 +181,6 @@ class UserSettingsService {
     bool includeCreatedAt = false,
   }) {
     final zip = ZipCodeService();
-    final ep = EligibilityPreferencesService();
     final now = DateTime.now().toUtc().toIso8601String();
     // While GPS is in use, zipCode holds a label rather than a real ZIP.
     // Storing it would fail to geocode on the next sign-in.
@@ -201,8 +193,6 @@ class UserSettingsService {
       'theme_mode': _themeModeName(ThemeModeProvider().themeMode),
       'locale': LocaleProvider().locale.languageCode,
       'location_search_enabled': zip.locationSearchEnabled,
-      'eligibility': ep.eligibility.toJson(),
-      'preferences': ep.preferences.toJson(),
       'updated_at': now,
       if (includeCreatedAt) 'created_at': now,
     };

@@ -1,4 +1,3 @@
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
 import 'package:beacon_app/features/profile/presentation/pages/profile_page.dart';
@@ -9,8 +8,6 @@ import '../../helpers/app_shell.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
-  final eligibility = EligibilityPreferencesService();
-
   Future<void> pumpProfile(WidgetTester tester, {bool signedIn = true}) async {
     await resetAppState(tester);
     if (signedIn) {
@@ -85,39 +82,13 @@ void main() {
       expect(find.text('Your requests'), findsOneWidget);
     });
 
-    testWidgets('a checked box saves', (tester) async {
+    testWidgets('does not ask what they have access to', (tester) async {
+      // Those are filters on the Map now, not part of the account.
       await pumpProfile(tester);
-      await eligibility.setApplyEligibilityToSearch(true);
-      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('Delete account'));
 
-      await scrollTo(tester, find.text('Medicaid'));
-      await tester.tap(find.text('Medicaid'));
-      await tester.pumpAndSettle();
-
-      expect(eligibility.eligibility.acceptsMedicaid, isTrue);
-      expect(eligibility.eligibility.insuranceRequired, isFalse);
-    });
-
-    testWidgets(
-        'switching the filter off locks the answers without losing them',
-        (tester) async {
-      await pumpProfile(tester);
-      await eligibility.updateEligibility(
-        const EligibilityState(proofOfIncome: true, applyToSearch: true),
-      );
-      await tester.pumpAndSettle();
-
-      await scrollTo(tester, find.text(_filterSwitch));
-      await tester.tap(find.text(_filterSwitch));
-      await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('Medicaid'));
-
-      final boxes =
-          tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile));
-      expect(boxes, hasLength(5));
-      expect(boxes.map((tile) => tile.onChanged), everyElement(isNull));
-      expect(eligibility.eligibility.applyToSearch, isFalse);
-      expect(eligibility.eligibility.proofOfIncome, isTrue);
+      expect(find.byType(Switch), findsNothing);
+      expect(find.byType(Checkbox), findsNothing);
     });
   });
 
@@ -130,15 +101,5 @@ void main() {
       expect(find.text('Sign out'), findsNothing);
       expect(find.text('Delete account'), findsNothing);
     });
-
-    testWidgets('is not asked what they can provide', (tester) async {
-      // An account feature, like the sign-out it sits beside.
-      await pumpProfile(tester, signedIn: false);
-
-      expect(find.text('What you have access to'), findsNothing);
-      expect(find.text(_filterSwitch), findsNothing);
-    });
   });
 }
-
-const _filterSwitch = 'Filter by what I have access to';

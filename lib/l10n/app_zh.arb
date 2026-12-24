@@ -51,6 +51,11 @@
   "eligProofOfResidency": "住址证明",
   "eligInsuranceRequired": "医疗保险",
   "eligReferralRequired": "医生转诊单",
+  "prefNoProofOfIncome": "不要求收入证明",
+  "prefNoProofOfAddress": "不要求住址证明",
+  "prefNoInsurance": "不要求医疗保险",
+  "prefNoReferral": "不要求医生转诊单",
+  "prefAcceptsMedicaid": "接受 Medicaid（医疗补助）",
   "prefAcceptsWalkIns": "接受无预约就诊",
   "prefAppointmentOnly": "需要预约",
   "prefOpenToImmigrants": "为移民提供服务",
@@ -102,6 +107,7 @@
   "settingsZipNotFoundError": "找不到该邮政编码。如果是邮政信箱的编码，请尝试附近街道地址的邮政编码。",
   "settingsZipCheckFailed": "无法查询该邮政编码。请检查号码和网络连接，然后重试。",
   "commonCheckConnection": "请检查网络连接，然后重试。",
+  "commonTooManySearches": "短时间内搜索次数过多。请等一分钟后重试。",
   "homeFavoritesLoadFailed": "无法加载您的收藏",
   "ratingsLoadFailed": "无法加载您的评价",
   "requestsLoadFailed": "无法加载您的请求",
@@ -129,7 +135,6 @@
   "settingsApp": "应用",
   "settingsLanguage": "语言",
   "settingsAppearance": "外观",
-  "settingsEligibility": "您具备的条件",
   "settingsZipCode": "邮政编码",
   "settingsAbout": "关于",
   "settingsPrivacyPolicy": "隐私政策",
@@ -162,7 +167,7 @@
   "authPrivacyPolicy": "隐私政策",
   "authSelectLanguage": "选择语言",
   "authSignInPromptTitle": "请登录以使用此功能",
-  "authSignInPromptBody": "登录即可保存收藏、按偏好筛选并评价机构。",
+  "authSignInPromptBody": "登录即可保存收藏并评价机构。",
   "authSignInError": "登录失败，请重试。",
   "authNoGoogleAccount": "此手机上没有 Google 账号。请先在“设置”中添加一个，然后重试。",
   "authAppleUnavailable": "无法完成“通过 Apple 登录”。请确认此 iPhone 已在“设置”中登录 Apple 账户，然后重试。",
@@ -183,7 +188,6 @@
   "settingsSignOutSuccess": "已退出登录",
   "commonCancel": "取消",
   "navProfile": "个人资料",
-  "profileApplyEligibility": "按我具备的条件筛选",
   "profileSignedIn": "已登录",
   "profileSignedInThrough": "已通过 {provider} 登录",
   "@profileSignedInThrough": {
@@ -225,8 +229,6 @@
   "categoryChipSeniors": "长者",
   "categoryChipVeterans": "退伍军人",
   "commonLinkFailed": "无法打开该链接。",
-  "onboardingEligibilityTitle": "您具备以下哪些条件？",
-  "onboardingEligibilitySubtitle": "这些信息有助于我们为您匹配能够为您服务的机构。您可以随时在个人资料中更新。",
   "onboardingContinue": "继续",
   "onboardingTagline": "查找您附近的免费和低价资源。",
   "zipEntryTitle": "您的邮政编码是什么？",
@@ -321,7 +323,6 @@
   },
   "mapNothingInView": "地图的这一区域没有资源",
   "mapNothingInViewHint": "缩小或移动地图以查看更多。",
-  "eligAcceptsMedicaid": "Medicaid（医疗补助）",
   "chipMedicaid": "Medicaid",
   "cardIncomeLimit": "收入限制",
   "cardServiceArea": "服务区域",
@@ -383,18 +384,6 @@
   "cardHideDetails": "隐藏详情",
   "eligProofOfIncomeHint": "工资单、报税表或福利证明信",
   "eligProofOfResidencyHint": "身份证件、租约或水电费账单",
-  "onboardingSkip": "暂时跳过",
-  "onboardingStep": "第 {step} 步，共 {total} 步",
-  "@onboardingStep": {
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "authTermsSuffix": "。",
   "authLanguageButton": "语言：{language}。更改语言",
   "@authLanguageButton": {

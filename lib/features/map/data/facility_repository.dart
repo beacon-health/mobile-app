@@ -5,8 +5,6 @@ import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 /// implementation can be swapped (e.g. for an offline cache). Every method
 /// throws when the data can't be read.
 abstract class FacilityRepositoryBase {
-  Future<List<Facility>> loadFacilities();
-
   Future<List<Facility>> loadFacilitiesWithDistance({
     required double latitude,
     required double longitude,
@@ -19,12 +17,10 @@ abstract class FacilityRepositoryBase {
     double radiusInKm = 50.0,
   });
 
-  Stream<List<Facility>> getFacilitiesStream();
-
   Future<List<Facility>> searchFacilities(
     String query, {
-    double? latitude,
-    double? longitude,
+    required double latitude,
+    required double longitude,
     double? radiusMiles,
   });
 
@@ -43,11 +39,6 @@ class FacilityRepository implements FacilityRepositoryBase {
   final SupabaseFacilityService _service;
 
   static const double _milesToKm = 1.60934;
-
-  /// A capped page with no proximity filter. Real queries should use
-  /// [loadFacilitiesWithDistance]; this only satisfies the interface.
-  @override
-  Future<List<Facility>> loadFacilities() => _service.searchFacilities('');
 
   @override
   Future<List<Facility>> loadFacilitiesWithDistance({
@@ -73,19 +64,14 @@ class FacilityRepository implements FacilityRepositoryBase {
         radiusKm: radiusInKm,
       );
 
-  /// Returns a single-shot stream wrapping [loadFacilities] (bounded slice).
-  @override
-  Stream<List<Facility>> getFacilitiesStream() =>
-      Stream.fromFuture(loadFacilities());
-
   /// Searches facilities by text. With a location and no [radiusMiles], it
   /// covers every launched state, nearest the location first — how the Map's
   /// search bar finds places outside the loaded area.
   @override
   Future<List<Facility>> searchFacilities(
     String query, {
-    double? latitude,
-    double? longitude,
+    required double latitude,
+    required double longitude,
     double? radiusMiles,
   }) =>
       _service.searchFacilities(

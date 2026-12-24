@@ -1,4 +1,5 @@
 import 'package:beacon_app/core/services/error_reporter.dart';
+import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/utils/search_text.dart';
 import 'package:flutter/foundation.dart';
@@ -18,9 +19,12 @@ class SupabaseFacilityService {
     Future<dynamic> Function(Map<String, dynamic> params)? nearbyQuery,
     @visibleForTesting
     Future<dynamic> Function(Map<String, dynamic> params)? searchQuery,
+    @visibleForTesting
+    Future<dynamic> Function(Map<String, dynamic> params)? idsQuery,
   })  : _injectedClient = client,
         _nearbyQuery = nearbyQuery,
-        _searchQuery = searchQuery;
+        _searchQuery = searchQuery,
+        _idsQuery = idsQuery;
 
   final SupabaseClient? _injectedClient;
 
@@ -30,6 +34,9 @@ class SupabaseFacilityService {
 
   /// Replaces the `search_facilities` call in tests.
   final Future<dynamic> Function(Map<String, dynamic> params)? _searchQuery;
+
+  /// Replaces the `facilities_by_ids` call in tests.
+  final Future<dynamic> Function(Map<String, dynamic> params)? _idsQuery;
 
   /// Resolved on use, so building the service never needs a live session.
   SupabaseClient get _client => _injectedClient ?? Supabase.instance.client;
@@ -45,8 +52,12 @@ class SupabaseFacilityService {
   /// How many matches a covered-states search returns.
   static const int _maxSearchResults = 50;
 
-  /// View used for single-record lookups (column mapping + eligibility join).
-  static const String _viewName = 'fct_supabase_full';
+  /// Full records by id, wherever they are: `facilities_by_ids(ids)`. Same
+  /// state gate as [_rpcName].
+  static const String _idsRpcName = 'facilities_by_ids';
+
+  /// How many ids one `facilities_by_ids` call answers; it ignores the rest.
+  static const int _maxIds = 100;
 
   /// Server-side result cap. Matches the RPC default; the map/list never needs
   /// more than this for one region.
@@ -74,8 +85,7 @@ class SupabaseFacilityService {
       'radius_m': radiusKm * 1000.0,
       'max_results': _maxResults,
     };
-    final response = await (_nearbyQuery?.call(params) ??
-        _client.rpc<dynamic>(_rpcName, params: params));
+    final response = await _call(_rpcName, params, _nearbyQuery);
 
     final facilities = _parseRows(response);
     _putCache(key, facilities);
@@ -85,35 +95,36 @@ class SupabaseFacilityService {
   /// Fetches facilities by id, independent of the current map region — a
   /// favorite 500 mi away is still resolvable.
   Future<List<Facility>> getFacilitiesByIds(List<String> ids) async {
-    if (ids.isEmpty) return const [];
-    final response = await _client.from(_viewName).select().inFilter('id', ids);
-    return _parseRows(response);
+    final responses = await Future.wait([
+      for (var i = 0; i < ids.length; i += _maxIds)
+        _call(
+          _idsRpcName,
+          {'ids': ids.skip(i).take(_maxIds).toList()},
+          _idsQuery,
+        ),
+    ]);
+    return [for (final response in responses) ..._parseRows(response)];
   }
 
-  /// Fetches a single facility by id from the view (full record, lazily loaded
-  /// when a card is opened).
-  Future<Facility?> getFacilityById(String id) async {
-    final response =
-        await _client.from(_viewName).select().eq('id', id).maybeSingle();
-    if (response == null) return null;
-    return Facility.fromSupabase(Map<String, dynamic>.from(response));
-  }
+  /// Fetches a single facility by id (full record, lazily loaded when a card
+  /// is opened).
+  Future<Facility?> getFacilityById(String id) async =>
+      (await getFacilitiesByIds([id])).firstOrNull;
 
   /// Searches facilities by text:
-  /// - with a location and a radius, within that region (by name and
-  ///   description, over the cached region pool);
-  /// - with a location and no radius, across every launched state, by name,
-  ///   street, city, ZIP, or kind of place, nearest the location first;
-  /// - with neither, across a capped slice of the view.
+  /// - with a radius, within that region (by name and description, over the
+  ///   cached region pool);
+  /// - without one, across every launched state, by name, street, city, ZIP,
+  ///   or kind of place, nearest the location first.
   Future<List<Facility>> searchFacilities(
     String query, {
-    double? latitude,
-    double? longitude,
+    required double latitude,
+    required double longitude,
     double? radiusKm,
   }) async {
     final q = query.trim();
 
-    if (latitude != null && longitude != null && radiusKm != null) {
+    if (radiusKm != null) {
       final pool = await getFacilitiesNearLocation(
         latitude: latitude,
         longitude: longitude,
@@ -130,40 +141,51 @@ class SupabaseFacilityService {
           .toList();
     }
 
-    if (latitude != null && longitude != null) {
-      if (q.length < 2) return const [];
-      final responses = await Future.wait([
-        for (final spelling in searchSpellings(q))
-          _searchCoveredStates(spelling, latitude, longitude),
-      ]);
-      final seen = <String>{};
-      return [
-        for (final response in responses)
-          for (final facility in _parseRows(response))
-            if (seen.add(facility.id)) facility,
-      ];
-    }
-
-    final builder = _client.from(_viewName).select();
-    final response = q.isEmpty
-        ? await builder.limit(_maxResults)
-        : await builder.ilike('facility_name', '%$q%').limit(_maxResults);
-    return _parseRows(response);
+    if (q.length < 2) return const [];
+    final responses = await Future.wait([
+      for (final spelling in searchSpellings(q))
+        _searchCoveredStates(spelling, latitude, longitude),
+    ]);
+    final seen = <String>{};
+    return [
+      for (final response in responses)
+        for (final facility in _parseRows(response))
+          if (seen.add(facility.id)) facility,
+    ];
   }
 
   Future<dynamic> _searchCoveredStates(
     String query,
     double latitude,
     double longitude,
+  ) =>
+      _call(
+        _searchRpcName,
+        {
+          'q': query,
+          'lat': latitude,
+          'lng': longitude,
+          'max_results': _maxSearchResults,
+        },
+        _searchQuery,
+      );
+
+  /// Calls [function], or [standIn] in tests. Throws a
+  /// [SearchLimitException] when the database says to slow down.
+  Future<dynamic> _call(
+    String function,
+    Map<String, dynamic> params,
+    Future<dynamic> Function(Map<String, dynamic> params)? standIn,
   ) async {
-    final params = <String, dynamic>{
-      'q': query,
-      'lat': latitude,
-      'lng': longitude,
-      'max_results': _maxSearchResults,
-    };
-    return await (_searchQuery?.call(params) ??
-        _client.rpc<dynamic>(_searchRpcName, params: params));
+    try {
+      return await (standIn?.call(params) ??
+          _client.rpc<dynamic>(function, params: params));
+    } on PostgrestException catch (e) {
+      if (e.code == SearchLimitException.code) {
+        throw const SearchLimitException();
+      }
+      rethrow;
+    }
   }
 
   List<Facility> _parseRows(dynamic response) {

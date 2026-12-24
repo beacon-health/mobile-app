@@ -114,9 +114,8 @@ commands, or make text edits with the file tools instead of the shell.
   route joins the chain in `MapPageState.handleBack()` / `mapBackTarget`, with
   a `pressBack` test (README → Architecture).
 - `FacilityCategories` is the single source of truth for the taxonomy,
-  `FacilityFilterService.eligibilityGates` for what the "what do you have
-  access to" answers hide, and `EligibilityChecklist` for how the question is
-  worded.
+  and `PreferenceRequirement` for the "Only show places that" switches: the
+  column each reads and the answer it wants.
 - Which sign-in providers a platform offers (Apple then Google on iOS,
   Google on Android, Google then Apple on the web) lives only in `nativeSignInProvidersFor`, and every
   sign-in surface uses `NativeSignInButtons`.

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/maps_availability.dart';
@@ -19,6 +18,7 @@ import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
+import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/features/map/presentation/providers/map_facilities.dart';
@@ -260,7 +260,6 @@ class MapPageState extends State<MapPage>
     // AutomaticKeepAlive means initState runs once, so each of these must be
     // listened to or Map drifts from Settings, Profile, and the favorites.
     zipService.addListener(_onZipServiceChanged);
-    EligibilityPreferencesService().addListener(_onEligibilityChanged);
     _facilityProvider.addListener(_onFavoritesChanged);
     AccessibilitySettings().addListener(_onAccessibilityChanged);
   }
@@ -441,7 +440,6 @@ class MapPageState extends State<MapPage>
     _searchDebounce?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     ZipCodeService().removeListener(_onZipServiceChanged);
-    EligibilityPreferencesService().removeListener(_onEligibilityChanged);
     _facilityProvider.removeListener(_onFavoritesChanged);
     AccessibilitySettings().removeListener(_onAccessibilityChanged);
     _disposeMapController();
@@ -960,13 +958,6 @@ class MapPageState extends State<MapPage>
     }
   }
 
-  /// Re-runs filtering when the "what you can provide" answers change on the
-  /// Profile tab (this map stays alive in the IndexedStack, so it must react
-  /// explicitly).
-  void _onEligibilityChanged() {
-    if (mounted) _filterFacilities();
-  }
-
   /// Favorites arrive after the facilities they belong to, and from a
   /// provider this page doesn't rebuild on. Fold the hearts in when they land;
   /// without this the Favorites filter could come up empty.
@@ -1021,7 +1012,7 @@ class MapPageState extends State<MapPage>
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text(AppLocalizations.of(context)!.mapLoadFailed),
+              content: Text(_loadFailedMessage()),
             ),
           );
       case FacilitiesResult.loaded:
@@ -1263,13 +1254,6 @@ class MapPageState extends State<MapPage>
     return true;
   }
 
-  /// The preference filters in force. A guest can't set any, so whatever an
-  /// earlier account left behind doesn't count.
-  Map<PreferenceRequirement, bool?> get _activePreferences =>
-      context.read<GuestModeService>().isGuest
-          ? const {}
-          : _facilities.preferences;
-
   Widget _buildFilterBar() {
     final isGuest = context.read<GuestModeService>().isGuest;
     // At large text sizes the chips would stack up and crowd out the list.
@@ -1277,7 +1261,7 @@ class MapPageState extends State<MapPage>
     return FilterBar(
       wraps: _isSplit && !_isListBelow && hasRoom,
       selectedCategories: _facilities.categories,
-      selectedPreferenceRequirements: _activePreferences,
+      selectedPreferenceRequirements: _facilities.preferences,
       showFavoritesOnly: _facilities.favoritesOnly && !isGuest,
       showOpenNowOnly: _facilities.openNowOnly,
       isGuestMode: isGuest,
@@ -1288,9 +1272,8 @@ class MapPageState extends State<MapPage>
       onFiltersTap: _showFilterModal,
       onCategoryTap: () =>
           _showFilterModal(expandedSection: FilterSection.category),
-      onPreferencesTap: isGuest
-          ? () => showSignInPromptDialog(context)
-          : () => _showFilterModal(expandedSection: FilterSection.preferences),
+      onPreferencesTap: () =>
+          _showFilterModal(expandedSection: FilterSection.preferences),
     );
   }
 
@@ -1509,6 +1492,15 @@ class MapPageState extends State<MapPage>
     await UrlLauncherService.launchUrlString(url, context);
   }
 
+  String _loadFailedMessage() {
+    final l10n = AppLocalizations.of(context)!;
+    return SearchLimitException.messageFor(
+      _facilities.lastError,
+      l10n,
+      otherwise: l10n.mapLoadFailed,
+    );
+  }
+
   Widget _buildError() {
     return Center(
       child: Column(
@@ -1521,8 +1513,9 @@ class MapPageState extends State<MapPage>
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            AppLocalizations.of(context)!.mapLoadFailed,
+            _loadFailedMessage(),
             style: Theme.of(context).textTheme.bodyLarge,
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.lg),
           ElevatedButton(
@@ -1734,7 +1727,7 @@ class MapPageState extends State<MapPage>
       onRequestFacility: _onRequestFacility,
       onViewDetails: _openDetails,
       origin: FacilityActionsService.distanceOrigin,
-      preferences: _activePreferences,
+      preferences: _facilities.preferences,
       onPanelStateChange: _isSplit
           ? null
           : (isPanelOpen, isFullyExpanded) {
@@ -1875,7 +1868,7 @@ class MapPageState extends State<MapPage>
         origin: FacilityActionsService.distanceOrigin,
         unconfirmed: FacilityFilterService.unconfirmed(
           facility,
-          _activePreferences,
+          _facilities.preferences,
         ),
         margin: EdgeInsets.zero,
         shape: shape,

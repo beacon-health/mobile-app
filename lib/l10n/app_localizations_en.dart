@@ -149,6 +149,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eligReferralRequired => 'A doctor\'s referral';
 
   @override
+  String get prefNoProofOfIncome => 'Don\'t ask for proof of income';
+
+  @override
+  String get prefNoProofOfAddress => 'Don\'t ask for proof of address';
+
+  @override
+  String get prefNoInsurance => 'Don\'t ask for health insurance';
+
+  @override
+  String get prefNoReferral => 'Don\'t ask for a doctor\'s referral';
+
+  @override
+  String get prefAcceptsMedicaid => 'Accept Medicaid';
+
+  @override
   String get prefAcceptsWalkIns => 'Accept walk-ins';
 
   @override
@@ -310,6 +325,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCheckConnection => 'Check your connection, then try again.';
 
   @override
+  String get commonTooManySearches =>
+      'Too many searches in a short time. Wait a minute, then try again.';
+
+  @override
   String get homeFavoritesLoadFailed => 'Couldn\'t load your favorites';
 
   @override
@@ -373,9 +392,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'Appearance';
-
-  @override
-  String get settingsEligibility => 'What you have access to';
 
   @override
   String get settingsZipCode => 'ZIP code';
@@ -459,7 +475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSignInPromptBody =>
-      'Sign in to save favorites, filter by preferences, and rate places.';
+      'Sign in to save favorites and rate places.';
 
   @override
   String get authSignInError => 'Sign-in failed. Please try again.';
@@ -528,9 +544,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navProfile => 'Profile';
-
-  @override
-  String get profileApplyEligibility => 'Filter by what I have access to';
 
   @override
   String get profileSignedIn => 'Signed in';
@@ -635,13 +648,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonLinkFailed => 'Could not open that link.';
-
-  @override
-  String get onboardingEligibilityTitle => 'What do you have access to?';
-
-  @override
-  String get onboardingEligibilitySubtitle =>
-      'This information helps us match you to facilities that can serve you. You can update this information at any time in your Profile.';
 
   @override
   String get onboardingContinue => 'Continue';
@@ -834,9 +840,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapNothingInViewHint => 'Zoom out or move the map to see more.';
 
   @override
-  String get eligAcceptsMedicaid => 'Medicaid';
-
-  @override
   String get chipMedicaid => 'Medicaid';
 
   @override
@@ -930,14 +933,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eligProofOfResidencyHint => 'ID, lease, or utility bill';
-
-  @override
-  String get onboardingSkip => 'Skip for now';
-
-  @override
-  String onboardingStep(int step, int total) {
-    return 'Step $step of $total';
-  }
 
   @override
   String get authTermsSuffix => '.';

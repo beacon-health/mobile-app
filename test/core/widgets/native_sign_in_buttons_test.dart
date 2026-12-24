@@ -40,11 +40,26 @@ void main() {
       // The platform there is only whatever computer the browser is on.
       for (final platform in TargetPlatform.values) {
         expect(
-          nativeSignInProvidersFor(platform, isWeb: true),
+          nativeSignInProvidersFor(
+            platform,
+            isWeb: true,
+            appleReadyOnWeb: true,
+          ),
           [NativeSignInProvider.google, NativeSignInProvider.apple],
           reason: platform.name,
         );
       }
+    });
+
+    test('a browser leaves Apple out until its web setup is done', () {
+      expect(
+        nativeSignInProvidersFor(
+          TargetPlatform.macOS,
+          isWeb: true,
+          appleReadyOnWeb: false,
+        ),
+        [NativeSignInProvider.google],
+      );
     });
   });
 

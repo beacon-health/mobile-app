@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/account_deletion_service.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/local_user_data.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/apple_mark.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
-import 'package:beacon_app/core/widgets/eligibility_checklist.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
 import 'package:beacon_app/core/widgets/section_header.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -18,9 +16,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Account + "what you can provide". Guests see a sign-in card only: both
-/// belong to an account. Service Preferences live on the Map and app settings
-/// under Settings.
+/// The person's account. Guests see a sign-in card only. Everything that
+/// filters places lives on the Map, and app settings under Settings.
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -44,7 +41,6 @@ class _ProfilePageState extends State<ProfilePage> {
               children: _limitWidth([
                 _buildIdentitySection(l10n),
                 _buildAccountLinksSection(l10n),
-                _buildEligibilitySection(l10n),
                 _buildSignOutButton(l10n),
                 _buildDeleteAccountButton(l10n),
                 const SizedBox(height: AppSpacing.xxxl),
@@ -274,44 +270,6 @@ class _ProfilePageState extends State<ProfilePage> {
           ],
         ),
       ),
-    );
-  }
-
-  // --- Eligibility ---------------------------------------------------------
-
-  Widget _buildEligibilitySection(AppLocalizations l10n) {
-    final epService = context.watch<EligibilityPreferencesService>();
-    final state = epService.eligibility;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(l10n.settingsEligibility),
-        // The switch in its own card, set apart from the answers it governs.
-        Card(
-          margin: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
-          child: SwitchListTile(
-            title: Text(l10n.profileApplyEligibility),
-            secondary: const Icon(Icons.filter_alt_outlined),
-            value: state.applyToSearch,
-            onChanged: (v) =>
-                unawaited(epService.setApplyEligibilityToSearch(v)),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pageGutter,
-          ),
-          // Locked, not reset, while the filter is off.
-          child: EligibilityChecklist(
-            value: state,
-            onChanged: state.applyToSearch
-                ? (next) => unawaited(epService.updateEligibility(next))
-                : null,
-          ),
-        ),
-      ],
     );
   }
 

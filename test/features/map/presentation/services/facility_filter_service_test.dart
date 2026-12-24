@@ -1,4 +1,3 @@
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/domain/models/eligibility_model.dart';
@@ -208,160 +207,87 @@ void main() {
     });
   });
 
-  group('FacilityFilterService.filterFacilities eligibility gates', () {
-    final acceptsMedicaid = createTestFacility(
-      id: 'yes',
-      eligibilityRequirements: {'accepts_medicaid': true},
-    );
-    final refusesMedicaid = createTestFacility(
-      id: 'no',
-      eligibilityRequirements: {'accepts_medicaid': false},
-    );
-    final unknown = createTestFacility(id: 'unknown');
+  group('FacilityFilterService "Only show places that"', () {
+    // One facility per answer on file for [column].
+    List<Facility> perAnswer(String column) => [
+          createTestFacility(
+              id: 'yes', eligibilityRequirements: {column: true}),
+          createTestFacility(
+              id: 'no', eligibilityRequirements: {column: false}),
+          createTestFacility(id: 'unknown'),
+        ];
 
-    List<String> filter(Map<EligibilityRequirement, bool?> gates) => [
+    List<String> shown(
+      String column,
+      Map<PreferenceRequirement, bool?> switches,
+    ) =>
+        [
           for (final f in FacilityFilterService.filterFacilities(
-            [acceptsMedicaid, refusesMedicaid, unknown],
+            perAnswer(column),
             searchText: '',
             selectedCategories: {},
-            selectedEligibilityRequirements: gates,
+            selectedPreferenceRequirements: switches,
             showFavoritesOnly: false,
             showOpenNowOnly: false,
           ))
             f.id,
         ];
 
-    test('the Medicaid gate drops facilities known not to accept it', () {
-      // Unknown passes, as it does for every gate: most facilities have no
-      // answer on file, and hiding them would hide most of the map.
+    test('"Don\'t ask for…" hides only what is known to ask for it', () {
+      const dontAsk = {
+        PreferenceRequirement.noProofOfIncome: 'proof_of_income',
+        PreferenceRequirement.noProofOfResidency: 'proof_of_residency',
+        PreferenceRequirement.noInsurance: 'insurance_required',
+        PreferenceRequirement.noReferral: 'referral_required',
+      };
+      for (final MapEntry(key: preference, value: column) in dontAsk.entries) {
+        expect(
+          shown(column, {preference: true}),
+          ['no', 'unknown'],
+          reason: column,
+        );
+      }
+    });
+
+    test('"Accept Medicaid" hides only what is known not to', () {
       expect(
-        filter({EligibilityRequirement.acceptsMedicaid: true}),
+        shown(
+            'accepts_medicaid', {PreferenceRequirement.acceptsMedicaid: true}),
         ['yes', 'unknown'],
       );
     });
 
-    test('with the gate off nothing is filtered', () {
-      expect(filter({}), ['yes', 'no', 'unknown']);
-      expect(
-        filter({EligibilityRequirement.acceptsMedicaid: null}),
-        ['yes', 'no', 'unknown'],
-      );
-    });
-
-    test('every gate maps to a facility column', () {
-      expect(
-        {for (final gate in EligibilityRequirement.values) gate.fieldKey},
-        {
-          'proof_of_income',
-          'proof_of_residency',
-          'insurance_required',
-          'referral_required',
-          'accepts_medicaid',
-        },
-      );
-      expect(
-        FilterConstants.eligibilityRequirements,
-        EligibilityRequirement.values,
-      );
-    });
-  });
-
-  group('FacilityFilterService.eligibilityGates', () {
-    // One facility per answer on file, for each "required" column.
-    const requiredColumns = {
-      'proof_of_income',
-      'proof_of_residency',
-      'insurance_required',
-      'referral_required',
-    };
-
-    EligibilityState allOn({bool applyToSearch = true}) => EligibilityState(
-          proofOfIncome: true,
-          proofOfResidency: true,
-          insuranceRequired: true,
-          referralRequired: true,
-          applyToSearch: applyToSearch,
-        );
-
-    List<String> shown(EligibilityState state, String column) => [
-          for (final f in FacilityFilterService.filterFacilities(
-            [
-              createTestFacility(
-                id: 'requires',
-                eligibilityRequirements: {column: true},
-              ),
-              createTestFacility(
-                id: 'open',
-                eligibilityRequirements: {column: false},
-              ),
-              createTestFacility(id: 'unknown'),
-            ],
-            searchText: '',
-            selectedCategories: {},
-            selectedEligibilityRequirements:
-                FacilityFilterService.eligibilityGates(state),
-            showFavoritesOnly: false,
-            showOpenNowOnly: false,
-          ))
-            f.id,
-        ];
-
-    test('a checked box hides nothing', () {
-      // Having insurance used to hide every facility that doesn't require
-      // it — most of the map.
-      for (final column in requiredColumns) {
-        expect(
-          shown(allOn(), column),
-          ['requires', 'open', 'unknown'],
-          reason: column,
-        );
+    test('a switch that is off hides nothing', () {
+      for (final preference in PreferenceRequirement.values) {
+        for (final off in [null, false]) {
+          expect(
+            shown(preference.fieldKey, {preference: off}),
+            ['yes', 'no', 'unknown'],
+            reason: '$preference',
+          );
+        }
       }
     });
 
-    test('an unchecked box hides only what requires it', () {
-      for (final column in requiredColumns) {
-        expect(
-          shown(const EligibilityState(applyToSearch: true), column),
-          ['open', 'unknown'],
-          reason: column,
-        );
-      }
-    });
-
-    test('someone who never answered has nothing hidden', () {
-      // The state of a fresh install, and of a guest who skipped the step.
-      for (final column in [...requiredColumns, 'accepts_medicaid']) {
-        expect(
-          shown(const EligibilityState(), column),
-          ['requires', 'open', 'unknown'],
-          reason: column,
-        );
-      }
-    });
-
-    test('each switch gates its own column and no other', () {
-      final gates = FacilityFilterService.eligibilityGates(
-        allOn().copyWith(referralRequired: false),
+    test('every switch is offered, and reads a column of its own', () {
+      expect(
+        FilterConstants.preferenceRequirements,
+        PreferenceRequirement.values,
       );
-      expect(gates, {EligibilityRequirement.referralRequired: false});
-    });
-
-    test('Medicaid filters only when switched on, and only known refusals', () {
       expect(
-          shown(allOn(), 'accepts_medicaid'), ['requires', 'open', 'unknown']);
-      expect(
-        shown(allOn().copyWith(acceptsMedicaid: true), 'accepts_medicaid'),
-        ['requires', 'unknown'],
+        {for (final p in PreferenceRequirement.values) p.fieldKey},
+        hasLength(PreferenceRequirement.values.length),
       );
     });
 
-    test('nothing is gated when eligibility is not applied to search', () {
-      expect(
-        FacilityFilterService.eligibilityGates(
-          const EligibilityState(acceptsMedicaid: true, applyToSearch: false),
-        ),
-        isEmpty,
-      );
+    test('a place with no answer on file is called unconfirmed', () {
+      const preference = PreferenceRequirement.noReferral;
+      final unconfirmed = {
+        for (final f in perAnswer(preference.fieldKey))
+          f.id: FacilityFilterService.unconfirmed(f, {preference: true}),
+      };
+      expect(unconfirmed['no'], isEmpty);
+      expect(unconfirmed['unknown'], [preference]);
     });
   });
 
