@@ -180,10 +180,11 @@ minimum). Those matches join the list, and the map's pins, only while the text
 they were found for is still in the bar.
 
 **The list follows the map.** The list panel shows the loaded facilities that
-are on screen, nearest the middle of the map first, and re-syncs whenever the
-camera comes to rest — client-side, with no query. A text search lists every
-match, wherever it is ("12 results"), and the Favorites filter every favorite
-in the loaded area. Selecting a
+are on screen and re-syncs whenever the camera comes to rest — client-side, with
+no query. The nearest come first: to the saved location while it is on screen,
+since that is the distance a row shows, otherwise to the middle of the map. A
+text search lists every match, wherever it is ("12 results"), and the Favorites
+filter every favorite in the loaded area. Selecting a
 facility remembers the camera and deselecting returns to it, unless the user
 moved the map in between. Facilities that share an address stay a count bubble
 until the zoom at which their fanned-out pins can be told apart
@@ -216,8 +217,9 @@ the sheet a tapped pin opens. Its header is the name, then `FacilityText.caption
 distance, kind of place (`category_detail`), and whether it is open. Distance is
 measured from the saved location or ZIP, never the middle of the map; with none
 saved, the city stands in. A collapsed row adds up to three facts (cost, access,
-papers to bring), and keeps the name to one line. The whole row shows and hides
-the details; the arrow at the header's bottom-right is only a cue. Opened, the
+papers to bring), and keeps the name to one line. Opening a row raises the list
+to make room, and closing it lowers a list the row had raised. The whole row
+shows and hides the details; the arrow at the header's bottom-right is only a cue. Opened, the
 card holds Directions, Call, and Website, then "Before you go"
 (`VisitOverview`), and "View more details" pushes `FacilityDetailsPage`: the
 address (a tap copies it), description, At a glance, services, hours, "Last
