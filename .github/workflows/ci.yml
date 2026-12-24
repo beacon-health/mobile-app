@@ -79,6 +79,12 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
+      # The release build runs Android's lint, which the debug one skips, and a
+      # new Android plugin version can break it.
+      - name: Run the release build's lint
+        working-directory: android
+        run: ./gradlew lintVitalRelease
+
       # Plugins merge their own permissions into the app, so a dependency bump
       # can add one without touching this repo's manifest. Play wants a
       # declaration for several of them, and refuses the upload until it has it.
