@@ -108,7 +108,7 @@ class CoverageService extends ChangeNotifier {
     }
   }
 
-  /// Whether [error] came from the gateway in front of the database, which
+  /// Whether [error] came from a gateway on the way to the database, which
   /// answers with a bare 502, 503, or 504 when it can't get through in time.
   /// That passes on its own, like any other network failure. The database's
   /// own errors carry their own codes, such as `42501` or `PGRST205`.
