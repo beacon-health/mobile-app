@@ -1,22 +1,46 @@
 # FacilityCard
 
-The core unit of the Map list: a short row that opens in place, and the whole of the sheet a tapped pin opens.
+The core unit of the Map list: a short row that opens in place, the whole of the sheet a tapped pin opens, and the page behind "View more details".
 
 ## Usage
 
 - **Facility row:** `--color-facility-card`, `--radius-md`; a 24px category
   icon on an 18% tint of its color (`--radius-sm`); the name in
-  `.text-title-small` on one line; under it "Chicago, IL • Community Health
-  Center" in `.text-body-small` `--color-on-surface-variant`. A 48px heart sits
-  top right (`--color-status-favorite` when saved). The whole row opens and
-  closes it; the arrow under the heart is only a cue. The street address waits
-  in the details.
-- **Facility details:** Directions (filled), Call and Website (outlined) side
-  by side, each an icon over a 600 `.text-label-medium` label; the address,
-  which a tap copies; then sections between dividers under `.text-title-medium` headings:
-  At a glance (eligibility tags), Services, and Hours in `.text-label-small`,
-  the week in two columns split by a dashed rule.
-- **Action link** (rate, correct): a 20px icon, a bold lead-in, then an
-  underlined action, icon and action in `--color-tertiary-text`.
-- **Facility sheet:** the same card full width, `--radius-xl` top corners,
-  `--shadow-sheet`, with a drag handle and the name in `.text-title-medium`.
+  `.text-title-medium` on one line; under it "0.4 mi • Health center • Open" in
+  `.text-body-medium` `--color-on-surface-variant`. A 48px heart sits top right
+  (`--color-status-favorite` when saved). The whole row opens and closes it,
+  raising the list to make room and lowering it again; the arrow under the heart
+  is only a cue.
+- **Facts on a row:** at most three, in this order: cost, access, papers to
+  bring. Each is a 16px icon and a word or two in `.text-title-small`:
+  `--color-primary-text` for what makes a visit easier (Free services, Walk in),
+  `--color-secondary` for what to do first (By appointment, Bring 1 paper). They
+  wrap at large text sizes and go away once the row opens.
+- **Not confirmed:** under the facts, and still there once opened, when a chosen
+  filter has no answer on file: a 16px `help_outline` and "Not confirmed:
+  Telehealth • Walk-ins" in `.text-title-small` `--color-on-surface-variant`.
+  Muted, because it is a gap in the listing and not a fault of the place.
+- **Opened:** Directions (filled), Call and Website (outlined) side by side,
+  each an icon over a 600 `.text-label-medium` label; then Before you go; then
+  "View more details", outlined and full width.
+- **Before you go:** a `--color-card` card, `--radius-md`, `--shadow-card`,
+  titled in `.text-title-large`. Under it, between dividers and only when there
+  is something to list: You don't need, You'll need, Cost, Good to know, each in
+  `.text-title-medium` `--color-secondary`. A line is a 24px icon and
+  `.text-body-large`, bold when it is something to bring, with its detail in
+  `.text-body-medium`. Never list a fact that isn't on file; with none, say "We
+  don't have this information yet."
+- **Call and ask:** beneath that card, a 12% `--color-secondary` tint,
+  `--radius-md`, whose whole box is the button. The action is underlined in
+  `--color-primary-text`, since the coral link color is too faint on the tint in
+  dark mode. Without a phone it offers the website.
+- **Details page:** the name in `.text-headline-medium`, the row's second line,
+  the three actions, and the address, which a tap copies; then sections between
+  dividers under `.text-title-medium` headings: At a glance (eligibility tags),
+  Services, and Hours in `.text-body-medium`, the week in two columns split by a
+  dashed rule.
+- **Action link** (rate, correct), at the foot of that page: a 20px icon, a bold
+  lead-in, then an underlined action, icon and action in
+  `--color-tertiary-text`.
+- **Facility sheet:** the opened card full width, `--radius-xl` top corners,
+  `--shadow-sheet`, with a drag handle and the name in `.text-title-large`.

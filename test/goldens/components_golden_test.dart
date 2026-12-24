@@ -162,7 +162,8 @@ void main() {
           eligibility: const FacilityEligibility(
             acceptsWalkins: EligibilityValue.yes,
             freeServicesAvailable: EligibilityValue.yes,
-            wheelchairAccessible: EligibilityValue.yes,
+            insuranceRequired: EligibilityValue.no,
+            proofOfResidency: EligibilityValue.yes,
           ),
         );
         await pumpThemed(
@@ -178,12 +179,13 @@ void main() {
                     onToggleFavorite: () {},
                     buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
                     onLaunchUrl: (_) async {},
-                    onRate: () {},
-                    onSubmitCorrection: () {},
+                    onViewDetails: () {},
                   ),
               ],
             ),
           ),
+          // Tall enough for the open card, down to "View more details".
+          size: const Size(390, 940),
           brightness: brightness,
         );
         await expectLater(

@@ -32,7 +32,8 @@ class PhoneContact {
   String toString() => type != null ? '$type: $number' : number;
 }
 
-/// Represents structured operating hours for a specific day.
+/// One stretch of opening hours on one day. A day that closes for lunch has
+/// two, one after the other.
 class OperatingHours {
   final String day;
   final String? opensAt;
@@ -42,11 +43,17 @@ class OperatingHours {
   /// times nor this is one the source doesn't know.
   final bool isClosed;
 
+  /// What the source adds about these hours, as it wrote it ("1st Saturday
+  /// only", "By appointment"). Hours with a note hold only some of the time,
+  /// so they never count as open.
+  final String? note;
+
   const OperatingHours({
     required this.day,
     this.opensAt,
     this.closesAt,
     this.isClosed = false,
+    this.note,
   });
 
   factory OperatingHours.fromJson(Map<String, dynamic> json) {
@@ -55,6 +62,7 @@ class OperatingHours {
       opensAt: json['opens_at'] as String? ?? json['opensAt'] as String?,
       closesAt: json['closes_at'] as String? ?? json['closesAt'] as String?,
       isClosed: json['closed'] == true,
+      note: json['note'] as String?,
     );
   }
 
@@ -63,6 +71,7 @@ class OperatingHours {
         'opens_at': opensAt,
         'closes_at': closesAt,
         if (isClosed) 'closed': true,
+        if (note != null) 'note': note,
       };
 
   /// Formats hours for display (e.g., "Mon: 9:00am - 5:00pm").
@@ -187,6 +196,7 @@ class Facility {
     final minutes = moment.hour * 60 + moment.minute;
 
     for (final h in hours) {
+      if (h.note != null) continue;
       final open = _parseTimeToMinutes(h.opensAt);
       final close = _parseTimeToMinutes(h.closesAt);
       if (open == null || close == null) continue;
@@ -404,8 +414,22 @@ class Facility {
     return 0.0;
   }
 
+  /// Where one day ends and the next begins: a comma with a day after it, so
+  /// a comma inside a note doesn't cut the day short.
+  static final RegExp _nextDay = RegExp(r',\s*(?=(?:M|T|W|Th|F|Sa|Su)\s*:)');
+
+  /// A day's hours, then an optional note in parentheses.
+  static final RegExp _timesAndNote = RegExp(r'^([^(]*)(?:\((.*?)\)?)?$');
+
+  /// "9:00AM-12:00PM", and nothing else.
+  static final RegExp _timeRange = RegExp(
+    r'^(\d{1,2}:\d{2}\s*[AP]M)\s*-\s*(\d{1,2}:\d{2}\s*[AP]M)$',
+    caseSensitive: false,
+  );
+
   /// Parses "M: 9:00AM-5:00PM, T: Closed, …" (days M/T/W/Th/F/Sa/Su) into
-  /// structured [OperatingHours].
+  /// structured [OperatingHours]. A day may hold several ranges joined by
+  /// "&", and end with a note: "Sa: 9:00AM-12:00PM (1st Saturday only)".
   static List<OperatingHours> _parseOperatingHoursString(String raw) {
     if (raw.isEmpty || raw.toUpperCase() == 'N') return [];
 
@@ -420,34 +444,36 @@ class Facility {
     };
 
     final result = <OperatingHours>[];
-    final entries = raw.split(',').map((e) => e.trim());
-
-    for (final entry in entries) {
+    for (final entry in raw.split(_nextDay).map((e) => e.trim())) {
       final colonIdx = entry.indexOf(':');
       if (colonIdx < 0) continue;
 
-      final dayPart = entry.substring(0, colonIdx).trim();
-      final timePart = entry.substring(colonIdx + 1).trim();
-      final dayKey = dayMap[dayPart];
-      if (dayKey == null) continue;
+      final dayKey = dayMap[entry.substring(0, colonIdx).trim()];
+      final match =
+          _timesAndNote.firstMatch(entry.substring(colonIdx + 1).trim());
+      if (dayKey == null || match == null) continue;
+      final times = match.group(1)!.trim();
+      final rawNote = match.group(2)?.replaceAll('*', '').trim() ?? '';
+      final note = rawNote.isEmpty ? null : rawNote;
 
-      if (timePart.toLowerCase() == 'closed') {
-        result.add(OperatingHours(day: dayKey, isClosed: true));
+      if (times.toLowerCase() == 'closed') {
+        result.add(OperatingHours(day: dayKey, isClosed: true, note: note));
         continue;
       }
       // "U": the source lists the day but doesn't know its hours.
-      if (timePart.toUpperCase() == 'U') {
-        result.add(OperatingHours(day: dayKey));
+      if (times.toUpperCase() == 'U') {
+        result.add(OperatingHours(day: dayKey, note: note));
         continue;
       }
-
-      final times = timePart.split('-').map((t) => t.trim()).toList();
-      if (times.length == 2) {
+      for (final range in times.split('&')) {
+        final parts = _timeRange.firstMatch(range.trim());
+        if (parts == null) continue;
         result.add(
           OperatingHours(
             day: dayKey,
-            opensAt: _convertTo24h(times[0]),
-            closesAt: _convertTo24h(times[1]),
+            opensAt: _convertTo24h(parts.group(1)!),
+            closesAt: _convertTo24h(parts.group(2)!),
+            note: note,
           ),
         );
       }

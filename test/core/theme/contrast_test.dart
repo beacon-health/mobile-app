@@ -122,6 +122,19 @@ void main() {
         expect(contrast(scheme.focusRing, page), greaterThanOrEqualTo(nonText));
       });
 
+      test('"Before you go" reads: headings, facts, and the ask box', () {
+        for (final surface in [card, facilityCard]) {
+          expect(
+            contrast(scheme.secondary, surface),
+            greaterThanOrEqualTo(text),
+          );
+        }
+        final box = over(scheme.secondary.tint, facilityCard);
+        for (final color in [scheme.onSurface, scheme.primaryText]) {
+          expect(contrast(color, box), greaterThanOrEqualTo(text));
+        }
+      });
+
       test('tag chips read: text on its own tint', () {
         for (final color in [scheme.tertiaryText, scheme.primaryText]) {
           expect(

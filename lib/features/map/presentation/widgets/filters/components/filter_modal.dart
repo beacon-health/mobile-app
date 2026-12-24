@@ -209,74 +209,90 @@ class _FilterModalState extends State<FilterModal> {
           ),
         ),
         Flexible(
-          child: ListView(
+          // Not a ListView: that builds only what is near the top, and the
+          // chip that opens a section further down had nothing to scroll to.
+          child: SingleChildScrollView(
             controller: _scrollController,
-            shrinkWrap: true,
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-            children: [
-              _switchRow(
-                l10n.filterOpenNow,
-                _tempShowOpenNowOnly,
-                (value) => setState(() => _tempShowOpenNowOnly = value),
-              ),
-              if (widget.isGuest)
-                _lockedRow(l10n.filterFavorites)
-              else
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 _switchRow(
-                  l10n.filterFavorites,
-                  _tempShowFavoritesOnly,
-                  (value) => setState(() => _tempShowFavoritesOnly = value),
+                  l10n.filterOpenNow,
+                  _tempShowOpenNowOnly,
+                  (value) => setState(() => _tempShowOpenNowOnly = value),
                 ),
-              _sectionTitle(FilterSection.category, l10n.filterCategory),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sheetGutter,
-                ),
-                child: _buildCategoryContent(),
-              ),
-              if (widget.isGuest) ...[
-                const SizedBox(height: AppSpacing.lg),
-                KeyedSubtree(
-                  key: _sectionKeys[FilterSection.preferences],
-                  child: _lockedRow(l10n.filterPreferences),
-                ),
-              ] else ...[
-                _sectionTitle(
-                  FilterSection.preferences,
-                  l10n.filterOnlyShowPlacesThat,
-                ),
-                // A switch per attribute: on means "must have it". There is
-                // no "must not" — nobody searches for places that refuse
-                // walk-ins.
-                for (final requirement
-                    in FilterConstants.preferenceRequirements)
+                if (widget.isGuest)
+                  _lockedRow(l10n.filterFavorites)
+                else
                   _switchRow(
-                    requirement.localizedName(l10n),
-                    _tempPreferenceRequirements[requirement] ?? false,
-                    (value) => setState(
-                      () => _tempPreferenceRequirements[requirement] =
-                          value ? true : null,
+                    l10n.filterFavorites,
+                    _tempShowFavoritesOnly,
+                    (value) => setState(() => _tempShowFavoritesOnly = value),
+                  ),
+                _sectionTitle(FilterSection.category, l10n.filterCategory),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sheetGutter,
+                  ),
+                  child: _buildCategoryContent(),
+                ),
+                if (widget.isGuest) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  KeyedSubtree(
+                    key: _sectionKeys[FilterSection.preferences],
+                    child: _lockedRow(l10n.filterPreferences),
+                  ),
+                ] else ...[
+                  _sectionTitle(
+                    FilterSection.preferences,
+                    l10n.filterOnlyShowPlacesThat,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sheetGutter,
+                    ),
+                    child: Text(
+                      l10n.filterUnconfirmedHint,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                  ),
+                  // A switch per attribute: on means "must have it". There is
+                  // no "must not" — nobody searches for places that refuse
+                  // walk-ins.
+                  for (final requirement
+                      in FilterConstants.preferenceRequirements)
+                    _switchRow(
+                      requirement.localizedName(l10n),
+                      _tempPreferenceRequirements[requirement] ?? false,
+                      (value) => setState(
+                        () => _tempPreferenceRequirements[requirement] =
+                            value ? true : null,
+                      ),
+                    ),
+                ],
+                if (stackButtons)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.sheetGutter,
+                      AppSpacing.xl,
+                      AppSpacing.sheetGutter,
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        applyButton,
+                        const SizedBox(height: AppSpacing.sm),
+                        clearButton,
+                      ],
                     ),
                   ),
               ],
-              if (stackButtons)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.sheetGutter,
-                    AppSpacing.xl,
-                    AppSpacing.sheetGutter,
-                    0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      applyButton,
-                      const SizedBox(height: AppSpacing.sm),
-                      clearButton,
-                    ],
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
         if (!stackButtons)
