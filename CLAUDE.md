@@ -29,7 +29,9 @@ commits, PR text, and docs.
   force-push a shared branch.
 - Fixing a Sentry issue? Put `Fixes BEACON-<n>` in the commit message.
 - **Merges ship builds** to Play internal and TestFlight (README → CI/CD):
-  merge related PRs in one sitting.
+  merge related PRs in one sitting. Dependabot's patch updates merge
+  themselves and ship with the next merge; review its other PRs like any
+  change.
 
 ## Before opening a PR
 

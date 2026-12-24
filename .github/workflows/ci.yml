@@ -113,6 +113,56 @@ jobs:
       - name: Build web
         run: flutter build web --release
 
+  # Merges Dependabot's patch updates once the jobs above pass, and leaves every
+  # other update open for review (README → CI/CD).
+  dependabot:
+    name: Merge Patch Updates
+    needs: [analyze, android, web]
+    # The actor check skips a Dependabot PR that someone else pushed to.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # The commit the jobs above tested: the PR merged into main. Its first
+      # parent is main as it was then.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # GitHub starts no workflows for a merge made with GITHUB_TOKEN, so this
+      # neither ships a build nor cancels one in progress: the update goes out
+      # with the next merge. Nor does CI run again on main, so merge only while
+      # main is still what was tested.
+      - name: Merge if it only has patch updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          tool/check_patch_updates.sh HEAD^1 || status=$?
+          if [ "$status" -eq 1 ]; then
+            echo "::notice::Left open for review: not only patch updates."
+            exit 0
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+
+          main=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$main" != "$(git rev-parse HEAD^1)" ]; then
+            echo "::notice::Left open: main moved during the checks." \
+              "Comment '@dependabot rebase' on the PR to try again."
+            exit 0
+          fi
+
+          gh pr merge "$PR_URL" --merge --match-head-commit "$PR_HEAD"
+
   # Uncomment when gitleaks is desired — requires GitHub Advanced Security or public repo
   # secrets-scan:
   #   name: Secrets Scan
