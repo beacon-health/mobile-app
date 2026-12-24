@@ -1,5 +1,7 @@
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/phone_format.dart';
+import 'package:beacon_app/features/map/constants/filter_constants.dart';
+import 'package:beacon_app/features/map/constants/filter_l10n.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/domain/models/visit_facts.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -82,6 +84,14 @@ class VisitOverview extends StatelessWidget {
         _Group(
           title: l10n.visitGoodToKnow,
           lines: [
+            if (facts.whoFor case final String who)
+              _Line(
+                icon: VisitIcons.whoFor,
+                color: theme.colorScheme.secondary,
+                title: l10n.visitWhoFor,
+                detail: who,
+                strong: true,
+              ),
             if (facts.incomeLimit case final String limit)
               _Line(
                 icon: Icons.payments_outlined,
@@ -326,8 +336,7 @@ class VisitFactsLine extends StatelessWidget {
   }
 
   static bool _appointmentKnown(VisitFacts facts) =>
-      facts.needed.contains(VisitItem.appointment) ||
-      facts.notNeeded.contains(VisitItem.appointment);
+      facts.needed.contains(VisitItem.appointment) || facts.canWalkIn;
 
   final VisitFacts facts;
 
@@ -351,7 +360,7 @@ class VisitFactsLine extends StatelessWidget {
             },
             color: scheme.primaryText,
           ),
-        if (facts.notNeeded.contains(VisitItem.appointment))
+        if (facts.canWalkIn)
           _Fact(
             icon: Icons.directions_walk,
             label: l10n.factWalkIn,
@@ -401,8 +410,31 @@ class _Fact extends StatelessWidget {
   }
 }
 
+/// "Not confirmed: Telehealth • Walk-ins": which of the chosen filters this
+/// place's listing has no answer for. It is in the results because unknown
+/// passes every filter; without this it would look like a match.
+class UnconfirmedNote extends StatelessWidget {
+  const UnconfirmedNote({super.key, required this.preferences});
+
+  final List<PreferenceRequirement> preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return _Fact(
+      icon: Icons.help_outline,
+      label: l10n.factNotConfirmed(
+        preferences.map((p) => p.localizedFact(l10n)).join(' • '),
+      ),
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+  }
+}
+
 /// One icon per fact, wherever it shows.
 abstract final class VisitIcons {
+  static const IconData whoFor = Icons.groups_outlined;
+
   static IconData item(VisitItem item) => switch (item) {
         VisitItem.appointment => Icons.event_outlined,
         VisitItem.referral => Icons.assignment_ind_outlined,

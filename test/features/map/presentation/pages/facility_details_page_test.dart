@@ -478,4 +478,32 @@ void main() {
     await tester.pump();
     expect(find.byTooltip(l10n.cardUnsave('CARPLS')), findsOneWidget);
   });
+
+  testWidgets('no Walk-ins tag where the listing also says to book',
+      (tester) async {
+    await _pumpDetails(
+      tester,
+      createTestFacility(
+        eligibility: const FacilityEligibility(
+          acceptsWalkins: EligibilityValue.yes,
+          appointmentOnly: EligibilityValue.yes,
+          telehealthAvailable: EligibilityValue.yes,
+        ),
+      ),
+    );
+    final l10n = _l10n(tester);
+    expect(find.text(l10n.chipTelehealth), findsOneWidget);
+    expect(find.text(l10n.chipWalkIns), findsNothing);
+  });
+
+  testWidgets('who a place is for is under At a glance', (tester) async {
+    await _pumpDetails(
+      tester,
+      createTestFacility(
+        eligibility: const FacilityEligibility(restrictedGroups: 'men only'),
+      ),
+    );
+    expect(find.text(_l10n(tester).cardAtAGlance), findsOneWidget);
+    expect(find.textContaining('Men only'), findsOneWidget);
+  });
 }

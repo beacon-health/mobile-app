@@ -27,6 +27,7 @@ class VisitFacts {
     this.notNeeded = const [],
     this.needed = const [],
     this.costs = const [],
+    this.whoFor,
     this.incomeLimit,
     this.serviceArea,
     this.note,
@@ -56,6 +57,7 @@ class VisitFacts {
           VisitCost.slidingScale,
         if (elig.acceptsMedicaid == EligibilityValue.yes) VisitCost.medicaid,
       ],
+      whoFor: _whoFor(elig),
       incomeLimit: elig.incomeLimit,
       serviceArea: elig.serviceArea,
       note: note.isEmpty ? null : note,
@@ -75,17 +77,36 @@ class VisitFacts {
         : EligibilityValue.unknown;
   }
 
+  /// The age limit and the groups a place is for, as one line. The source
+  /// files either under either ("women only" as an age), so telling them apart
+  /// here would only mislabel them.
+  static String? _whoFor(FacilityEligibility elig) {
+    final limits = <String, String>{
+      for (final limit in [elig.ageRestriction, elig.restrictedGroups])
+        if (limit != null)
+          limit.toLowerCase(): limit[0].toUpperCase() + limit.substring(1),
+    };
+    return limits.isEmpty ? null : limits.values.join(' • ');
+  }
+
   final List<VisitItem> notNeeded;
   final List<VisitItem> needed;
   final List<VisitCost> costs;
 
   /// The listing's own words, shown as they are.
+  final String? whoFor;
   final String? incomeLimit;
   final String? serviceArea;
   final String? note;
 
   bool get hasGoodToKnow =>
-      incomeLimit != null || serviceArea != null || note != null;
+      whoFor != null ||
+      incomeLimit != null ||
+      serviceArea != null ||
+      note != null;
+
+  /// The listing says walk-ins are seen, and nothing in it says otherwise.
+  bool get canWalkIn => notNeeded.contains(VisitItem.appointment);
 
   /// Nothing on file at all.
   bool get isEmpty =>

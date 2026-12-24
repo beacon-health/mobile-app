@@ -1,5 +1,6 @@
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/drag_handle.dart';
+import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_actions.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/favorite_button.dart';
@@ -31,6 +32,10 @@ class FacilityCard extends StatefulWidget {
   /// Null until they have given one; the city stands in for the distance.
   final LatLng? origin;
 
+  /// The chosen filters this place's listing has no answer for, named under
+  /// the title. See `FacilityFilterService.unconfirmed`.
+  final List<PreferenceRequirement> unconfirmed;
+
   /// Overrides the default list margin. The facility sheet passes
   /// [EdgeInsets.zero] so the card fills it edge to edge.
   final EdgeInsetsGeometry? margin;
@@ -54,6 +59,7 @@ class FacilityCard extends StatefulWidget {
     required this.onViewDetails,
     this.showExpandButton = true,
     this.origin,
+    this.unconfirmed = const [],
     this.margin,
     this.shape,
     this.showDragHandle = false,
@@ -89,7 +95,8 @@ class _FacilityCardState extends State<FacilityCard> {
 
   /// Name, then how far, what kind of place, and whether it is open. A
   /// collapsed row adds up to three facts to compare places by ("Free
-  /// services", "Walk in"); opened, "Before you go" says them in full.
+  /// services", "Walk in"); opened, "Before you go" says them in full. Either
+  /// way it names the chosen filters the listing has no answer for.
   /// Collapsed, the name is one line ("Public Health Institute Of…");
   /// expanded, and in the sheet, it shows in full.
   Widget _buildTitleBlock(ThemeData theme) {
@@ -128,6 +135,10 @@ class _FacilityCardState extends State<FacilityCard> {
         if (facts != null) ...[
           const SizedBox(height: AppSpacing.sm),
           facts,
+        ],
+        if (widget.unconfirmed.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          UnconfirmedNote(preferences: widget.unconfirmed),
         ],
       ],
     );

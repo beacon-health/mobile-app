@@ -408,6 +408,10 @@
     }
   },
   "filterOnlyShowPlacesThat": "Only show places that",
+  "filterUnconfirmedHint": "Places we're not sure about still show, marked \"Not confirmed\".",
+  "@filterUnconfirmedHint": {
+    "description": "Under \"Only show places that\": a place with no answer on file is kept, and says so."
+  },
   "filterClose": "Close filters",
   "filterCategoriesSelected": "{count, plural, =1{1 category} other{{count} categories}}",
   "@filterCategoriesSelected": {
@@ -583,6 +587,28 @@
   "factFreeServices": "Free services",
   "@factFreeServices": {
     "description": "On a result row. Some services are free, not necessarily all."
+  },
+  "factNotConfirmed": "Not confirmed: {facts}",
+  "@factNotConfirmed": {
+    "description": "On a result, the chosen filters its listing has no answer for: \"Not confirmed: Telehealth • Walk-ins\".",
+    "placeholders": {
+      "facts": {
+        "type": "String",
+        "example": "Telehealth"
+      }
+    }
+  },
+  "factServesImmigrants": "Serves immigrants",
+  "@factServesImmigrants": {
+    "description": "A fact about one facility; follows \"Not confirmed:\"."
+  },
+  "factServesOutsideArea": "Serves people outside its area",
+  "@factServesOutsideArea": {
+    "description": "A fact about one facility; follows \"Not confirmed:\"."
+  },
+  "visitWhoFor": "Who it's for",
+  "@visitWhoFor": {
+    "description": "Label over a facility's own limits on whom it serves: \"60+\", \"Veterans only\"."
   },
   "factWalkIn": "Walk in",
   "@factWalkIn": {

@@ -3,6 +3,8 @@ import 'package:beacon_app/core/widgets/dashed_vertical_divider.dart';
 import 'package:beacon_app/core/widgets/tag_chip.dart';
 import 'package:beacon_app/features/map/domain/models/eligibility_model.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
+import 'package:beacon_app/features/map/domain/models/visit_facts.dart';
+import 'package:beacon_app/features/map/presentation/widgets/facility/visit_overview.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -351,6 +353,8 @@ class FacilityDetails extends StatelessWidget {
         facility.otherEligibilitySummary!.isNotEmpty;
     final l10n = AppLocalizations.of(context)!;
     final facts = [
+      if (VisitFacts.of(facility).whoFor case final String who)
+        _buildFactRow(context, VisitIcons.whoFor, l10n.visitWhoFor, who),
       if (facility.eligibility?.incomeLimit case final String limit)
         _buildFactRow(
             context, Icons.payments_outlined, l10n.cardIncomeLimit, limit),
@@ -475,7 +479,10 @@ class FacilityDetails extends StatelessWidget {
 
     final l10n = AppLocalizations.of(context)!;
     addChip(l10n.chipMedicaid, elig.acceptsMedicaid, Icons.badge_outlined);
-    addChip(l10n.chipWalkIns, elig.acceptsWalkins, Icons.directions_walk);
+    // Never beside "An appointment" under "You'll need".
+    if (VisitFacts.of(facility).canWalkIn) {
+      addChip(l10n.chipWalkIns, elig.acceptsWalkins, Icons.directions_walk);
+    }
     addChip(l10n.chipFree, elig.freeServicesAvailable, Icons.money_off);
     addChip(l10n.chipTelehealth, elig.telehealthAvailable, Icons.videocam);
     addChip(l10n.chipAccessible, elig.wheelchairAccessible, Icons.accessible);

@@ -219,9 +219,16 @@ Y/N/U eligibility fields into "You don't need", "You'll need", "Cost", and "Good
 to know". Unknown appears nowhere, because it must never read as "you don't need
 it"; a heading with nothing under it is left out, and a facility with nothing at
 all says so and offers a call. "You can walk in" needs `accepts_walkins`: not
-being appointment-only doesn't promise it. There is no field for ID, so the app
-makes no claim about one; the listing's own note often does, under "Good to
-know".
+being appointment-only doesn't promise it, and a listing that claims both reads
+as needing one. "Who it's for" joins `age_restriction` and `restricted_groups`,
+in the listing's own words, when the row carries them. There is no field for
+ID, so the app makes no claim about one; the listing's own note often does,
+under "Good to know".
+
+**A filter never hides an unknown, so a result says when it is one.** Each
+"Only show places that…" switch hides only the places known not to match. A
+place whose listing has no answer stays, with "Not confirmed: Telehealth" on
+its card (`FacilityFilterService.unconfirmed`), and the filter sheet says so.
 
 **Open or closed comes from `OpenStatus`**, which agrees with the Open now
 filter. Days the source doesn't know, or qualifies ("1st Saturday only"), are

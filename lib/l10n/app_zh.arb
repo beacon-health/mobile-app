@@ -322,6 +322,10 @@
     }
   },
   "filterOnlyShowPlacesThat": "仅显示符合以下条件的机构",
+  "filterUnconfirmedHint": "我们不确定的机构仍会显示，并标注“未确认”。",
+  "@filterUnconfirmedHint": {
+    "description": "Under \"Only show places that\": a place with no answer on file is kept, and says so."
+  },
   "filterClose": "关闭筛选",
   "filterCategoriesSelected": "{count, plural, other{{count} 个类别}}",
   "@filterCategoriesSelected": {
@@ -497,6 +501,28 @@
   "factFreeServices": "免费服务",
   "@factFreeServices": {
     "description": "On a result row. Some services are free, not necessarily all."
+  },
+  "factNotConfirmed": "未确认：{facts}",
+  "@factNotConfirmed": {
+    "description": "On a result, the chosen filters its listing has no answer for: \"Not confirmed: Telehealth • Walk-ins\".",
+    "placeholders": {
+      "facts": {
+        "type": "String",
+        "example": "Telehealth"
+      }
+    }
+  },
+  "factServesImmigrants": "为移民提供服务",
+  "@factServesImmigrants": {
+    "description": "A fact about one facility; follows \"Not confirmed:\"."
+  },
+  "factServesOutsideArea": "服务所在地区以外的人群",
+  "@factServesOutsideArea": {
+    "description": "A fact about one facility; follows \"Not confirmed:\"."
+  },
+  "visitWhoFor": "服务对象",
+  "@visitWhoFor": {
+    "description": "Label over a facility's own limits on whom it serves: \"60+\", \"Veterans only\"."
   },
   "factWalkIn": "无需预约",
   "@factWalkIn": {

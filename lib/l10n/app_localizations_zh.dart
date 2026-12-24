@@ -793,6 +793,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filterOnlyShowPlacesThat => '仅显示符合以下条件的机构';
 
   @override
+  String get filterUnconfirmedHint => '我们不确定的机构仍会显示，并标注“未确认”。';
+
+  @override
   String get filterClose => '关闭筛选';
 
   @override
@@ -969,6 +972,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get factFreeServices => '免费服务';
+
+  @override
+  String factNotConfirmed(String facts) {
+    return '未确认：$facts';
+  }
+
+  @override
+  String get factServesImmigrants => '为移民提供服务';
+
+  @override
+  String get factServesOutsideArea => '服务所在地区以外的人群';
+
+  @override
+  String get visitWhoFor => '服务对象';
 
   @override
   String get factWalkIn => '无需预约';

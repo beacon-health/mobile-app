@@ -1,8 +1,10 @@
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
 import 'package:beacon_app/core/widgets/drag_handle.dart';
+import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
+import 'package:beacon_app/features/map/presentation/services/facility_filter_service.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_card.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +45,10 @@ class FacilityListPanel extends StatelessWidget {
   /// Where the rows measure their distance from.
   final LatLng? origin;
 
+  /// The preference filters in force, so a row can say which of them its
+  /// listing has no answer for.
+  final Map<PreferenceRequirement, bool?> preferences;
+
   const FacilityListPanel({
     super.key,
     required this.facilities,
@@ -57,6 +63,7 @@ class FacilityListPanel extends StatelessWidget {
     required this.onLaunchUrl,
     required this.buildCategoryIcon,
     required this.onViewDetails,
+    this.preferences = const {},
     this.totalMatches = 0,
     this.isShowingSearchResults = false,
     this.onPanelStateChange,
@@ -265,6 +272,10 @@ class FacilityListPanel extends StatelessWidget {
                           buildCategoryIcon: buildCategoryIcon,
                           onViewDetails: () => onViewDetails(facility),
                           origin: origin,
+                          unconfirmed: FacilityFilterService.unconfirmed(
+                            facility,
+                            preferences,
+                          ),
                         );
                       },
                     ),

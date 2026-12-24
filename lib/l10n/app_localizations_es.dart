@@ -831,6 +831,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterOnlyShowPlacesThat => 'Mostrar solo lugares que';
 
   @override
+  String get filterUnconfirmedHint =>
+      'Los lugares de los que no estamos seguros también aparecen, con la nota \"Sin confirmar\".';
+
+  @override
   String get filterClose => 'Cerrar filtros';
 
   @override
@@ -1013,6 +1017,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get factFreeServices => 'Servicios gratis';
+
+  @override
+  String factNotConfirmed(String facts) {
+    return 'Sin confirmar: $facts';
+  }
+
+  @override
+  String get factServesImmigrants => 'Atiende a inmigrantes';
+
+  @override
+  String get factServesOutsideArea => 'Atiende a personas de fuera de su zona';
+
+  @override
+  String get visitWhoFor => 'Para quién es';
 
   @override
   String get factWalkIn => 'Sin cita';

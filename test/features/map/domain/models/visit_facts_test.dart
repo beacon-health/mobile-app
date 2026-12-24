@@ -86,4 +86,29 @@ void main() {
     expect(facts.note, 'Photo ID required.');
     expect(of(null, note: '  ').isEmpty, isTrue);
   });
+
+  group('who a place is for', () {
+    String? whoFor(String? age, String? groups) => of(
+          FacilityEligibility.fromSupabase({
+            'age_restriction': age,
+            'restricted_groups': groups,
+          }),
+        ).whoFor;
+
+    test('is its age limit and its groups, in its own words', () {
+      expect(whoFor('60+', 'veterans only'), '60+ • Veterans only');
+      expect(whoFor('children only', 'N'), 'Children only');
+      expect(whoFor('N', 'Men only'), 'Men only');
+    });
+
+    test('is said once when both fields say it', () {
+      expect(whoFor('Seniors only', 'seniors only'), 'Seniors only');
+    });
+
+    test('is nothing for a placeholder, or a row without the fields', () {
+      expect(whoFor('N', 'U'), isNull);
+      expect(whoFor(null, ' '), isNull);
+      expect(of(FacilityEligibility.fromSupabase(const {})).isEmpty, isTrue);
+    });
+  });
 }

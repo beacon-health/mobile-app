@@ -1456,6 +1456,12 @@ abstract class AppLocalizations {
   /// **'Only show places that'**
   String get filterOnlyShowPlacesThat;
 
+  /// Under "Only show places that": a place with no answer on file is kept, and says so.
+  ///
+  /// In en, this message translates to:
+  /// **'Places we\'re not sure about still show, marked \"Not confirmed\".'**
+  String get filterUnconfirmedHint;
+
   /// No description provided for @filterClose.
   ///
   /// In en, this message translates to:
@@ -1761,6 +1767,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free services'**
   String get factFreeServices;
+
+  /// On a result, the chosen filters its listing has no answer for: "Not confirmed: Telehealth • Walk-ins".
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed: {facts}'**
+  String factNotConfirmed(String facts);
+
+  /// A fact about one facility; follows "Not confirmed:".
+  ///
+  /// In en, this message translates to:
+  /// **'Serves immigrants'**
+  String get factServesImmigrants;
+
+  /// A fact about one facility; follows "Not confirmed:".
+  ///
+  /// In en, this message translates to:
+  /// **'Serves people outside its area'**
+  String get factServesOutsideArea;
+
+  /// Label over a facility's own limits on whom it serves: "60+", "Veterans only".
+  ///
+  /// In en, this message translates to:
+  /// **'Who it\'s for'**
+  String get visitWhoFor;
 
   /// On a result row: no appointment needed.
   ///

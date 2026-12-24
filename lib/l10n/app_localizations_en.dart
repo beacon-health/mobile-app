@@ -821,6 +821,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterOnlyShowPlacesThat => 'Only show places that';
 
   @override
+  String get filterUnconfirmedHint =>
+      'Places we\'re not sure about still show, marked \"Not confirmed\".';
+
+  @override
   String get filterClose => 'Close filters';
 
   @override
@@ -1001,6 +1005,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get factFreeServices => 'Free services';
+
+  @override
+  String factNotConfirmed(String facts) {
+    return 'Not confirmed: $facts';
+  }
+
+  @override
+  String get factServesImmigrants => 'Serves immigrants';
+
+  @override
+  String get factServesOutsideArea => 'Serves people outside its area';
+
+  @override
+  String get visitWhoFor => 'Who it\'s for';
 
   @override
   String get factWalkIn => 'Walk in';

@@ -15,6 +15,10 @@ The core unit of the Map list: a short row that opens in place, the whole of the
   `--color-primary-text` for what makes a visit easier (Free services, Walk in),
   `--color-secondary` for what to do first (By appointment, Bring 1 paper). They
   wrap at large text sizes and go away once the row opens.
+- **Not confirmed:** under the facts, and still there once opened, when a chosen
+  filter has no answer on file: a 16px `help_outline` and "Not confirmed:
+  Telehealth • Walk-ins" in `.text-title-small` `--color-on-surface-variant`.
+  Muted, because it is a gap in the listing and not a fault of the place.
 - **Opened:** Directions (filled), Call and Website (outlined) side by side,
   each an icon over a 600 `.text-label-medium` label; then Before you go; then
   "View more details", outlined and full width.

@@ -39,6 +39,7 @@ void main() {
           proofOfResidency: EligibilityValue.yes,
           slidingScaleAvailable: EligibilityValue.yes,
           serviceArea: 'Residents of Glenview only',
+          ageRestriction: '60+',
         ),
         otherEligibilitySummary: 'Photo ID may be required.',
       ),
@@ -54,6 +55,8 @@ void main() {
       l10n.visitCost,
       l10n.chipSlidingScale,
       l10n.visitGoodToKnow,
+      l10n.visitWhoFor,
+      '60+',
       'Residents of Glenview only',
       'Photo ID may be required.',
     ];
