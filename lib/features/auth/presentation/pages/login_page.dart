@@ -1,24 +1,20 @@
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/constants/legal_urls.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
-import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/beacon_logo.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
-import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/map/presentation/services/url_launcher_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 /// Sign-in entry point: a language picker, the platform's native provider
-/// (Apple on iOS, Google on Android), and Continue as guest. [isGuestUpgrade]
-/// routes through [LocationChoicePage] with the guest's ZIP pre-filled and
-/// replaces the navigation stack.
+/// (Apple on iOS, Google on Android), and Continue as guest.
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, this.isGuestUpgrade = false});
-
-  final bool isGuestUpgrade;
+  const LoginPage({super.key});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -45,30 +41,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _continueAsGuest() {
-    _goToLocationChoice();
-  }
-
-  void _goToLocationChoice() {
-    final prefilledZip =
-        widget.isGuestUpgrade ? ZipCodeService().zipCode : null;
-    if (widget.isGuestUpgrade) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => LocationChoicePage(prefilledZip: prefilledZip),
-        ),
-        (route) => false,
-      );
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => LocationChoicePage(prefilledZip: prefilledZip),
-        ),
-      );
-    }
-  }
+  void _goToLocationChoice() => context.go(AppRoutes.location);
 
   Future<void> _showLanguagePicker() async {
     final localeProvider = context.read<LocaleProvider>();
@@ -244,7 +217,8 @@ class _LoginPageState extends State<LoginPage> {
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton(
-                              onPressed: _isLoading ? null : _continueAsGuest,
+                              onPressed:
+                                  _isLoading ? null : _goToLocationChoice,
                               child: Text(l10n.authContinueAsGuest),
                             ),
                           ),

@@ -24,6 +24,10 @@
   "mapRequestFacility": "Request a facility",
   "mapLoadFailed": "Failed to load facilities. Please try again.",
   "mapRetry": "Retry",
+  "placeLoadFailed": "Couldn't load this place",
+  "placeNotFound": "This place isn't in Beacon",
+  "placeNotFoundDetail": "It may have closed, or the link may be out of date.",
+  "placeNotFoundAction": "Find care near you",
   "mapInvalidZip": "Enter a 5-digit ZIP code.",
   "mapZipNotFound": "Couldn't find ZIP code {zipCode}.",
   "@mapZipNotFound": {

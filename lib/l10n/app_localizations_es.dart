@@ -86,6 +86,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapRetry => 'Reintentar';
 
   @override
+  String get placeLoadFailed => 'No se pudo cargar este lugar';
+
+  @override
+  String get placeNotFound => 'Este lugar no está en Beacon';
+
+  @override
+  String get placeNotFoundDetail =>
+      'Puede que haya cerrado o que el enlace ya no sea válido.';
+
+  @override
+  String get placeNotFoundAction => 'Buscar atención cerca de ti';
+
+  @override
   String get mapInvalidZip => 'Ingresa un código postal de 5 dígitos.';
 
   @override

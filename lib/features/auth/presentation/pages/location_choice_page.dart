@@ -1,22 +1,19 @@
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
 import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
-import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
-import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
 import 'package:beacon_app/features/auth/presentation/widgets/onboarding_scaffold.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// First onboarding step: how to locate facilities, GPS or ZIP. Granting GPS
-/// goes on to the eligibility step; denial falls back to [ZipEntryPage].
+/// goes on to the eligibility step; denial falls back to entering a ZIP.
 class LocationChoicePage extends StatefulWidget {
-  const LocationChoicePage({super.key, this.prefilledZip});
-
-  /// Pre-fills [ZipEntryPage] during the guest → signed-in upgrade.
-  final String? prefilledZip;
+  const LocationChoicePage({super.key});
 
   @override
   State<LocationChoicePage> createState() => _LocationChoicePageState();
@@ -53,26 +50,9 @@ class _LocationChoicePageState extends State<LocationChoicePage> {
     }
   }
 
-  void _goToZipEntry({bool locationOff = false}) {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => ZipEntryPage(
-          prefilledZip: widget.prefilledZip,
-          locationOff: locationOff,
-        ),
-      ),
-    );
-  }
-
-  /// This page replaced the sign-in screen, so going back means putting that
-  /// screen in its place again.
-  void _backToSignIn() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
-    );
-  }
+  void _goToZipEntry({bool locationOff = false}) => context.go(
+        locationOff ? AppRoutes.zipEntryLocationOff : AppRoutes.zipEntry,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -80,11 +60,12 @@ class _LocationChoicePageState extends State<LocationChoicePage> {
     // Someone who has signed in has nothing to go back to: the sign-in screen
     // would only ask them to sign in again.
     final isGuest = GuestModeService().isGuest;
-    final canPop = Navigator.of(context).canPop();
 
     return OnboardingScaffold(
       step: 1,
-      onBack: isGuest && !canPop ? _backToSignIn : null,
+      // This page replaced the sign-in screen, so going back means putting that
+      // screen in its place again.
+      onBack: isGuest ? () => context.go(AppRoutes.welcome) : null,
       children: [
         OnboardingHeading(
           title: l10n.locationChoiceTitle,

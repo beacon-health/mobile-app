@@ -1,4 +1,4 @@
-import 'package:beacon_app/core/constants/app_routes.dart';
+import 'package:beacon_app/core/navigation/app_router.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
@@ -7,19 +7,30 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
-import 'package:beacon_app/features/auth/presentation/widgets/auth_gate.dart';
-import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-class BeaconApp extends StatelessWidget {
+class BeaconApp extends StatefulWidget {
   const BeaconApp({super.key});
+
+  @override
+  State<BeaconApp> createState() => _BeaconAppState();
+}
+
+class _BeaconAppState extends State<BeaconApp> {
+  final GoRouter _router = createAppRouter();
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +68,8 @@ class BeaconApp extends StatelessWidget {
       ],
       child: Consumer2<LocaleProvider, ThemeModeProvider>(
         builder: (context, localeProvider, themeModeProvider, _) {
-          return MaterialApp(
+          return MaterialApp.router(
+            routerConfig: _router,
             title: 'Beacon',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
@@ -92,11 +104,6 @@ class BeaconApp extends StatelessWidget {
                 child: child!,
               ),
             ),
-            home: const AuthGate(),
-            routes: {
-              AppRoutes.login: (context) => const LoginPage(),
-              AppRoutes.main: (context) => const MainNavBar(),
-            },
           );
         },
       ),

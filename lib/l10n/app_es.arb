@@ -24,6 +24,10 @@
   "mapRequestFacility": "Solicitar un centro",
   "mapLoadFailed": "No se pudieron cargar los centros. Inténtalo de nuevo.",
   "mapRetry": "Reintentar",
+  "placeLoadFailed": "No se pudo cargar este lugar",
+  "placeNotFound": "Este lugar no está en Beacon",
+  "placeNotFoundDetail": "Puede que haya cerrado o que el enlace ya no sea válido.",
+  "placeNotFoundAction": "Buscar atención cerca de ti",
   "mapInvalidZip": "Ingresa un código postal de 5 dígitos.",
   "mapZipNotFound": "No encontramos el código postal {zipCode}.",
   "@mapZipNotFound": {

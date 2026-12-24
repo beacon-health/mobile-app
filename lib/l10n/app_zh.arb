@@ -24,6 +24,10 @@
   "mapRequestFacility": "请求添加机构",
   "mapLoadFailed": "加载机构失败，请重试。",
   "mapRetry": "重试",
+  "placeLoadFailed": "无法加载此地点",
+  "placeNotFound": "Beacon 中没有此地点",
+  "placeNotFoundDetail": "该地点可能已关闭，或者链接已失效。",
+  "placeNotFoundAction": "查找附近的医疗服务",
   "mapInvalidZip": "请输入 5 位邮政编码。",
   "mapZipNotFound": "找不到邮政编码 {zipCode}。",
   "@mapZipNotFound": {

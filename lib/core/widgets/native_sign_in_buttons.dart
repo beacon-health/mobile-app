@@ -1,13 +1,13 @@
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/apple_sign_in_service.dart';
 import 'package:beacon_app/core/services/google_sign_in_service.dart';
 import 'package:beacon_app/core/services/sign_in_result.dart';
-import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/apple_mark.dart';
-import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// A sign-in provider Beacon offers.
 enum NativeSignInProvider { apple, google }
@@ -38,7 +38,7 @@ List<NativeSignInProvider> nativeSignInProvidersFor(
 
 /// The platform's sign-in buttons, stacked: "Continue with Apple" and
 /// "Continue with Google" on iOS, "Continue with Google" on Android. On
-/// success routes to [LocationChoicePage] with the guest's ZIP pre-filled; on
+/// success restarts onboarding at the location step; on
 /// cancel or failure it just stops loading and the caller stays put. While
 /// one provider is working, every button waits. Renders nothing on platforms
 /// with no provider.
@@ -53,7 +53,7 @@ class NativeSignInButtons extends StatefulWidget {
   });
 
   /// Optional hook fired after a successful sign-in. Default behavior is to
-  /// push [LocationChoicePage]; provide this to override (e.g. to also pop a
+  /// go to the location step; provide this to override (e.g. to also pop a
   /// hosting dialog first).
   final VoidCallback? onSuccess;
 
@@ -97,16 +97,9 @@ class _NativeSignInButtonsState extends State<NativeSignInButtons> {
         widget.onSuccess!.call();
         return;
       }
-      // Default: restart onboarding from the location preference page,
-      // pre-filling the guest's last-entered ZIP if we have one.
-      final prefilledZip =
-          ZipCodeService().previousZipCode ?? ZipCodeService().zipCode;
-      await Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => LocationChoicePage(prefilledZip: prefilledZip),
-        ),
-        (route) => false,
-      );
+      // Default: restart onboarding from the location step, which knows the
+      // ZIP a guest had.
+      context.go(AppRoutes.location);
       return;
     }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
@@ -8,8 +9,6 @@ import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:beacon_app/core/widgets/facility_correction_dialog.dart';
-import 'package:beacon_app/core/widgets/facility_rating_dialog.dart';
 import 'package:beacon_app/core/widgets/facility_request_dialog.dart';
 import 'package:beacon_app/core/widgets/sign_in_prompt_dialog.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
@@ -17,9 +16,9 @@ import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
-import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/features/map/presentation/providers/map_facilities.dart';
+import 'package:beacon_app/features/map/presentation/services/facility_actions_service.dart';
 import 'package:beacon_app/features/map/presentation/services/facility_filter_service.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
 import 'package:beacon_app/features/map/presentation/services/map_style_service.dart';
@@ -35,6 +34,7 @@ import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/map/utils/map_geometry.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -741,7 +741,7 @@ class MapPageState extends State<MapPage>
   /// saved location, so it orders them while it is on screen; looking
   /// somewhere else, the middle of the map does.
   LatLng _listCenter(LatLngBounds bounds) {
-    final origin = _distanceOrigin;
+    final origin = FacilityActionsService.distanceOrigin;
     return origin != null && bounds.contains(origin)
         ? origin
         : _mapCenter ?? MapGeometry.centerOf(bounds);
@@ -1401,16 +1401,6 @@ class MapPageState extends State<MapPage>
     }
   }
 
-  /// Rating entry point on facility cards ("Already visited? Rate your
-  /// experience"). Guests get the sign-in prompt.
-  void _onRateFacility(Facility facility) {
-    if (context.read<GuestModeService>().isGuest) {
-      showSignInPromptDialog(context);
-      return;
-    }
-    showFacilityRatingDialog(context, facility: facility);
-  }
-
   /// Empty-state "request a facility" entry point. Requests are attributed to
   /// a user (RLS), so guests get the sign-in prompt.
   void _onRequestFacility() {
@@ -1421,42 +1411,11 @@ class MapPageState extends State<MapPage>
     showFacilityRequestDialog(context);
   }
 
-  /// "Incorrect info? Submit corrections" entry point on facility cards.
-  /// Guests get the sign-in prompt.
-  void _onCorrectFacility(Facility facility) {
-    if (context.read<GuestModeService>().isGuest) {
-      showSignInPromptDialog(context);
-      return;
-    }
-    showFacilityCorrectionDialog(context, facility: facility);
-  }
-
-  /// Where a facility's distance is measured from: the saved location, GPS or
-  /// ZIP code, not the middle of the map. Null when none is saved, since the
-  /// map's own default is nowhere the person said they are.
-  LatLng? get _distanceOrigin {
-    final location = ZipCodeService();
-    return location.zipCode?.isNotEmpty ?? false
-        ? LatLng(location.latitude, location.longitude)
-        : null;
-  }
-
   /// "View more details": a page of its own over the tabs, so back returns to
   /// the map just as it was.
-  void _openDetails(Facility facility) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => FacilityDetailsPage(
-          facility: facility,
-          origin: _distanceOrigin,
-          onToggleFavorite: () => _toggleFavorite(facility.id),
-          onLaunchUrl: _launchUrl,
-          onRate: () => _onRateFacility(facility),
-          onSubmitCorrection: () => _onCorrectFacility(facility),
-        ),
-      ),
-    );
-  }
+  void _openDetails(Facility facility) => unawaited(
+        context.push(AppRoutes.place(facility.id), extra: facility),
+      );
 
   String? _expandedFacilityId;
 
@@ -1510,16 +1469,9 @@ class MapPageState extends State<MapPage>
     }
   }
 
-  /// The provider flips the heart and notifies; [_onFavoritesChanged] carries
-  /// the change into this page's lists. Favorites live with an account, so a
-  /// guest is offered sign-in instead.
-  void _toggleFavorite(String facilityId) {
-    if (context.read<GuestModeService>().isGuest) {
-      showSignInPromptDialog(context);
-      return;
-    }
-    _facilityProvider.toggleFavorite(facilityId);
-  }
+  /// [_onFavoritesChanged] carries the change into this page's lists.
+  void _toggleFavorite(String facilityId) =>
+      FacilityActionsService.toggleFavorite(context, facilityId);
 
   Future<void> _launchUrl(String url) async {
     await UrlLauncherService.launchUrlString(url, context);
@@ -1651,7 +1603,7 @@ class MapPageState extends State<MapPage>
                                 FacilityCategoryIcons.buildCategoryIcon,
                             onRequestFacility: _onRequestFacility,
                             onViewDetails: _openDetails,
-                            origin: _distanceOrigin,
+                            origin: FacilityActionsService.distanceOrigin,
                             preferences: _activePreferences,
                             onPanelStateChange: (isPanelOpen, isFullyExpanded) {
                               setState(() {
@@ -1727,7 +1679,7 @@ class MapPageState extends State<MapPage>
               buildCategoryIcon: FacilityCategoryIcons.buildCategoryIcon,
               showExpandButton: false,
               onViewDetails: () => _openDetails(_selectedFacility!),
-              origin: _distanceOrigin,
+              origin: FacilityActionsService.distanceOrigin,
               unconfirmed: FacilityFilterService.unconfirmed(
                 _selectedFacility!,
                 _activePreferences,

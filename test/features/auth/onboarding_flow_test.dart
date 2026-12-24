@@ -1,3 +1,4 @@
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
@@ -6,7 +7,6 @@ import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboardi
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
-import 'package:beacon_app/features/auth/presentation/widgets/auth_gate.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +45,7 @@ void main() {
     await pumpAppShell(
       tester,
       repository: repository,
-      home: const AuthGate(),
+      location: AppRoutes.start,
     );
   }
 
@@ -57,7 +57,7 @@ void main() {
     await pumpAppShell(
       tester,
       repository: repository,
-      home: const LocationChoicePage(),
+      location: AppRoutes.location,
     );
   }
 
@@ -96,7 +96,7 @@ void main() {
     await pumpAppShell(
       tester,
       repository: FakeFacilityRepository(),
-      home: const AuthGate(),
+      location: AppRoutes.start,
     );
 
     expect(find.byType(MainNavBar), findsOneWidget);
@@ -227,7 +227,7 @@ void main() {
       await pumpAppShell(
         tester,
         repository: FakeFacilityRepository(),
-        home: const LocationChoicePage(),
+        location: AppRoutes.location,
       );
       await tester.tap(find.text('Use my location'));
       await settle(tester);
@@ -292,7 +292,7 @@ void main() {
       await pumpAppShell(
         tester,
         repository: FakeFacilityRepository(),
-        home: const AuthGate(),
+        location: AppRoutes.start,
       );
       return platform;
     }

@@ -81,6 +81,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mapRetry => '重试';
 
   @override
+  String get placeLoadFailed => '无法加载此地点';
+
+  @override
+  String get placeNotFound => 'Beacon 中没有此地点';
+
+  @override
+  String get placeNotFoundDetail => '该地点可能已关闭，或者链接已失效。';
+
+  @override
+  String get placeNotFoundAction => '查找附近的医疗服务';
+
+  @override
   String get mapInvalidZip => '请输入 5 位邮政编码。';
 
   @override

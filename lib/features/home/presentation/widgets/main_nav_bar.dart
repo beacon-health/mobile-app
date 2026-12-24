@@ -1,3 +1,4 @@
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/features/home/presentation/pages/home_page.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
@@ -5,9 +6,11 @@ import 'package:beacon_app/features/map/presentation/pages/map_page.dart';
 import 'package:beacon_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:beacon_app/features/settings/presentation/pages/settings_page.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-/// Index of each tab in the bottom bar.
+/// Index of each tab in the bottom bar, in the order of `AppRoutes.tabs`.
 abstract final class NavTab {
   static const int home = 0;
   static const int map = 1;
@@ -15,42 +18,41 @@ abstract final class NavTab {
   static const int settings = 3;
 }
 
+/// The four tabs. Which one shows is up to the address, so the browser's back
+/// button and a reload both land where the person was.
 class MainNavBar extends StatefulWidget {
-  const MainNavBar({super.key});
+  const MainNavBar({super.key, this.selectedTab = NavTab.home});
+
+  final int selectedTab;
 
   @override
   State<MainNavBar> createState() => _MainNavBarState();
 }
 
 class _MainNavBarState extends State<MainNavBar> {
-  int _selectedIndex = 0;
+  /// The map is built when it is first opened. Google bills each map shown in
+  /// a browser, and most visits to Home don't go on to the Map tab. On phones
+  /// maps are free, and building it early makes the tab open at once.
+  late bool _isMapBuilt = !kIsWeb || widget.selectedTab == NavTab.map;
+
   final PageStorageBucket _bucket = PageStorageBucket();
-  final List<Widget> _pages = [];
   final GlobalKey<_MapPageWrapperState> _mapPageKey =
       GlobalKey<_MapPageWrapperState>();
 
   @override
-  void initState() {
-    super.initState();
-    _pages.addAll([
-      HomePage(
-        key: const PageStorageKey('home_page'),
-        onNavigateToMap: _handleNavigateToMap,
-      ),
-      _MapPageWrapper(key: _mapPageKey),
-      const ProfilePage(),
-      const SettingsPage(),
-    ]);
+  void didUpdateWidget(MainNavBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedTab == NavTab.map) _isMapBuilt = true;
   }
+
+  void _openTab(int index) => context.go(AppRoutes.tabs[index]);
 
   void _handleNavigateToMap(
     int pageIndex,
     Facility? facility, {
     String? categoryFilter,
   }) {
-    setState(() {
-      _selectedIndex = pageIndex;
-    });
+    _openTab(pageIndex);
 
     if (facility != null) {
       Future.delayed(MapConstants.navSettleDelay, () {
@@ -69,21 +71,15 @@ class _MainNavBarState extends State<MainNavBar> {
     }
   }
 
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
   /// A back press the system did not act on, because [PopScope] below said it
-  /// couldn't. The tabs aren't routes, so going "back one step" is ours to
+  /// couldn't. The tabs share one page, so going "back one step" is ours to
   /// define: first whatever is open on the map, then the Home tab.
   void _onBackBlocked() {
-    if (_selectedIndex == NavTab.map &&
+    if (widget.selectedTab == NavTab.map &&
         (_mapPageKey.currentState?.handleBack() ?? false)) {
       return;
     }
-    setState(() => _selectedIndex = NavTab.home);
+    _openTab(NavTab.home);
   }
 
   @override
@@ -92,7 +88,7 @@ class _MainNavBarState extends State<MainNavBar> {
     // Android's convention for the start tab. Dialogs, sheets, and pushed
     // pages are routes above this one and pop before this is ever asked.
     return PopScope<void>(
-      canPop: _selectedIndex == NavTab.home,
+      canPop: widget.selectedTab == NavTab.home,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _onBackBlocked();
       },
@@ -105,8 +101,19 @@ class _MainNavBarState extends State<MainNavBar> {
       body: PageStorage(
         bucket: _bucket,
         child: IndexedStack(
-          index: _selectedIndex,
-          children: _pages,
+          index: widget.selectedTab,
+          children: [
+            HomePage(
+              key: const PageStorageKey('home_page'),
+              onNavigateToMap: _handleNavigateToMap,
+            ),
+            if (_isMapBuilt)
+              _MapPageWrapper(key: _mapPageKey)
+            else
+              const SizedBox.shrink(),
+            const ProfilePage(),
+            const SettingsPage(),
+          ],
         ),
       ),
       bottomNavigationBar: Builder(
@@ -125,8 +132,8 @@ class _MainNavBarState extends State<MainNavBar> {
               ),
             ),
             child: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: _onItemTapped,
+              selectedIndex: widget.selectedTab,
+              onDestinationSelected: _openTab,
               destinations: [
                 NavigationDestination(
                   icon: const Icon(Icons.home_outlined),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/account_deletion_service.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
@@ -10,11 +11,9 @@ import 'package:beacon_app/core/widgets/apple_mark.dart';
 import 'package:beacon_app/core/widgets/eligibility_checklist.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
 import 'package:beacon_app/core/widgets/section_header.dart';
-import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
-import 'package:beacon_app/features/settings/presentation/pages/my_ratings_page.dart';
-import 'package:beacon_app/features/settings/presentation/pages/my_requests_page.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -259,18 +258,14 @@ class _ProfilePageState extends State<ProfilePage> {
               leading: const Icon(Icons.thumbs_up_down_outlined),
               title: Text(l10n.settingsYourRatings),
               trailing: const Icon(Icons.chevron_right, size: AppIconSize.md),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const MyRatingsPage()),
-              ),
+              onTap: () => context.go(AppRoutes.myRatings),
             ),
             const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.add_business_outlined),
               title: Text(l10n.settingsYourRequests),
               trailing: const Icon(Icons.chevron_right, size: AppIconSize.md),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const MyRequestsPage()),
-              ),
+              onTap: () => context.go(AppRoutes.myRequests),
             ),
           ],
         ),
@@ -380,10 +375,7 @@ class _ProfilePageState extends State<ProfilePage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.settingsSignOutSuccess)),
     );
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
+    context.go(AppRoutes.welcome);
   }
 
   // --- Delete account ------------------------------------------------------
@@ -461,9 +453,6 @@ class _ProfilePageState extends State<ProfilePage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.deleteAccountSuccess)),
     );
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
+    context.go(AppRoutes.welcome);
   }
 }

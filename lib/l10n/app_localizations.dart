@@ -244,6 +244,30 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get mapRetry;
 
+  /// No description provided for @placeLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this place'**
+  String get placeLoadFailed;
+
+  /// No description provided for @placeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This place isn\'t in Beacon'**
+  String get placeNotFound;
+
+  /// No description provided for @placeNotFoundDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have closed, or the link may be out of date.'**
+  String get placeNotFoundDetail;
+
+  /// No description provided for @placeNotFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Find care near you'**
+  String get placeNotFoundAction;
+
   /// No description provided for @mapInvalidZip.
   ///
   /// In en, this message translates to:

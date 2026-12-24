@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:beacon_app/core/constants/app_routes.dart';
+import 'package:beacon_app/core/navigation/app_router.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/coverage_service.dart';
 import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
@@ -9,7 +11,6 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
@@ -20,6 +21,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show User;
@@ -240,7 +242,8 @@ Future<void> saveLocation(LatLng point, {String zip = '60601'}) =>
     );
 
 /// Pumps the real tab shell — Home, Map, Profile, Settings — over a
-/// [FakeGoogleMaps] and [repository], and waits for both maps to load.
+/// [FakeGoogleMaps] and [repository], and waits for both maps to load. Starts
+/// at [location], under the app's own router.
 ///
 /// Pass a single page as [home] to test it signed in: the Profile tab reads
 /// the Supabase session directly, so the whole shell can only run as a guest.
@@ -248,7 +251,8 @@ Future<FakeGoogleMaps> pumpAppShell(
   WidgetTester tester, {
   required FakeFacilityRepository repository,
   Size size = phoneSize,
-  Widget home = const MainNavBar(),
+  String location = AppRoutes.home,
+  Widget? home,
 }) async {
   final maps = FakeGoogleMaps.install();
   MarkerUtils.debugDescriptorOverride = BitmapDescriptor.defaultMarker;
@@ -258,6 +262,15 @@ Future<FakeGoogleMaps> pumpAppShell(
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+
+  const homePath = '/test-page';
+  final router = createAppRouter(
+    initialLocation: home == null ? location : homePath,
+    extraRoutes: [
+      if (home != null) GoRoute(path: homePath, builder: (_, __) => home),
+    ],
+  );
+  addTearDown(router.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -284,7 +297,8 @@ Future<FakeGoogleMaps> pumpAppShell(
           value: AccessibilitySettings(),
         ),
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
+        routerConfig: router,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         locale: const Locale('en'),
@@ -295,7 +309,6 @@ Future<FakeGoogleMaps> pumpAppShell(
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: home,
       ),
     ),
   );
