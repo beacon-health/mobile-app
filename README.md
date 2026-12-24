@@ -27,7 +27,8 @@ new state goes live with a single SQL `insert` and no app release.
 - **Flutter 3.47.0** (stable channel) — check with `flutter --version`. Match
   this exactly: all three workflows in `.github/workflows/` pin it, and a newer
   analyzer will fail the build with no code change. Bump all three together.
-- **Xcode 15+** with the iOS 15.0+ SDK, and CocoaPods (`brew install cocoapods`)
+- **Xcode 27.1+**, so iPhone Duo gets the same full-screen layout as store
+  builds, and CocoaPods (`brew install cocoapods`)
 - **JDK 17** and the Android SDK, for Android builds
 - Access to the **Supabase project** (URL + publishable anon key)
 - **Two Google Maps API keys** — one restricted to iOS + the Maps SDK for iOS,
@@ -487,6 +488,9 @@ that depends on how a store build is signed (see "Releasing").
   TestFlight; only `**.md` / `docs/**` changes are skipped. Each workflow
   cancels its in-progress run, so merge related PRs in one sitting and only
   the last build completes.
+- **TestFlight builds use GitHub's `xcode-27` runner**, not `macos-latest`. Apps
+  built with Xcode 26 run in a smaller window on iPhone Duo; filling its
+  screens takes the iOS 27.1 SDK or later.
 - **Each App Store release needs a version bump** in `pubspec.yaml`. Once a
   version is approved, TestFlight rejects further builds on it (ITMS-90186, "the
   pre-release train is closed"), so `ios-build.yml` fails until the bump lands.
