@@ -44,6 +44,10 @@ new state goes live with a single SQL `insert` and no app release.
 > enabled globally in Flutter, turn it off for this repo
 > (`flutter config --no-enable-swift-package-manager`) or the iOS build will try
 > to re-migrate the plugins.
+>
+> TestFlight builds differ: their runner keeps Flutter's default, so plugins
+> there build with Swift Package Manager. A plugin setting in the `Podfile`
+> doesn't reach them.
 
 ---
 
@@ -119,7 +123,7 @@ lib/
       domain/models/           Facility, eligibility, hours
       presentation/            Map page, filters, cards, markers
       utils/                   Map geometry, category icons
-    profile/                   Profile tab (account, ratings, what you can provide)
+    profile/                   Profile tab (account, ratings, requests)
     settings/                  Settings, "Your Ratings", "Your Requests"
   l10n/                        ARB files (en/es/zh) + generated localizations
 test/                          Unit, widget, and golden tests mirroring lib/
@@ -133,11 +137,8 @@ web/                           The page the web version starts in, icons, manife
 
 **Entry flow:** `/` → `LoginPage` (a language picker, then the platform's
 sign-in providers, or guest) → `LocationChoicePage` (GPS, or a ZIP on
-`ZipEntryPage`) → `EligibilityOnboardingPage` (signed in only; a guest skips
-it) → `MainNavBar`. The steps after
-sign-in share `OnboardingScaffold`, which draws the step count and the back
-button; each step is pushed over the one before it, so back returns there.
-Returning users go straight to `MainNavBar`; the `hasCompletedOnboarding`
+`ZipEntryPage`) → `MainNavBar`. The pages between
+share `OnboardingScaffold`, which draws the back button. Returning users go straight to `MainNavBar`; the `hasCompletedOnboarding`
 flag in `SharedPreferences` decides.
 
 **Every screen has an address, and `app_router.dart` is where they meet.** The
@@ -160,7 +161,7 @@ width with `ContentWidth`.
 
 **Guest mode is a first-class state.** `GuestModeService.isGuest` is derived
 from the Supabase session. Guests can browse, search, and get directions;
-Favorites, the preference filters, ratings, and requests are gated by checking `isGuest` and calling
+Favorites, ratings, and requests are gated by checking `isGuest` and calling
 `showSignInPromptDialog(context)`. A gated control stays live and
 full-contrast, with a lock — it does something when tapped, so it must not
 look disabled. When adding a feature
@@ -226,21 +227,20 @@ sheet lists the subcategory chips under Home's six groups
 (`FacilityCategories.quickActionGroups`), named by
 `FacilityCategoryIcons.groupLabel` and `FacilityCategoryIcons.tagLabel`.
 
-**"What do you have access to?" only ever hides what a person can't use.** It
-belongs to an account: the question is asked once, in onboarding after sign-in,
-and stays editable on Profile; both use `EligibilityChecklist`. A guest is
-never asked and never filtered by it. The rule is `FacilityFilterService.eligibilityGates`.
-Four boxes are documents (proof of income, proof of address, insurance, a
-referral): unchecked, facilities that require it are hidden; checked, they are
-shown along with everything else. Medicaid runs the other way — only checking
-it filters, hiding places known not to accept it. A facility with no answer on
-file always passes. Nothing is hidden until the person has answered:
-`applyToSearch` starts off, "Continue" in onboarding turns it on, and "Skip for
-now" leaves it off.
+**What a place may ask for is a filter, not a question.** The switches under
+"Only show places that" cover papers and cover ("Don't ask for proof of
+income", "Accept Medicaid") alongside services ("Accept walk-ins"). They are
+`PreferenceRequirement`s: `fieldKey` names the facility column and `wanted` the
+answer that fits, a "no" for the four that say what a place requires. They work
+for guests too, start off, and live only in `MapFacilities`, so they reset when
+the app restarts and nothing about a person's income or insurance is stored.
+Older app versions asked in onboarding and on Profile and saved the answers in
+`user_settings` (`eligibility`, `preferences`); this one never reads or writes
+those columns.
 
 **Nav pages live in an `IndexedStack`** and keep state alive, so `initState`
 runs once. Pages that must react to changes made elsewhere (Settings editing the
-ZIP, Profile editing what you can provide, favorites finishing their load)
+ZIP, favorites finishing their load)
 subscribe to the relevant service in `initState` and re-filter on notify.
 
 **A facility is one card on one surface, and a page for the rest.**
@@ -302,7 +302,6 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 | `GoogleSignInService` | Native Sign in with Google (Android: Credential Manager; iOS: Google's sign-in sheet) → `signInWithIdToken` |
 | `WebSignInService` | Sign-in on the web: off to the provider's own page through Supabase, and back at `/signed-in` |
 | `ZipCodeService` | ZIP ↔ coordinates (covered ZIPs only), GPS toggle, onboarding flag; tells an unknown ZIP from a lookup that got no answer |
-| `EligibilityPreferencesService` | What the person can provide (income, address, insurance, referral, Medicaid) and whether it filters the map; account-only: guests aren't asked and are never filtered by it |
 | `AccessibilitySettings` | Beacon's own accessibility options (open Map as a list, larger pins); device-only |
 | `UserSettingsService` | Mirrors settings to the `user_settings` Supabase row, in the background: startup never waits on the network |
 | `UserFavoritesService` | Favorites sync, region-independent |
@@ -317,7 +316,8 @@ calls `ErrorReporter.instance.report(e, stack, context: 'WhereItHappened')`.
 Report bugs, not user choices: expected outcomes such as a declined location
 prompt, a phone with no Google account, an iPhone that won't open Google's
 sign-in page, or an offline session refresh return
-a status (or are dropped) instead of reaching Sentry. The deliberate exception
+a status (or are dropped) instead of reaching Sentry. One that has to be
+thrown implements `ExpectedFailure`, which `ErrorReporter` drops. The deliberate exception
 is `GoogleSignInService`, which on Android reports a Credential Manager
 `canceled` because configuration failures arrive with that same code; only
 its own "cancelled by the user" message is let through as a choice
@@ -331,10 +331,10 @@ the first pin, because signing in or out replaces the whole shell mid-loop.
 
 **Sign-in providers by platform:** Sign in with Apple, then Sign in with
 Google on iOS (Apple first, the option the App Store asks to see beside any
-other); Sign in with Google alone on Android; Google, then Apple, on the web.
-`nativeSignInProvidersFor` is the
-only place the rule lives (unit-tested), and every sign-in surface uses
-`NativeSignInButtons`. Supabase links an Apple and a Google sign-in with the
+other); Sign in with Google alone on Android; Google, then Apple, on the web
+(Apple only once `appleWebSignInReady` says its web setup is done).
+`nativeSignInProvidersFor` is the only place the rule lives (unit-tested), and
+every sign-in surface uses `NativeSignInButtons`. Supabase links an Apple and a Google sign-in with the
 same verified email into one account; someone who chose Apple's "Hide My
 Email" gets a second account if they later use Google.
 
@@ -397,14 +397,22 @@ Supabase Postgres with PostGIS. The app talks to:
 | `FCT_Supabase` | Facility master table (geocoded, `geom` + GiST index) |
 | `DM_Supabase_Eligibility` | Per-facility eligibility attributes |
 | `facility_last_checked` | When each listing was last checked (`last_checked_at`); the view and the RPC both return it |
-| `fct_supabase_full` | View joining the facility, eligibility, and last-checked tables — used for favorites, recently viewed, and single-facility lookups by id |
+| `fct_supabase_full` | View joining the facility, eligibility, and last-checked tables; its columns are what `facilities_by_ids` returns |
+| `facilities_by_ids(ids)` | Full records by id, up to 100 a call — favorites, ratings, recently viewed, and links to a place. Same state allow-list as `facilities_near` |
 | `facilities_near(...)` | PostGIS RPC — bounded, distance-sorted proximity search; enforces the state allow-list. Must return the same facility and eligibility columns as the view |
 | `search_facilities(q, lat, lng, max_results)` | Text search across every launched state (name, street, city, ZIP, `category_detail`), nearest `lat`/`lng` first. Same columns and state allow-list as `facilities_near`, plus `distance_m` |
-| `launched_states` | Allow-list of live states (`ALL` = nationwide). Enforced by the RPC and read by the app |
+| `launched_states` | Allow-list of live states (`ALL` = nationwide). Enforced by the RPCs and by row-level security, and read by the app |
 | `user_favorites`, `user_settings`, `facility_feedback`, `facility_requests` | Per-user data, all protected by owner-only RLS |
 
 Every user table has RLS with `using (auth.uid() = user_id)` **and** a matching
 `with check` clause — omitting `with check` makes inserts fail with a 42501.
+
+The app reads facilities only through the three RPCs. They run as their owner,
+because row-level security would keep the spatial index from being used, so
+each one checks `launched_states` itself. They also count calls per network
+address: over the limit they answer 429 with the code `rate_limited`, which the
+app turns into a `SearchLimitException` and a message to wait. Counting writes a
+row, so they are `volatile` and answer `POST` only.
 
 `facility_requests` holds new-facility requests and corrections
 (`request_type`); a correction with `reported_closed = true` is a user saying
@@ -541,7 +549,7 @@ render widgets with the real theme, localizations, and providers.
 - **Shell tests** run the real `MainNavBar` — Home, Map, Profile, Settings —
   over a fake map and a fake data source: Android back in every state, the
   list following the map, cluster taps, selection, location changes, guest
-  locks, what you can provide. `pumpAppShell` and `FakeFacilityRepository` are in
+  locks, filters. `pumpAppShell` and `FakeFacilityRepository` are in
   `test/helpers/app_shell.dart`; `FakeGoogleMaps`
   (`test/helpers/fake_google_maps.dart`) stands in for the Maps SDK and lets a
   test move the camera or tap a marker. `pressBack(tester)` presses Android's
@@ -622,10 +630,13 @@ the file. The build number is `1000 + github.run_number`, so uploads never
 collide.
 
 **Location is only ever asked for while in use.** geolocator's request for
-"always" access is compiled out in the `Podfile`
-(`BYPASS_PERMISSION_LOCATION_ALWAYS`), so the binary never references it and
-App Store Connect doesn't ask for an `NSLocationAlwaysAndWhenInUseUsageDescription`
-(ITMS-90683). Don't add that key; `platform_config_test.dart` checks both.
+"always" access is compiled out with `BYPASS_PERMISSION_LOCATION_ALWAYS`, so the
+binary never references it and App Store Connect doesn't ask for an
+`NSLocationAlwaysAndWhenInUseUsageDescription` (ITMS-90683). It is set twice:
+in the `Podfile` for CocoaPods builds, and as an environment variable in
+`ios-build.yml`, whose runner uses Flutter's default, Swift Package Manager.
+The workflow checks the built app, and `platform_config_test.dart` checks both
+settings. Don't add the key.
 
 Android releases are signed in CI with the upload key, rebuilt from secrets
 because the keystore and `android/key.properties` are gitignored; the workflow

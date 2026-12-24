@@ -14,17 +14,27 @@ import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
 /// A sign-in provider Beacon offers.
 enum NativeSignInProvider { apple, google }
 
+/// Whether Supabase has Apple's web setup: a Services ID and a secret
+/// (README → The web version). Until it does, Apple's button in a browser
+/// only leads to an error, so it stays hidden there.
+const appleWebSignInReady = false;
+
 /// Beacon's platform rule: Sign in with Apple and then Sign in with Google on
-/// iOS, Google alone on Android, Google then Apple in any browser, and nothing
-/// on platforms the app doesn't ship to. Apple leads on iOS, where it is the privacy-preserving option the
-/// App Store asks to see beside any other. Every sign-in surface goes through
+/// iOS, Google alone on Android, Google then Apple in any browser (Apple once
+/// [appleReadyOnWeb]), and nothing on platforms the app doesn't ship to. Apple
+/// leads on iOS, where it is the privacy-preserving option the App Store asks
+/// to see beside any other. Every sign-in surface goes through
 /// [NativeSignInButtons], so this is the only place the rule lives.
 List<NativeSignInProvider> nativeSignInProvidersFor(
   TargetPlatform platform, {
   bool isWeb = kIsWeb,
+  bool appleReadyOnWeb = appleWebSignInReady,
 }) {
   if (isWeb) {
-    return const [NativeSignInProvider.google, NativeSignInProvider.apple];
+    return [
+      NativeSignInProvider.google,
+      if (appleReadyOnWeb) NativeSignInProvider.apple,
+    ];
   }
   return switch (platform) {
     TargetPlatform.iOS => const [

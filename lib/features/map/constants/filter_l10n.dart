@@ -3,26 +3,19 @@ import 'package:beacon_app/l10n/app_localizations.dart';
 
 /// Localized display names for the filter enums. Kept out of
 /// `filter_constants.dart` so that file stays free of l10n imports for tests.
-extension EligibilityRequirementL10n on EligibilityRequirement {
-  String localizedName(AppLocalizations l10n) {
-    switch (this) {
-      case EligibilityRequirement.proofOfIncome:
-        return l10n.eligProofOfIncome;
-      case EligibilityRequirement.proofOfResidency:
-        return l10n.eligProofOfResidency;
-      case EligibilityRequirement.insuranceRequired:
-        return l10n.eligInsuranceRequired;
-      case EligibilityRequirement.referralRequired:
-        return l10n.eligReferralRequired;
-      case EligibilityRequirement.acceptsMedicaid:
-        return l10n.eligAcceptsMedicaid;
-    }
-  }
-}
-
 extension PreferenceRequirementL10n on PreferenceRequirement {
   String localizedName(AppLocalizations l10n) {
     switch (this) {
+      case PreferenceRequirement.noProofOfIncome:
+        return l10n.prefNoProofOfIncome;
+      case PreferenceRequirement.noProofOfResidency:
+        return l10n.prefNoProofOfAddress;
+      case PreferenceRequirement.noInsurance:
+        return l10n.prefNoInsurance;
+      case PreferenceRequirement.noReferral:
+        return l10n.prefNoReferral;
+      case PreferenceRequirement.acceptsMedicaid:
+        return l10n.prefAcceptsMedicaid;
       case PreferenceRequirement.acceptsWalkins:
         return l10n.prefAcceptsWalkIns;
       case PreferenceRequirement.appointmentOnly:
@@ -44,8 +37,14 @@ extension PreferenceRequirementL10n on PreferenceRequirement {
     }
   }
 
-  /// The same thing said of one facility: "Telehealth", "Walk-ins".
+  /// What the filter is about, for "Not confirmed: …": "Telehealth", "Proof of
+  /// address". Not "No proof of address", which would read as a double no.
   String localizedFact(AppLocalizations l10n) => switch (this) {
+        PreferenceRequirement.noProofOfIncome => l10n.eligProofOfIncome,
+        PreferenceRequirement.noProofOfResidency => l10n.eligProofOfResidency,
+        PreferenceRequirement.noInsurance => l10n.eligInsuranceRequired,
+        PreferenceRequirement.noReferral => l10n.eligReferralRequired,
+        PreferenceRequirement.acceptsMedicaid => l10n.chipMedicaid,
         PreferenceRequirement.acceptsWalkins => l10n.chipWalkIns,
         PreferenceRequirement.appointmentOnly => l10n.factByAppointment,
         PreferenceRequirement.openToImmigrants => l10n.factServesImmigrants,

@@ -1,9 +1,7 @@
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/sign_in_prompt_dialog.dart';
-import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
@@ -92,20 +90,10 @@ void main() {
 
         testWidgets('onboarding fits ($language)', (tester) async {
           await resetAppState(tester);
-          const steps = [
+          for (final Widget page in const [
+            LoginPage(),
             LocationChoicePage(),
             ZipEntryPage(locationOff: true),
-          ];
-          for (final Widget page in [const LoginPage(), ...steps]) {
-            await pumpPage(tester, page);
-            expect(tester.takeException(), isNull, reason: '$page');
-          }
-
-          // Signed in, the steps carry a count and one more follows.
-          GuestModeService().debugUser = testUser();
-          for (final Widget page in [
-            ...steps,
-            const EligibilityOnboardingPage(),
           ]) {
             await pumpPage(tester, page);
             expect(tester.takeException(), isNull, reason: '$page');
@@ -153,10 +141,6 @@ void main() {
           GuestModeService().debugUser = testUser(
             email: 'a.very.long.address@example.org',
             name: 'Maria Guadalupe Rodriguez Hernandez',
-          );
-          await EligibilityPreferencesService().updateEligibility(
-            const EligibilityState(applyToSearch: true),
-            syncToCloud: false,
           );
           await pumpPage(tester, const ProfilePage());
           await tester.drag(find.byType(ListView), const Offset(0, -6000));

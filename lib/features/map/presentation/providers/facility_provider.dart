@@ -36,6 +36,10 @@ class FacilityProvider extends ChangeNotifier {
   /// none to show can say why.
   bool get favoritesFailed => _favoritesFailed;
 
+  /// What went wrong when [favoritesFailed], where that is known.
+  Object? get favoritesError => _favoritesError;
+  Object? _favoritesError;
+
   /// Ids of the user's favorites. A screen that holds its own facility list
   /// (the map) uses this to keep its hearts in step, since the favorites
   /// arrive after the facilities do.
@@ -159,6 +163,7 @@ class FacilityProvider extends ChangeNotifier {
     // Signed out, or in as someone else, while the answer was on its way.
     if (UserFavoritesService.instance.currentUserId != userId) return;
     if (ids == null) {
+      _favoritesError = null;
       _setFavoritesFailed(true);
       return;
     }
@@ -179,6 +184,7 @@ class FacilityProvider extends ChangeNotifier {
           if (_favoriteIds.contains(f.id)) f.copyWith(isFavorite: true),
       ];
       _favoritesFailed = false;
+      _favoritesError = null;
       notifyListeners();
     } catch (e, stackTrace) {
       ErrorReporter.instance.report(
@@ -186,6 +192,7 @@ class FacilityProvider extends ChangeNotifier {
         stackTrace,
         context: 'FacilityProvider._loadFavoriteFacilities',
       );
+      _favoritesError = e;
       _setFavoritesFailed(true);
     }
   }

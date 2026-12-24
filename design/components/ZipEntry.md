@@ -1,6 +1,6 @@
 # ZipEntry
 
-Part of the first onboarding step, for someone who didn't share a location.
+Part of the onboarding step, for someone who didn't share a location.
 
 ## Usage
 

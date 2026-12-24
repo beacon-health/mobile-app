@@ -37,7 +37,6 @@ void main() {
     });
 
     test('a guest is kept out of what belongs to an account', () {
-      expect(go(AppRoutes.eligibility, isGuest: true), AppRoutes.location);
       expect(go(AppRoutes.myRatings, isGuest: true), AppRoutes.profile);
       expect(go(AppRoutes.myRequests, isGuest: true), AppRoutes.profile);
       expect(go(AppRoutes.map, isGuest: true), isNull);
@@ -203,6 +202,24 @@ void main() {
       await tester.tap(find.text('Retry'));
       await settle(tester);
       expect(find.text('Loop Clinic'), findsOneWidget);
+    });
+
+    testWidgets('a look-up over the search limit says to wait', (tester) async {
+      await resetAppState(tester);
+      repository = FakeFacilityRepository([])..limited = true;
+      await pumpAppShell(
+        tester,
+        repository: repository,
+        location: AppRoutes.place('a'),
+      );
+
+      expect(find.text("Couldn't load this place"), findsOneWidget);
+      expect(
+        find.text(
+          'Too many searches in a short time. Wait a minute, then try again.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a guest who saves it is asked to sign in', (tester) async {

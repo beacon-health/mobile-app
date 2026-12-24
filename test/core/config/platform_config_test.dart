@@ -140,6 +140,12 @@ void main() {
       final podfile = File('ios/Podfile').readAsStringSync();
       expect(podfile, contains("target.name == 'geolocator_apple'"));
       expect(podfile, contains("'BYPASS_PERMISSION_LOCATION_ALWAYS=1'"));
+
+      // TestFlight builds use Swift Package Manager, which never reads the
+      // Podfile. The plugin takes the same setting from the environment there.
+      final workflow =
+          File('.github/workflows/ios-build.yml').readAsStringSync();
+      expect(workflow, contains('BYPASS_PERMISSION_LOCATION_ALWAYS: "1"'));
     });
 
     test('carries what Sign in with Google needs, from the build', () {

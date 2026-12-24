@@ -13,6 +13,7 @@ import 'package:beacon_app/core/widgets/over_map.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
+import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
@@ -192,7 +193,13 @@ class _HomePageState extends State<HomePage>
         facilityProvider.setLoading(false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.mapLoadFailed),
+            content: Text(
+              SearchLimitException.messageFor(
+                e,
+                l10n,
+                otherwise: l10n.mapLoadFailed,
+              ),
+            ),
             action: SnackBarAction(label: l10n.mapRetry, onPressed: _loadData),
             // It shows over every tab, so it goes by itself; the Map keeps
             // its own Retry.
@@ -702,7 +709,11 @@ class _HomePageState extends State<HomePage>
           return _buildEmptyStateRow(
             icon: Icons.cloud_off_outlined,
             title: l10n.homeFavoritesLoadFailed,
-            hint: l10n.commonCheckConnection,
+            hint: SearchLimitException.messageFor(
+              facilityProvider.favoritesError,
+              l10n,
+              otherwise: l10n.commonCheckConnection,
+            ),
           );
         }
 

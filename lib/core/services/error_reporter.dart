@@ -3,6 +3,10 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+/// A failure the app expects and tells the person about, with nothing in it to
+/// fix. [ErrorReporter] keeps it out of Sentry.
+abstract interface class ExpectedFailure implements Exception {}
+
 /// Error-reporting facade: [developer.log] in debug, Sentry in release. Both
 /// paths no-op safely when Sentry was never initialized.
 class ErrorReporter {
@@ -24,6 +28,8 @@ class ErrorReporter {
       );
       return;
     }
+
+    if (error is ExpectedFailure) return;
 
     // Release path — forward to Sentry if it's been initialized. The Hub is
     // a no-op when not enabled, so this is safe to call unconditionally.

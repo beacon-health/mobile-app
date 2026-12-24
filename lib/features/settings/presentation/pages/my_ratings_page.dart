@@ -4,6 +4,7 @@ import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
 import 'package:beacon_app/core/widgets/facility_rating_dialog.dart';
+import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/data/supabase_facility_service.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
@@ -29,7 +30,9 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
   final SupabaseFacilityService _facilityService = SupabaseFacilityService();
 
   bool _loading = true;
-  bool _failed = false;
+
+  /// Why the last load failed, or null.
+  Object? _error;
   List<FacilityFeedbackEntry> _entries = const [];
 
   /// facility_id → resolved facility (for display + the edit dialog).
@@ -51,7 +54,7 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
       setState(() {
         _entries = entries;
         _facilitiesById = {for (final f in facilities) f.id: f};
-        _failed = false;
+        _error = null;
         _loading = false;
       });
     } catch (e, stackTrace) {
@@ -62,7 +65,7 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
       );
       if (!mounted) return;
       setState(() {
-        _failed = true;
+        _error = e;
         _loading = false;
       });
     }
@@ -100,8 +103,9 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _load,
-              child: _failed || _entries.isEmpty
-                  ? _buildMessage(_failed ? _failedState() : _emptyState())
+              child: _error != null || _entries.isEmpty
+                  ? _buildMessage(
+                      _error != null ? _failedState() : _emptyState())
                   : ListView.separated(
                       itemCount: _entries.length,
                       separatorBuilder: (_, __) =>
@@ -168,7 +172,11 @@ class _MyRatingsPageState extends State<MyRatingsPage> {
   Widget _failedState() => EmptyState(
         icon: Icons.cloud_off_outlined,
         title: AppLocalizations.of(context)!.ratingsLoadFailed,
-        message: AppLocalizations.of(context)!.commonCheckConnection,
+        message: SearchLimitException.messageFor(
+          _error,
+          AppLocalizations.of(context)!,
+          otherwise: AppLocalizations.of(context)!.commonCheckConnection,
+        ),
         action: FilledButton(
           onPressed: _load,
           child: Text(AppLocalizations.of(context)!.mapRetry),

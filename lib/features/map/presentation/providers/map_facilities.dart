@@ -1,4 +1,3 @@
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
@@ -56,6 +55,10 @@ class MapFacilities {
   bool get loadFailed => _loadFailed;
   bool _loadFailed = false;
 
+  /// Why the latest load or search failed, for the message about it.
+  Object? get lastError => _lastError;
+  Object? _lastError;
+
   /// The text in the search bar.
   String searchText = '';
 
@@ -111,6 +114,7 @@ class MapFacilities {
       );
       if (request != _request) return FacilitiesResult.outdated;
       _loadFailed = true;
+      _lastError = e;
       _isLoading = false;
       return FacilitiesResult.failed;
     }
@@ -144,7 +148,9 @@ class MapFacilities {
         stackTrace,
         context: 'MapFacilities.searchCoveredStates',
       );
-      return isOutdated() ? FacilitiesResult.outdated : FacilitiesResult.failed;
+      if (isOutdated()) return FacilitiesResult.outdated;
+      _lastError = e;
+      return FacilitiesResult.failed;
     }
   }
 
@@ -196,12 +202,10 @@ class MapFacilities {
     );
   }
 
-  /// What a set of filters would leave, with the search text and the "what
-  /// you can provide" answers applied on top.
+  /// What a set of filters would leave, with the search text applied on top.
   ///
-  /// Guests have no favorites, no preference filters and no answers about
-  /// what they can provide; ignoring any stale state here means none of them
-  /// can hide a facility from someone who can't change it.
+  /// Guests have no favorites; ignoring any stale state here means the filter
+  /// can't hide a facility from someone who can't change it.
   List<Facility> matching({
     required Set<String> categories,
     required Map<PreferenceRequirement, bool?> preferences,
@@ -214,12 +218,7 @@ class MapFacilities {
         pool,
         searchText: searchText,
         selectedCategories: categories,
-        selectedEligibilityRequirements: isGuest
-            ? const {}
-            : FacilityFilterService.eligibilityGates(
-                EligibilityPreferencesService().eligibility,
-              ),
-        selectedPreferenceRequirements: isGuest ? const {} : preferences,
+        selectedPreferenceRequirements: preferences,
         showFavoritesOnly: favoritesOnly && !isGuest,
         showOpenNowOnly: openNowOnly,
         l10n: l10n,

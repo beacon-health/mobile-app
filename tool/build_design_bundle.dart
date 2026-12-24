@@ -596,7 +596,6 @@ final List<_Card> _cards = [
   for (final (name, title, file) in const [
     ('LocationChoice', 'Location choice', 'location_choice'),
     ('ZipEntry', 'ZIP entry', 'zip_entry'),
-    ('Eligibility', 'Eligibility onboarding', 'eligibility_onboarding'),
     ('Settings', 'Settings', 'settings'),
     ('ProfileGuest', 'Profile (guest)', 'profile_guest'),
   ])

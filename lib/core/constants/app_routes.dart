@@ -19,7 +19,6 @@ abstract final class AppRoutes {
 
   static const String location = '/location';
   static const String zipEntry = '/location/zip';
-  static const String eligibility = '/location/access';
 
   static const String home = '/home';
   static const String map = '/map';

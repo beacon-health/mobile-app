@@ -125,54 +125,50 @@ void main() {
   }
 
   group('FilterModal for guests', () {
-    testWidgets('locks Favorites and Preferences and prompts on tap',
-        (tester) async {
+    testWidgets('locks Favorites and prompts on tap', (tester) async {
       var prompts = 0;
       await openModal(tester, isGuest: true, onLockedTap: () => prompts++);
 
-      expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
       // Locked rows are rows to tap, not switches that look switched off.
       expect(find.widgetWithText(SwitchListTile, 'Favorites'), findsNothing);
 
       await tapRow(tester, 'Favorites');
-      await tapRow(tester, 'Preferences');
 
-      expect(prompts, 2);
-      // None of the preference switches can be reached.
-      expect(find.text('Accept walk-ins'), findsNothing);
+      expect(prompts, 1);
     });
 
-    testWidgets('leaves Open now and Category usable', (tester) async {
+    testWidgets('leaves every other filter usable', (tester) async {
       final result = await openModal(tester, isGuest: true);
 
       expect(switchFor(tester, 'Open now').onChanged, isNotNull);
       await tapRow(tester, 'Open now');
       // The categories are simply there: no section to open first.
       await tapRow(tester, 'Medical Clinics');
+      await tapRow(tester, "Don't ask for proof of income");
 
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
       expect(result()!['showOpenNowOnly'], isTrue);
       expect(result()!['categories'], {'medical_clinic'});
+      expect(
+        result()!['preferenceRequirements'],
+        {PreferenceRequirement.noProofOfIncome: true},
+      );
     });
 
-    testWidgets('never applies a favorites or preference filter',
-        (tester) async {
+    testWidgets('never applies a favorites filter', (tester) async {
       // State left over from before the lock existed must not survive Apply.
       final result = await openModal(
         tester,
         isGuest: true,
         showFavoritesOnly: true,
-        preferences: {PreferenceRequirement.acceptsWalkins: true},
       );
 
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
 
       expect(result()!['showFavoritesOnly'], isFalse);
-      final preferences = result()!['preferenceRequirements']
-          as Map<PreferenceRequirement, bool?>;
-      expect(preferences.values, everyElement(isNull));
     });
   });
 
@@ -225,6 +221,38 @@ void main() {
       // Off means "no filter", never "must not".
       expect(preferences[PreferenceRequirement.acceptsWalkins], isNull);
     });
+  });
+
+  testWidgets('every switch starts off, what a place may ask for first',
+      (tester) async {
+    await pumpThemed(
+      tester,
+      const Scaffold(
+        body: FilterModal(
+          selectedCategories: {},
+          availableCategories: ['medical_clinic'],
+          selectedPreferenceRequirements: {},
+          showFavoritesOnly: false,
+          showOpenNowOnly: false,
+        ),
+      ),
+      size: const Size(400, 3000),
+    );
+
+    final rows =
+        tester.widgetList<SwitchListTile>(find.byType(SwitchListTile)).toList();
+    expect(rows.map((row) => row.value), everyElement(isFalse));
+    expect(
+      [for (final row in rows.skip(2).take(6)) (row.title! as Text).data],
+      [
+        "Don't ask for proof of income",
+        "Don't ask for proof of address",
+        "Don't ask for health insurance",
+        "Don't ask for a doctor's referral",
+        'Accept Medicaid',
+        'Accept walk-ins',
+      ],
+    );
   });
 
   group('FilterModal result count', () {

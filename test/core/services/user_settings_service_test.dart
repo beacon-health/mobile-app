@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:beacon_app/core/services/coverage_service.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
@@ -37,7 +36,6 @@ void main() {
     await zipService.setZipAndLocation('60601', 41.9, -87.6,
         syncToCloud: false);
     await LocaleProvider().setLocale(const Locale('en'), syncToCloud: false);
-    await EligibilityPreferencesService().clear();
     geocoded = [];
     zipService.debugLocate = (_) async => null;
     zipService.debugGeocode = (address) async {
@@ -102,21 +100,26 @@ void main() {
             ...row(),
             'locale': 'es',
             'location_search_enabled': true,
-            'eligibility': const EligibilityState(proofOfIncome: true).toJson(),
-            'preferences':
-                const PreferencesState(acceptsWalkIns: true).toJson(),
           },
         ];
     await service.syncOnSignIn();
 
     expect(LocaleProvider().locale, const Locale('es'));
     expect(zipService.locationSearchEnabled, isTrue);
-    final answers = EligibilityPreferencesService();
-    expect(answers.eligibility.proofOfIncome, isTrue);
-    expect(answers.eligibility.insuranceRequired, isFalse);
-    expect(answers.preferences.acceptsWalkIns, isTrue);
     // Reading them is not a change to send back.
     expect(server.requests.map((r) => r.method), ['GET']);
+  });
+
+  test('answers an older version saved are never overwritten', () async {
+    // An upsert changes only the columns it names, so leaving these out is
+    // what keeps them for a phone that still runs that version.
+    await service.syncOnSignIn();
+    expect(_sent(server).keys, isNot(contains('eligibility')));
+    expect(_sent(server).keys, isNot(contains('preferences')));
+
+    await service.pushLocal();
+    expect(_sent(server).keys, isNot(contains('eligibility')));
+    expect(_sent(server).keys, isNot(contains('preferences')));
   });
 
   test('a value this build does not know is left alone', () async {

@@ -1,11 +1,12 @@
+import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/coverage_text.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
-import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
 import 'package:beacon_app/features/auth/presentation/widgets/onboarding_scaffold.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ZipEntryPage extends StatefulWidget {
@@ -63,7 +64,7 @@ class _ZipEntryPageState extends State<ZipEntryPage> {
           ? null
           : zipErrorMessage(AppLocalizations.of(context)!, result);
     });
-    if (result == ZipResult.saved) finishLocationOnboarding(context);
+    if (result == ZipResult.saved) context.go(AppRoutes.home);
   }
 
   @override
@@ -73,7 +74,6 @@ class _ZipEntryPageState extends State<ZipEntryPage> {
     return Form(
       key: _formKey,
       child: OnboardingScaffold(
-        step: 1,
         children: [
           OnboardingHeading(
             title: l10n.zipEntryTitle,

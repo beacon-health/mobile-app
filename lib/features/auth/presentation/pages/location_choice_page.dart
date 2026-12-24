@@ -3,15 +3,14 @@ import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/coverage_notice.dart';
-import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
 import 'package:beacon_app/features/auth/presentation/widgets/onboarding_scaffold.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// First onboarding step: how to locate facilities, GPS or ZIP. Granting GPS
-/// goes on to the eligibility step; denial falls back to entering a ZIP.
+/// The one onboarding step: how to locate facilities, GPS or ZIP. Granting GPS
+/// finishes it; denial falls back to entering a ZIP.
 class LocationChoicePage extends StatefulWidget {
   const LocationChoicePage({super.key});
 
@@ -36,10 +35,10 @@ class _LocationChoicePageState extends State<LocationChoicePage> {
       if (!mounted) return;
     }
 
-    // Cleared before leaving: the next step's back button returns here.
+    // Cleared before leaving: the ZIP page's back button returns here.
     setState(() => _isResolvingLocation = false);
     if (granted) {
-      finishLocationOnboarding(context);
+      context.go(AppRoutes.home);
     } else if (result.status == LocationStatus.error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.locationNotFound)),
@@ -62,7 +61,6 @@ class _LocationChoicePageState extends State<LocationChoicePage> {
     final isGuest = GuestModeService().isGuest;
 
     return OnboardingScaffold(
-      step: 1,
       // This page replaced the sign-in screen, so going back means putting that
       // screen in its place again.
       onBack: isGuest ? () => context.go(AppRoutes.welcome) : null,
