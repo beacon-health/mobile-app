@@ -129,7 +129,7 @@ class ZipCodeService extends ChangeNotifier {
     }
 
     try {
-      final locations = await (debugGeocode ?? locationFromAddress)(
+      final locations = await (debugGeocode ?? Geocoding().locationFromAddress)(
         '$zip, USA',
       ).timeout(_geocodeTimeout);
       if (locations.isEmpty) return ZipResult.notFound;
