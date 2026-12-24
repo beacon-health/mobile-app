@@ -170,6 +170,17 @@ void main() {
   });
 
   group('phones', () {
+    test('reads the bare number the single-facility view sends', () {
+      Facility parse(Object? phones) => Facility.fromSupabase({
+            'id': 'a',
+            'contact_phones': phones,
+          });
+
+      expect(parse('312-555-0100 x12').primaryPhone, '312-555-0100 x12');
+      expect(parse('').phones, isEmpty);
+      expect(parse(null).phones, isEmpty);
+    });
+
     test('lists each number once, main contact first', () {
       final facility = Facility.fromSupabase({
         'id': 'x',

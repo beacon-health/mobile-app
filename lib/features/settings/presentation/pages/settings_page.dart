@@ -544,6 +544,7 @@ class _ZipEditDialogState extends State<_ZipEditDialog> {
               ],
               autofocus: true,
               textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _isLoading ? null : _onSave(),
               autofillHints: const [AutofillHints.postalCode],
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.settingsZipCode,

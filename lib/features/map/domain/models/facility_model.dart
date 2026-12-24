@@ -333,7 +333,10 @@ class Facility {
     final phones = <PhoneContact>[];
     final seenNumbers = <String>{};
 
-    final contactPhones = data['contact_phones'];
+    // A list from the map's queries, but a bare number from the view behind
+    // favorites and facility links.
+    var contactPhones = data['contact_phones'];
+    if (contactPhones is String) contactPhones = [contactPhones];
     if (contactPhones is List) {
       for (final phone in contactPhones) {
         final number = phone?.toString();

@@ -85,6 +85,19 @@ void main() {
       expect(zipService.latitude, 36.154);
     });
 
+    testWidgets('Enter on a keyboard saves', (tester) async {
+      await pumpSettings(tester);
+
+      await tester.tap(find.text('ZIP code'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '74103');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(zipService.zipCode, '74103');
+    });
+
     testWidgets('turns away a ZIP outside coverage and keeps the old one',
         (tester) async {
       await pumpSettings(tester);
