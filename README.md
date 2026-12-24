@@ -186,8 +186,8 @@ fold itself. Layouts read `FoldGeometry.of(context)`:
   `anchorPoint: FoldAnchor.controls.resolvePoint(context)`, to open in the half
   that lies flat.
 
-Beacon stays upright on every phone except an open iPhone Duo, which may turn.
-iOS decides that in `AppDelegate.swift`, by the size of the screen Beacon is on,
+Beacon stays upright on every phone except an open iPhone Duo; the Duo and
+tablets may turn. iOS decides that in `AppDelegate.swift`, by the size of the screen Beacon is on,
 and Android in `main.dart`. `Info.plist` must not set `UIRequiresFullScreen`:
 iOS then hides the fold from the app.
 

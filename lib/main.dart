@@ -11,6 +11,7 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
+import 'package:beacon_app/core/utils/window_size.dart';
 import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -77,9 +78,15 @@ Future<void> _startApp() async {
   await UserSettingsService.instance.init();
   await maps;
 
-  // Upright only. An iPhone decides for itself in AppDelegate.swift, because
-  // an open iPhone Duo may turn.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+  // Phones stay upright; tablets may turn. iOS decides for itself in
+  // AppDelegate.swift, by the same width, because an iPhone Duo can open.
+  final display = PlatformDispatcher.instance.displays.firstOrNull;
+  final shortSide = display == null
+      ? 0
+      : display.size.shortestSide / display.devicePixelRatio;
+  if (!kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      shortSide < mediumWindowWidth) {
     await SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
