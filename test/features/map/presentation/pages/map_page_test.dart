@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:beacon_app/core/services/accessibility_settings.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/widgets/drag_handle.dart';
@@ -11,7 +10,6 @@ import 'package:beacon_app/features/map/presentation/pages/map_page.dart';
 import 'package:beacon_app/features/map/presentation/services/marker_management_service.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_card.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
-import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_bar.dart';
 import 'package:beacon_app/features/map/utils/map_geometry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -606,26 +604,16 @@ void main() {
   });
 
   group('guests', () {
-    testWidgets('locked chips prompt for sign-in and change nothing',
+    testWidgets('the Favorites chip prompts for sign-in and changes nothing',
         (tester) async {
       await pumpMap(tester);
 
-      for (final chip in ['Favorites', 'Preferences']) {
-        // The chip row scrolls sideways; Preferences starts off screen.
-        await tester.scrollUntilVisible(
-          find.text(chip),
-          100,
-          scrollable: find.descendant(
-            of: find.byType(FilterBar),
-            matching: find.byType(Scrollable),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(chip));
-        await settle(tester);
-        expect(find.byType(Dialog), findsOneWidget, reason: chip);
-        await pressBack(tester);
-      }
+      // The chip row scrolls sideways; Favorites may start past the edge.
+      await tester.ensureVisible(find.text('Favorites'));
+      await tester.tap(find.text('Favorites'));
+      await settle(tester);
+      expect(find.byType(Dialog), findsOneWidget);
+      await pressBack(tester);
 
       expect(listed(tester), hasLength(4));
     });
@@ -740,88 +728,43 @@ void main() {
     expect(find.text(note), findsOneWidget);
   });
 
-  group('eligibility', () {
-    final needsReferral = createTestFacility(
-      id: 'referral',
-      name: 'Referral Clinic',
-      location: offset(0.0020, 0),
-      eligibilityRequirements: {'referral_required': true},
+  testWidgets('a guest can hide places that ask for what they lack',
+      (tester) async {
+    Facility clinic(String name, double north, {bool? referral}) =>
+        createTestFacility(
+          id: name,
+          name: name,
+          location: offset(north, 0),
+          eligibilityRequirements: {
+            if (referral != null) 'referral_required': referral,
+          },
+        );
+    await pumpMap(
+      tester,
+      facilities: [
+        clinic('Asks', 0.0010, referral: true),
+        clinic('Unknown', 0.0020),
+        clinic('Does not ask', 0.0030, referral: false),
+      ],
     );
-    final noReferral = createTestFacility(
-      id: 'walk-in',
-      name: 'Walk-in Clinic',
-      location: offset(0.0030, 0),
-      eligibilityRequirements: {'referral_required': false},
-    );
+    // Nothing is hidden until someone asks for it.
+    expect(listed(tester), ['Asks', 'Unknown', 'Does not ask']);
 
-    Future<void> setEligibility(
-      WidgetTester tester,
-      EligibilityState state,
-    ) async {
-      await EligibilityPreferencesService()
-          .updateEligibility(state, syncToCloud: false);
-      await settle(tester);
-    }
+    // The chip row scrolls sideways; Preferences starts off screen.
+    await tester.ensureVisible(find.text('Preferences'));
+    await tester.tap(find.text('Preferences'));
+    await settle(tester);
+    expect(find.byType(Dialog), findsNothing);
+    const choice = "Don't ask for a doctor's referral";
+    await tester.ensureVisible(find.text(choice));
+    await settle(tester);
+    await tester.tap(find.text(choice));
+    await settle(tester);
+    await tester.tap(find.text('Show 2 results'));
+    await settle(tester);
 
-    Future<void> pumpSignedIn(WidgetTester tester) async {
-      await resetAppState(tester);
-      await saveLocation(home);
-      GuestModeService().debugUser = testUser();
-      repository = FakeFacilityRepository([needsReferral, noReferral]);
-      maps = await pumpAppShell(
-        tester,
-        repository: repository,
-        home: const MapPage(),
-      );
-      map = maps.mapStartingAtZoom(MapConstants.defaultZoom);
-    }
-
-    testWidgets('an unchecked box hides what requires it; checked shows it too',
-        (tester) async {
-      await pumpSignedIn(tester);
-
-      // Answered, with nothing checked: "I don't have a referral".
-      await setEligibility(
-        tester,
-        const EligibilityState(applyToSearch: true),
-      );
-      expect(listed(tester), ['walk-in']);
-
-      // Checking it adds the facility that asks for a referral and keeps the
-      // one that doesn't.
-      await setEligibility(
-        tester,
-        const EligibilityState(referralRequired: true, applyToSearch: true),
-      );
-      expect(listed(tester), ['referral', 'walk-in']);
-
-      await setEligibility(tester, const EligibilityState());
-      expect(listed(tester), ['referral', 'walk-in']);
-    });
-
-    testWidgets('nothing is hidden from someone who has not answered',
-        (tester) async {
-      // Neither a guest nor a new account: unchecked boxes mean "I don't have
-      // it" only once the person has been asked.
-      await pumpMap(tester, facilities: [needsReferral, noReferral]);
-      expect(listed(tester), ['referral', 'walk-in']);
-
-      await pumpSignedIn(tester);
-      expect(listed(tester), ['referral', 'walk-in']);
-    });
-
-    testWidgets('guests are shown everything, whatever was left behind',
-        (tester) async {
-      // Answers belong to an account. A guest can't see or change them, so
-      // stale ones on the device must not hide anything.
-      await pumpMap(tester, facilities: [needsReferral, noReferral]);
-
-      await setEligibility(
-        tester,
-        const EligibilityState(applyToSearch: true),
-      );
-      expect(listed(tester), ['referral', 'walk-in']);
-    });
+    expect(listed(tester), ['Unknown', 'Does not ask']);
+    expect(find.text("Not confirmed: A doctor's referral"), findsOneWidget);
   });
 
   group('the facility sheet', () {

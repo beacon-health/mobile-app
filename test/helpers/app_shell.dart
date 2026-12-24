@@ -4,7 +4,6 @@ import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/navigation/app_router.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/coverage_service.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
@@ -168,7 +167,6 @@ Future<PlatformLog> resetAppState(
   GuestModeService().debugUser = null;
   CoverageService().debugReset();
   CoverageService().debugSetStates(['IL']);
-  await EligibilityPreferencesService().clear();
   await AccessibilitySettings().setOpenMapAsList(false);
   await AccessibilitySettings().setLargerMapPins(false);
   RecentFacilitiesService().clear();
@@ -287,9 +285,6 @@ Future<FakeGoogleMaps> pumpAppShell(
         ),
         ChangeNotifierProvider<RecentFacilitiesService>.value(
           value: RecentFacilitiesService(),
-        ),
-        ChangeNotifierProvider<EligibilityPreferencesService>.value(
-          value: EligibilityPreferencesService(),
         ),
         ChangeNotifierProvider<AccessibilitySettings>.value(
           value: AccessibilitySettings(),

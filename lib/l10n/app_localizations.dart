@@ -364,6 +364,36 @@ abstract class AppLocalizations {
   /// **'A doctor\'s referral'**
   String get eligReferralRequired;
 
+  /// No description provided for @prefNoProofOfIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask for proof of income'**
+  String get prefNoProofOfIncome;
+
+  /// No description provided for @prefNoProofOfAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask for proof of address'**
+  String get prefNoProofOfAddress;
+
+  /// No description provided for @prefNoInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask for health insurance'**
+  String get prefNoInsurance;
+
+  /// No description provided for @prefNoReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask for a doctor\'s referral'**
+  String get prefNoReferral;
+
+  /// No description provided for @prefAcceptsMedicaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Medicaid'**
+  String get prefAcceptsMedicaid;
+
   /// No description provided for @prefAcceptsWalkIns.
   ///
   /// In en, this message translates to:
@@ -796,12 +826,6 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get settingsAppearance;
 
-  /// No description provided for @settingsEligibility.
-  ///
-  /// In en, this message translates to:
-  /// **'What you have access to'**
-  String get settingsEligibility;
-
   /// No description provided for @settingsZipCode.
   ///
   /// In en, this message translates to:
@@ -955,7 +979,7 @@ abstract class AppLocalizations {
   /// No description provided for @authSignInPromptBody.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to save favorites, filter by preferences, and rate places.'**
+  /// **'Sign in to save favorites and rate places.'**
   String get authSignInPromptBody;
 
   /// No description provided for @authSignInError.
@@ -1077,12 +1101,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get navProfile;
-
-  /// No description provided for @profileApplyEligibility.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter by what I have access to'**
-  String get profileApplyEligibility;
 
   /// No description provided for @profileSignedIn.
   ///
@@ -1288,18 +1306,6 @@ abstract class AppLocalizations {
   /// **'Could not open that link.'**
   String get commonLinkFailed;
 
-  /// No description provided for @onboardingEligibilityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What do you have access to?'**
-  String get onboardingEligibilityTitle;
-
-  /// No description provided for @onboardingEligibilitySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'This information helps us match you to facilities that can serve you. You can update this information at any time in your Profile.'**
-  String get onboardingEligibilitySubtitle;
-
   /// No description provided for @onboardingContinue.
   ///
   /// In en, this message translates to:
@@ -1498,12 +1504,6 @@ abstract class AppLocalizations {
   /// **'Zoom out or move the map to see more.'**
   String get mapNothingInViewHint;
 
-  /// No description provided for @eligAcceptsMedicaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Medicaid'**
-  String get eligAcceptsMedicaid;
-
   /// No description provided for @chipMedicaid.
   ///
   /// In en, this message translates to:
@@ -1641,18 +1641,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ID, lease, or utility bill'**
   String get eligProofOfResidencyHint;
-
-  /// No description provided for @onboardingSkip.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip for now'**
-  String get onboardingSkip;
-
-  /// No description provided for @onboardingStep.
-  ///
-  /// In en, this message translates to:
-  /// **'Step {step} of {total}'**
-  String onboardingStep(int step, int total);
 
   /// No description provided for @authTermsSuffix.
   ///

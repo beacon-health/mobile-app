@@ -76,7 +76,6 @@ class FilterBar extends StatelessWidget {
       ),
       PreferencesFilter(
         selectedRequirements: selectedPreferenceRequirements,
-        isLocked: isGuestMode,
         onTap: onPreferencesTap,
       ),
     ];

@@ -1,6 +1,5 @@
 import 'package:beacon_app/core/navigation/app_router.dart';
 import 'package:beacon_app/core/services/accessibility_settings.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
@@ -58,9 +57,6 @@ class _BeaconAppState extends State<BeaconApp> {
         ),
         ChangeNotifierProvider<RecentFacilitiesService>.value(
           value: RecentFacilitiesService(),
-        ),
-        ChangeNotifierProvider<EligibilityPreferencesService>.value(
-          value: EligibilityPreferencesService(),
         ),
         ChangeNotifierProvider<AccessibilitySettings>.value(
           value: AccessibilitySettings(),

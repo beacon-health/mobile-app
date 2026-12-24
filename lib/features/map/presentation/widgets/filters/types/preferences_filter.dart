@@ -5,14 +5,12 @@ import 'package:flutter/material.dart';
 
 class PreferencesFilter extends StatelessWidget {
   final Map<PreferenceRequirement, bool?> selectedRequirements;
-  final bool isLocked;
   final VoidCallback onTap;
 
   const PreferencesFilter({
     super.key,
     required this.selectedRequirements,
     required this.onTap,
-    this.isLocked = false,
   });
 
   @override
@@ -24,7 +22,6 @@ class PreferencesFilter extends StatelessWidget {
       label: AppLocalizations.of(context)!.filterPreferences,
       isSelected: hasActiveFilters,
       hasDropdown: true,
-      isLocked: isLocked,
       onTap: onTap,
     );
   }

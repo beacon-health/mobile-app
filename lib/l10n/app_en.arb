@@ -51,6 +51,11 @@
   "eligProofOfResidency": "Proof of address",
   "eligInsuranceRequired": "Health insurance",
   "eligReferralRequired": "A doctor's referral",
+  "prefNoProofOfIncome": "Don't ask for proof of income",
+  "prefNoProofOfAddress": "Don't ask for proof of address",
+  "prefNoInsurance": "Don't ask for health insurance",
+  "prefNoReferral": "Don't ask for a doctor's referral",
+  "prefAcceptsMedicaid": "Accept Medicaid",
   "prefAcceptsWalkIns": "Accept walk-ins",
   "prefAppointmentOnly": "Require an appointment",
   "prefOpenToImmigrants": "Serve immigrants",
@@ -130,7 +135,6 @@
   "settingsApp": "App",
   "settingsLanguage": "Language",
   "settingsAppearance": "Appearance",
-  "settingsEligibility": "What you have access to",
   "settingsZipCode": "ZIP code",
   "settingsAbout": "About",
   "settingsPrivacyPolicy": "Privacy policy",
@@ -163,7 +167,7 @@
   "authPrivacyPolicy": "Privacy Policy",
   "authSelectLanguage": "Select a language",
   "authSignInPromptTitle": "Sign in to use this feature",
-  "authSignInPromptBody": "Sign in to save favorites, filter by preferences, and rate places.",
+  "authSignInPromptBody": "Sign in to save favorites and rate places.",
   "authSignInError": "Sign-in failed. Please try again.",
   "authNoGoogleAccount": "There's no Google account on this phone. Add one in Settings, then try again.",
   "@authNoGoogleAccount": {
@@ -193,7 +197,6 @@
   "settingsSignOutSuccess": "Signed out",
   "commonCancel": "Cancel",
   "navProfile": "Profile",
-  "profileApplyEligibility": "Filter by what I have access to",
   "profileSignedIn": "Signed in",
   "profileSignedInThrough": "Signed in through {provider}",
   "@profileSignedInThrough": {
@@ -307,8 +310,6 @@
     "description": "Map filter chip for the service tag 'veterans' (beacon-data service_tags.py)."
   },
   "commonLinkFailed": "Could not open that link.",
-  "onboardingEligibilityTitle": "What do you have access to?",
-  "onboardingEligibilitySubtitle": "This information helps us match you to facilities that can serve you. You can update this information at any time in your Profile.",
   "onboardingContinue": "Continue",
   "onboardingTagline": "Find free and low-cost resources near you.",
   "zipEntryTitle": "What's your ZIP code?",
@@ -411,7 +412,6 @@
   },
   "mapNothingInView": "Nothing in this part of the map",
   "mapNothingInViewHint": "Zoom out or move the map to see more.",
-  "eligAcceptsMedicaid": "Medicaid",
   "chipMedicaid": "Medicaid",
   "cardIncomeLimit": "Income limit",
   "cardServiceArea": "Service area",
@@ -473,18 +473,6 @@
   "cardHideDetails": "Hide details",
   "eligProofOfIncomeHint": "Pay stub, tax return, or benefits letter",
   "eligProofOfResidencyHint": "ID, lease, or utility bill",
-  "onboardingSkip": "Skip for now",
-  "onboardingStep": "Step {step} of {total}",
-  "@onboardingStep": {
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "authTermsSuffix": ".",
   "authLanguageButton": "Language: {language}. Change language",
   "@authLanguageButton": {

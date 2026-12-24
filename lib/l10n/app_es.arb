@@ -51,6 +51,11 @@
   "eligProofOfResidency": "Comprobante de domicilio",
   "eligInsuranceRequired": "Seguro médico",
   "eligReferralRequired": "Una referencia médica",
+  "prefNoProofOfIncome": "No piden comprobante de ingresos",
+  "prefNoProofOfAddress": "No piden comprobante de domicilio",
+  "prefNoInsurance": "No piden seguro médico",
+  "prefNoReferral": "No piden una referencia médica",
+  "prefAcceptsMedicaid": "Aceptan Medicaid",
   "prefAcceptsWalkIns": "Atienden sin cita",
   "prefAppointmentOnly": "Requieren cita",
   "prefOpenToImmigrants": "Atienden a inmigrantes",
@@ -130,7 +135,6 @@
   "settingsApp": "Aplicación",
   "settingsLanguage": "Idioma",
   "settingsAppearance": "Apariencia",
-  "settingsEligibility": "A lo que tienes acceso",
   "settingsZipCode": "Código postal",
   "settingsAbout": "Acerca de",
   "settingsPrivacyPolicy": "Política de privacidad",
@@ -163,7 +167,7 @@
   "authPrivacyPolicy": "Política de privacidad",
   "authSelectLanguage": "Seleccionar un idioma",
   "authSignInPromptTitle": "Inicia sesión para usar esta función",
-  "authSignInPromptBody": "Inicia sesión para guardar favoritos, filtrar por preferencias y calificar lugares.",
+  "authSignInPromptBody": "Inicia sesión para guardar favoritos y calificar lugares.",
   "authSignInError": "Error al iniciar sesión. Inténtalo de nuevo.",
   "authNoGoogleAccount": "No hay ninguna cuenta de Google en este teléfono. Agrega una en Ajustes y vuelve a intentarlo.",
   "authAppleUnavailable": "No se pudo completar el inicio de sesión con Apple. Comprueba que este iPhone tenga una cuenta de Apple en Ajustes y vuelve a intentarlo.",
@@ -184,7 +188,6 @@
   "settingsSignOutSuccess": "Sesión cerrada",
   "commonCancel": "Cancelar",
   "navProfile": "Perfil",
-  "profileApplyEligibility": "Filtrar por lo que tengo disponible",
   "profileSignedIn": "Sesión iniciada",
   "profileSignedInThrough": "Sesión iniciada con {provider}",
   "@profileSignedInThrough": {
@@ -226,8 +229,6 @@
   "categoryChipSeniors": "Personas mayores",
   "categoryChipVeterans": "Veteranos",
   "commonLinkFailed": "No se pudo abrir el enlace.",
-  "onboardingEligibilityTitle": "¿A qué tienes acceso?",
-  "onboardingEligibilitySubtitle": "Esta información nos ayuda a conectarte con centros que pueden atenderte. Puedes actualizarla cuando quieras en tu Perfil.",
   "onboardingContinue": "Continuar",
   "onboardingTagline": "Encuentra recursos gratuitos y de bajo costo cerca de ti.",
   "zipEntryTitle": "¿Cuál es tu código postal?",
@@ -322,7 +323,6 @@
   },
   "mapNothingInView": "Nada en esta parte del mapa",
   "mapNothingInViewHint": "Aleja o mueve el mapa para ver más.",
-  "eligAcceptsMedicaid": "Medicaid",
   "chipMedicaid": "Medicaid",
   "cardIncomeLimit": "Límite de ingresos",
   "cardServiceArea": "Área de servicio",
@@ -384,18 +384,6 @@
   "cardHideDetails": "Ocultar detalles",
   "eligProofOfIncomeHint": "Recibo de sueldo, declaración de impuestos o carta de beneficios",
   "eligProofOfResidencyHint": "Identificación, contrato de alquiler o factura de servicios",
-  "onboardingSkip": "Omitir por ahora",
-  "onboardingStep": "Paso {step} de {total}",
-  "@onboardingStep": {
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "authTermsSuffix": ".",
   "authLanguageButton": "Idioma: {language}. Cambiar idioma",
   "@authLanguageButton": {

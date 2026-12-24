@@ -4,7 +4,6 @@ import 'package:beacon_app/core/constants/app_routes.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/web_sign_in_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
-import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
@@ -72,10 +71,6 @@ GoRouter createAppRouter({
                   state.uri.queryParameters[AppRoutes.locationOffKey] == 'off',
             ),
           ),
-          GoRoute(
-            path: 'access',
-            builder: (_, __) => const EligibilityOnboardingPage(),
-          ),
         ],
       ),
       _tab(AppRoutes.home, NavTab.home),
@@ -141,7 +136,6 @@ String? redirectFor(
   if (isTab && !isOnboarded) return AppRoutes.welcome;
 
   // These belong to an account.
-  if (isGuest && path == AppRoutes.eligibility) return AppRoutes.location;
   if (isGuest &&
       (path == AppRoutes.myRatings || path == AppRoutes.myRequests)) {
     return AppRoutes.profile;
