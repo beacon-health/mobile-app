@@ -306,7 +306,7 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 | `UserSettingsService` | Mirrors settings to the `user_settings` Supabase row, in the background: startup never waits on the network |
 | `UserFavoritesService` | Favorites sync, region-independent |
 | `FacilityFeedbackService` | Ratings: read / upsert / delete |
-| `FacilityRequestService` | New-facility requests, corrections, and "permanently closed" reports |
+| `FacilityRequestService` | New-facility requests, corrections, and "permanently closed" reports; edits and withdrawals while one is pending |
 | `RecentFacilitiesService` | Last 3 viewed facilities, persisted locally as a short record; Home looks up the full one before opening it on the Map |
 | `MapLauncherService` | Directions chooser + remembered choice. Apple Maps, Google Maps, Waze on iOS; Google Maps, Waze on Android |
 | `ErrorReporter` | `developer.log` in debug, Sentry in release |
@@ -418,9 +418,20 @@ row, so they are `volatile` and answer `POST` only.
 (`request_type`); a correction with `reported_closed = true` is a user saying
 the facility has permanently closed.
 
-People can submit requests and read their own, nothing more: the app's roles
-have no update or delete rights, and the insert grant lists only the columns
-the forms fill in. A new form field needs its column added to that grant.
+On the table itself people can submit requests and read their own, nothing
+more: the app's roles have no update or delete rights, and the insert grant
+lists only the columns the forms fill in. A new form field needs its column
+added to that grant.
+
+While a request is `pending`, its sender can change it through
+`edit_facility_request(...)` or take it back through
+`withdraw_facility_request(id)`, both from "Your requests". They act on the
+caller's own row and change only the submitted details, so a new form field
+joins `edit_facility_request` too. A saved change stamps `edited_at` and clears
+the enrichment and verification results, which puts the request back at the
+start of the automatic checks; it is refused while a check is running. A
+withdrawn request keeps its row with status `withdrawn`. Anything that records
+a review should first recheck that the request is still `pending`.
 
 **Launching a state** is one statement, and the app follows without a release:
 

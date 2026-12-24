@@ -3,13 +3,15 @@ import 'package:beacon_app/core/services/facility_request_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
+import 'package:beacon_app/core/widgets/facility_correction_dialog.dart';
 import 'package:beacon_app/core/widgets/facility_request_dialog.dart';
 import 'package:beacon_app/core/widgets/tag_chip.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Lists the "add a facility" requests the signed-in user has submitted, with
-/// their review status. Mirrors the Your Ratings page.
+/// Lists the requests and corrections the signed-in user has submitted, with
+/// their review status. Tapping one that is still pending opens it to edit or
+/// withdraw. Mirrors the Your Ratings page.
 class MyRequestsPage extends StatefulWidget {
   const MyRequestsPage({super.key, this.requestService});
 
@@ -64,6 +66,24 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
     if (mounted) await _load();
   }
 
+  Future<void> _edit(FacilityRequestEntry entry) async {
+    if (entry.isCorrection) {
+      await showEditCorrectionDialog(
+        context,
+        editing: entry,
+        requestService: _requestService,
+      );
+    } else {
+      await showFacilityRequestDialog(
+        context,
+        editing: entry,
+        requestService: _requestService,
+      );
+    }
+    // Saved, withdrawn, or reviewed in the meantime: show what it is now.
+    if (mounted) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,8 +115,8 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
     );
   }
 
-  /// Status color, in the shade that reads as text: pending → secondary
-  /// (gray), approved → green, rejected → bittersweet.
+  /// Status color, in the shade that reads as text: pending and withdrawn →
+  /// secondary (gray), approved → green, rejected → bittersweet.
   Color _statusColor(String status) {
     final scheme = Theme.of(context).colorScheme;
     return switch (status) {
@@ -122,7 +142,29 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
     ].where((s) => s.isNotEmpty).join(' · ');
 
     final theme = Theme.of(context);
+    final status = TagChip(
+      label: switch (entry.status) {
+        'approved' => l10n.requestStatusApproved,
+        'rejected' => l10n.requestStatusRejected,
+        'withdrawn' => l10n.requestStatusWithdrawn,
+        _ => l10n.requestStatusPending,
+      },
+      color: color,
+    );
+    // Beside the name, a large status would leave the name no room.
+    final stacked = MediaQuery.textScalerOf(context).scale(100) / 100 >= 1.5;
+    final details = parts.isEmpty
+        ? null
+        : Text(
+            parts,
+            maxLines: stacked ? null : 1,
+            overflow: stacked ? null : TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          );
     return ListTile(
+      onTap: entry.isPending ? () => _edit(entry) : null,
       leading: CircleAvatar(
         backgroundColor: color.tintStrong,
         child: Icon(
@@ -139,23 +181,29 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: parts.isEmpty
-          ? null
-          : Text(
-              parts,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+      subtitle: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (details != null) details,
+                const SizedBox(height: AppSpacing.xs),
+                status,
+              ],
+            )
+          : details,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!stacked) status,
+          if (entry.isPending) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Icon(
+              Icons.edit_outlined,
+              size: AppIconSize.md,
+              semanticLabel: l10n.requestEditTitle,
             ),
-      trailing: TagChip(
-        label: switch (entry.status) {
-          'approved' => l10n.requestStatusApproved,
-          'rejected' => l10n.requestStatusRejected,
-          _ => l10n.requestStatusPending,
-        },
-        color: color,
+          ],
+        ],
       ),
     );
   }

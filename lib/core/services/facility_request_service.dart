@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// closed.
 class FacilityRequestEntry {
   const FacilityRequestEntry({
+    required this.id,
     required this.facilityName,
     required this.status,
     required this.requestType,
@@ -22,6 +23,7 @@ class FacilityRequestEntry {
   factory FacilityRequestEntry.fromRow(Map<String, dynamic> row) {
     final created = row['created_at'] as String?;
     return FacilityRequestEntry(
+      id: row['id'] as String,
       facilityName: row['facility_name'] as String? ?? '',
       status: row['status'] as String? ?? 'pending',
       requestType: row['request_type'] as String? ?? 'new',
@@ -35,9 +37,11 @@ class FacilityRequestEntry {
     );
   }
 
+  final String id;
   final String facilityName;
 
-  /// Review status: `pending` | `approved` | `rejected` (set internally).
+  /// Review status: `pending` | `approved` | `rejected` (set internally), or
+  /// `withdrawn` (by the person who sent it).
   final String status;
 
   /// `new` (add a facility) or `correction` (fix an existing one).
@@ -55,12 +59,31 @@ class FacilityRequestEntry {
   final DateTime? createdAt;
 
   bool get isCorrection => requestType == 'correction';
+
+  /// Still open to [FacilityRequestService.edit] and
+  /// [FacilityRequestService.withdraw]. The database has the last word: a
+  /// review may have landed since this was loaded.
+  bool get isPending => status == 'pending';
+}
+
+/// What came of changing a request after sending it.
+enum RequestChange {
+  /// The edit was saved, or the request withdrawn.
+  done,
+
+  /// An automatic check is running on the request's details, so they can't
+  /// change until it ends, a few minutes later.
+  beingChecked,
+
+  /// It was reviewed, or withdrawn elsewhere, since the list was loaded.
+  noLongerPending,
 }
 
 /// Reads and writes the user's facility requests (adds + corrections) in the
 /// `facility_requests` staging table. The database lets people insert and read
-/// their own rows only, and a new insert column must be granted there first;
-/// review happens in the Supabase dashboard.
+/// their own rows only, and a new insert column must be granted there first.
+/// [edit] and [withdraw] go through functions that act on the caller's own
+/// pending requests; review happens in the Supabase dashboard.
 class FacilityRequestService {
   FacilityRequestService({SupabaseClient? client}) : _injectedClient = client;
 
@@ -153,6 +176,53 @@ class FacilityRequestService {
       if (reportedClosed) 'reported_closed': true,
     };
   }
+
+  /// Replaces the details of a pending request. The database trims them,
+  /// stores blanks as null, and ignores everything but the name and website on
+  /// a request for a new facility.
+  Future<RequestChange> edit(
+    String id, {
+    required String facilityName,
+    required String website,
+    String? phone,
+    String? hours,
+    String? address,
+    bool reportedClosed = false,
+  }) async {
+    _requireUserId();
+    return _changeFrom(
+      await _client.rpc<Object?>(
+        'edit_facility_request',
+        params: {
+          'p_id': id,
+          'p_facility_name': facilityName,
+          'p_website': website,
+          'p_phone': phone,
+          'p_hours': hours,
+          'p_street_address': address,
+          'p_reported_closed': reportedClosed,
+        },
+      ),
+    );
+  }
+
+  /// Takes a pending request back. It stays in [getMine], as `withdrawn`.
+  Future<RequestChange> withdraw(String id) async {
+    _requireUserId();
+    return _changeFrom(
+      await _client.rpc<Object?>(
+        'withdraw_facility_request',
+        params: {'p_id': id},
+      ),
+    );
+  }
+
+  static RequestChange _changeFrom(Object? answer) => switch (answer) {
+        'saved' || 'withdrawn' => RequestChange.done,
+        'checking' => RequestChange.beingChecked,
+        'not_pending' => RequestChange.noLongerPending,
+        _ => throw StateError('Unexpected answer to a request change: $answer'),
+      };
 
   /// All of the signed-in user's requests, most recent first.
   Future<List<FacilityRequestEntry>> getMine() async {
