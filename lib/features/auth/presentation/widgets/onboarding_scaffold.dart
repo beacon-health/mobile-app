@@ -2,7 +2,7 @@ import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/content_width.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The frame every onboarding step shares: the gradient, a way back, and how
 /// far along the person is.

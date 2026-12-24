@@ -7,7 +7,7 @@ import 'package:beacon_app/core/widgets/dialog_text_field.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modal for submitting corrections to [facility], pre-filled with current
 /// values. Lands in `facility_requests` as `request_type = 'correction'`.

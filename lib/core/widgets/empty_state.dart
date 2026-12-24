@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centered icon + title + message for a page or list with nothing to show,
 /// with an optional call to action underneath.

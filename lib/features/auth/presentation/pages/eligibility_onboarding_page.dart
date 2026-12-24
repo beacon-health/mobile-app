@@ -7,8 +7,8 @@ import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/eligibility_checklist.dart';
 import 'package:beacon_app/features/auth/presentation/widgets/onboarding_scaffold.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Finishes the location step of onboarding. A guest is done and goes
 /// straight to the app: what you can provide belongs to an account. Someone

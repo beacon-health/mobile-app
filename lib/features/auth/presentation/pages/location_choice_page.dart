@@ -7,8 +7,8 @@ import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboardi
 import 'package:beacon_app/features/auth/presentation/widgets/onboarding_scaffold.dart';
 import 'package:beacon_app/features/map/presentation/services/location_service.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// First onboarding step: how to locate facilities, GPS or ZIP. Granting GPS
 /// goes on to the eligibility step; denial falls back to entering a ZIP.

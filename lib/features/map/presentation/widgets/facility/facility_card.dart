@@ -7,8 +7,8 @@ import 'package:beacon_app/features/map/presentation/widgets/facility/favorite_b
 import 'package:beacon_app/features/map/presentation/widgets/facility/visit_overview.dart';
 import 'package:beacon_app/features/map/utils/facility_text.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One facility: a row in the map's list, which expands in place, and the
 /// whole of the sheet a tapped pin opens. Both are the same card on the same

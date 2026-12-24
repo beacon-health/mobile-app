@@ -1,7 +1,7 @@
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_chip.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CategoryFilter extends StatelessWidget {
   final Set<String> selectedCategories;

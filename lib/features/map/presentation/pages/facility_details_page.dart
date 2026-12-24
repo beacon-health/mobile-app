@@ -6,8 +6,8 @@ import 'package:beacon_app/features/map/presentation/widgets/facility/facility_d
 import 'package:beacon_app/features/map/presentation/widgets/facility/favorite_button.dart';
 import 'package:beacon_app/features/map/utils/facility_text.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Everything about one facility, opened by "View more details". The map's

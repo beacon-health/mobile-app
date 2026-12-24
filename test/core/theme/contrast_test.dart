@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/presentation/widgets/markers/marker_icon_factory.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// WCAG 2 contrast ratio between two colors, from 1 (none) to 21.
 double contrast(Color a, Color b) {

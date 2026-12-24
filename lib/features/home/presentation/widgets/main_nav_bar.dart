@@ -9,8 +9,8 @@ import 'package:beacon_app/features/profile/presentation/pages/profile_page.dart
 import 'package:beacon_app/features/settings/presentation/pages/settings_page.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Index of each tab in the bottom bar, in the order of `AppRoutes.tabs`.
 abstract final class NavTab {

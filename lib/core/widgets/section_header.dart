@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Group label above a card of settings-style rows (Profile, Settings), with
 /// an optional quiet [note] beside it.

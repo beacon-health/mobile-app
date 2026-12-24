@@ -5,9 +5,9 @@ import 'package:beacon_app/features/map/presentation/widgets/facility/facility_c
 import 'package:beacon_app/features/map/presentation/widgets/facility/visit_overview.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/test_facility.dart';

@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared gradient backgrounds for the onboarding, ZIP entry, and login
 /// screens, so their light/dark palettes stay in sync.

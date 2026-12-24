@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pill in the map's horizontal filter bar. Selected chips fill with the
 /// secondary color. A locked chip (something that needs an account) looks

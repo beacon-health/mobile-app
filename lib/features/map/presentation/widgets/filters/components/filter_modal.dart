@@ -7,7 +7,7 @@ import 'package:beacon_app/features/map/presentation/widgets/filters/components/
 import 'package:beacon_app/features/map/presentation/widgets/markers/marker_icon_factory.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Category + Preferences only: distance is fixed at
 // MapConstants.defaultRadiusMiles and eligibility auto-applies from Profile.

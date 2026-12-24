@@ -7,8 +7,8 @@ import 'package:beacon_app/core/widgets/facility_rating_dialog.dart';
 import 'package:beacon_app/features/map/data/supabase_facility_service.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The user's submitted ratings, editable in place. Rows store only a
 /// `facility_id`, so names are resolved by id from the view.

@@ -8,9 +8,9 @@ import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart'
 import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/pages/map_page.dart';
 import 'package:beacon_app/features/map/presentation/pages/place_page.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/app_shell.dart';
 import '../../helpers/test_facility.dart';

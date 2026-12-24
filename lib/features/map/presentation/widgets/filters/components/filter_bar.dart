@@ -8,7 +8,7 @@ import 'package:beacon_app/features/map/presentation/widgets/filters/types/categ
 import 'package:beacon_app/features/map/presentation/widgets/filters/types/filter_widgets.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/types/preferences_filter.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FilterBar extends StatelessWidget {
   final Set<String> selectedCategories;
