@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/app_sizes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MapConstants {
   static const double defaultZoom = 12.0;

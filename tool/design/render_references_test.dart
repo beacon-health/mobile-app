@@ -29,10 +29,10 @@ import 'package:beacon_app/features/map/presentation/widgets/markers/marker_icon
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:beacon_app/features/settings/presentation/pages/settings_page.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../test/helpers/pump_app.dart';
 import '../../test/helpers/test_facility.dart';

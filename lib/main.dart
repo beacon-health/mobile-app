@@ -12,9 +12,9 @@ import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/user_settings_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

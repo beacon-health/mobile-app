@@ -41,7 +41,7 @@ flutter test
 
 - PR CI never builds iOS. For native iOS changes (plugin bumps, Podfile, Xcode
   settings), also run `flutter build ios --release --no-codesign`.
-- Flutter is pinned to 3.47.0 in every workflow; bump them together and match
+- Flutter is pinned to 3.50.4 in every workflow; bump them together and match
   locally.
 - **A dependency bump can add Android permissions**, and Play can refuse the
   upload over them. CI runs `tool/check_android_permissions.sh` after the

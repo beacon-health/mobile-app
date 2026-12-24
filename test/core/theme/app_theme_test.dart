@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds [theme] as it would be on [platform] (ThemeData reads
 /// defaultTargetPlatform while constructing).

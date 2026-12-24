@@ -6,8 +6,8 @@ import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/domain/models/visit_facts.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/visit_overview.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Everything a listing says, in sections: the address, a description, "At a
 /// glance", services, and hours, then when it was checked and the ways to

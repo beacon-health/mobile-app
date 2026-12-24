@@ -5,8 +5,8 @@ import 'dart:ui' as ui show ImageByteFormat, PictureRecorder;
 import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
-import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What a pin bitmap depends on from the screen, read once, before any marker
 /// is drawn. Marker creation awaits between pins, and the screen that asked

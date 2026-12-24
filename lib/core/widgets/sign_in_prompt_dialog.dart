@@ -1,7 +1,7 @@
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/native_sign_in_buttons.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Barrier-dismissible modal prompting guests to sign in; "Sign In" pushes
 /// [LoginPage] in guest-upgrade mode.

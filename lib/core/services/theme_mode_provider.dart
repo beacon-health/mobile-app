@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:beacon_app/core/services/user_settings_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Manages and persists theme mode; read by [MaterialApp.themeMode].

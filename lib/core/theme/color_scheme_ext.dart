@@ -1,5 +1,5 @@
 import 'package:beacon_app/core/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Named alpha blends of [ColorScheme] colors, so hint / disabled / overlay
 /// opacities stay consistent instead of scattered `withValues` calls — and the

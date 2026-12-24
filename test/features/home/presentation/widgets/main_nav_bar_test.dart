@@ -4,9 +4,9 @@ import 'package:beacon_app/features/map/presentation/pages/facility_details_page
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/app_shell.dart';
 import '../../../../helpers/fake_google_maps.dart';

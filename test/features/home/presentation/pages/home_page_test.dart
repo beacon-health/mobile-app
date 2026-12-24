@@ -3,8 +3,8 @@ import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/features/home/presentation/pages/home_page.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/app_shell.dart';
 import '../../../../helpers/test_facility.dart';

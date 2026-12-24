@@ -21,7 +21,7 @@ jobs:
       # build with no code change — a newer analyzer flags new lints.
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.4
           channel: stable
           cache: true
 
@@ -59,7 +59,7 @@ jobs:
       # Pinned to match the analyze job and both release workflows.
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.4
           channel: stable
           cache: true
 
@@ -79,6 +79,12 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
+      # The release build runs Android's lint, which the debug one skips, and a
+      # new Android plugin version can break it.
+      - name: Run the release build's lint
+        working-directory: android
+        run: ./gradlew lintVitalRelease
+
       # Plugins merge their own permissions into the app, so a dependency bump
       # can add one without touching this repo's manifest. Play wants a
       # declaration for several of them, and refuses the upload until it has it.
@@ -94,7 +100,7 @@ jobs:
       # Pinned to match the analyze job and the other workflows.
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.0
+          flutter-version: 3.50.4
           channel: stable
           cache: true
 

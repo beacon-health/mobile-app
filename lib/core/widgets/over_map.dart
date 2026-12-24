@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Wraps anything drawn on top of a Google map. In a browser the map is a web
 /// page element of its own, and takes clicks and scrolls meant for what is

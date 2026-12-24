@@ -1,6 +1,6 @@
 import 'package:beacon_app/core/services/map_launcher_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/app_shell.dart';
 import '../../helpers/pump_app.dart';
