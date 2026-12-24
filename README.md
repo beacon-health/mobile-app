@@ -170,7 +170,9 @@ facilities at once; when typing pauses (`MapConstants.searchDebounce`), the
 `search_facilities` RPC searches every launched state by name, street, city,
 ZIP, or kind of place, nearest the map's center first (50 rows, two characters
 minimum). Those matches join the list, and the map's pins, only while the text
-they were found for is still in the bar.
+they were found for is still in the bar. iPhones type a curly apostrophe and
+listings hold both kinds, so compare search text with `searchKey` and ask the
+server for each of `searchSpellings`.
 
 **The list follows the map.** The list panel shows the loaded facilities that
 are on screen and re-syncs whenever the camera comes to rest — client-side, with

@@ -55,6 +55,30 @@ void main() {
       });
     });
 
+    test('finds a name with either kind of apostrophe', () async {
+      final searches = <Object?>[];
+      final service = SupabaseFacilityService(
+        searchQuery: (params) async {
+          searches.add(params['q']);
+          return [
+            row('both'),
+            row(params['q'] == "Sarah's" ? 'straight' : 'curly'),
+          ];
+        },
+      );
+
+      for (final typed in ["Sarah's", 'Sarah’s']) {
+        searches.clear();
+        final found = await service.searchFacilities(
+          typed,
+          latitude: 41.88,
+          longitude: -87.63,
+        );
+        expect(searches, ["Sarah's", 'Sarah’s']);
+        expect(found.map((f) => f.id), ['both', 'straight', 'curly']);
+      }
+    });
+
     test('a single letter asks nothing', () async {
       final searches = <Map<String, dynamic>>[];
       final service = SupabaseFacilityService(

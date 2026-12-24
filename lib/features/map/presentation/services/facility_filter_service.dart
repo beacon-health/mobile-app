@@ -5,6 +5,7 @@ import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/domain/models/visit_facts.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/map/utils/map_geometry.dart';
+import 'package:beacon_app/features/map/utils/search_text.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -117,21 +118,21 @@ class FacilityFilterService {
     return allFacilities.where((facility) {
       // Client-side over the loaded region pool (≤250 rows), so matching
       // across every field costs nothing server-side.
-      final q = searchText.toLowerCase();
+      final q = searchKey(searchText);
       final matchesSearch = q.isEmpty ||
-          facility.name.toLowerCase().contains(q) ||
-          facility.description.toLowerCase().contains(q) ||
+          searchKey(facility.name).contains(q) ||
+          searchKey(facility.description).contains(q) ||
           facility.services.any(
-            (s) => s.toLowerCase().contains(q),
+            (s) => searchKey(s).contains(q),
           ) ||
-          (facility.servicesSummary?.toLowerCase().contains(q) ?? false) ||
+          searchKey(facility.servicesSummary ?? '').contains(q) ||
           facility.serviceTags.any(
-            (t) => _tagNames(t, l10n).any((n) => n.toLowerCase().contains(q)),
+            (t) => _tagNames(t, l10n).any((n) => searchKey(n).contains(q)),
           ) ||
-          (facility.categoryBroad?.toLowerCase().contains(q) ?? false) ||
-          (facility.categoryDetail?.toLowerCase().contains(q) ?? false) ||
-          facility.city.toLowerCase().contains(q) ||
-          facility.address.toLowerCase().contains(q) ||
+          searchKey(facility.categoryBroad ?? '').contains(q) ||
+          searchKey(facility.categoryDetail ?? '').contains(q) ||
+          searchKey(facility.city).contains(q) ||
+          searchKey(facility.address).contains(q) ||
           (facility.postalCode?.startsWith(q) ?? false);
 
       // Favorites filter

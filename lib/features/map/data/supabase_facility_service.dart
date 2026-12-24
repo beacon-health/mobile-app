@@ -1,5 +1,6 @@
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
+import 'package:beacon_app/features/map/utils/search_text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -119,27 +120,28 @@ class SupabaseFacilityService {
         radiusKm: radiusKm,
       );
       if (q.isEmpty) return pool;
-      final lower = q.toLowerCase();
+      final key = searchKey(q);
       return pool
           .where(
             (f) =>
-                f.name.toLowerCase().contains(lower) ||
-                f.description.toLowerCase().contains(lower),
+                searchKey(f.name).contains(key) ||
+                searchKey(f.description).contains(key),
           )
           .toList();
     }
 
     if (latitude != null && longitude != null) {
       if (q.length < 2) return const [];
-      final params = <String, dynamic>{
-        'q': q,
-        'lat': latitude,
-        'lng': longitude,
-        'max_results': _maxSearchResults,
-      };
-      final response = await (_searchQuery?.call(params) ??
-          _client.rpc<dynamic>(_searchRpcName, params: params));
-      return _parseRows(response);
+      final responses = await Future.wait([
+        for (final spelling in searchSpellings(q))
+          _searchCoveredStates(spelling, latitude, longitude),
+      ]);
+      final seen = <String>{};
+      return [
+        for (final response in responses)
+          for (final facility in _parseRows(response))
+            if (seen.add(facility.id)) facility,
+      ];
     }
 
     final builder = _client.from(_viewName).select();
@@ -147,6 +149,21 @@ class SupabaseFacilityService {
         ? await builder.limit(_maxResults)
         : await builder.ilike('facility_name', '%$q%').limit(_maxResults);
     return _parseRows(response);
+  }
+
+  Future<dynamic> _searchCoveredStates(
+    String query,
+    double latitude,
+    double longitude,
+  ) async {
+    final params = <String, dynamic>{
+      'q': query,
+      'lat': latitude,
+      'lng': longitude,
+      'max_results': _maxSearchResults,
+    };
+    return await (_searchQuery?.call(params) ??
+        _client.rpc<dynamic>(_searchRpcName, params: params));
   }
 
   List<Facility> _parseRows(dynamic response) {

@@ -58,6 +58,23 @@ void main() {
       }
     });
 
+    test('search treats curly and straight apostrophes the same', () {
+      final places = [
+        createTestFacility(id: 'straight', name: "Sarah's Circle"),
+        createTestFacility(id: 'curly', name: 'Sarah’s Inn'),
+      ];
+      for (final query in ["sarah's", 'Sarah’s']) {
+        final result = FacilityFilterService.filterFacilities(
+          places,
+          searchText: query,
+          selectedCategories: {},
+          showFavoritesOnly: false,
+          showOpenNowOnly: false,
+        );
+        expect(result, hasLength(2), reason: query);
+      }
+    });
+
     test('returns all when no filters are active', () {
       final result = FacilityFilterService.filterFacilities(
         facilities,
