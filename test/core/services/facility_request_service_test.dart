@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:beacon_app/core/services/facility_request_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fake_supabase.dart';
 
 void main() {
   group('FacilityRequestService.correctionRow', () {
@@ -58,6 +62,7 @@ void main() {
   group('FacilityRequestEntry.fromRow', () {
     test('reads a closure report', () {
       final entry = FacilityRequestEntry.fromRow({
+        'id': 'request-1',
         'facility_name': 'Mercy Clinic',
         'status': 'pending',
         'request_type': 'correction',
@@ -74,6 +79,7 @@ void main() {
 
     test('a row without the column is not a closure', () {
       final entry = FacilityRequestEntry.fromRow({
+        'id': 'request-1',
         'facility_name': 'New Pantry',
         'request_type': 'new',
       });
@@ -81,6 +87,65 @@ void main() {
       expect(entry.reportedClosed, isFalse);
       expect(entry.isCorrection, isFalse);
       expect(entry.status, 'pending');
+    });
+  });
+
+  group('changing a sent request', () {
+    late FakeSupabase server;
+    final service = FacilityRequestService();
+
+    setUp(() async => server = await FakeSupabase.signedIn());
+
+    void answer(String value) => server.respond = (_) async => value;
+
+    Future<RequestChange> edit() => service.edit(
+          'request-1',
+          facilityName: 'Mercy Clinic',
+          website: 'https://example.org',
+          hours: '9-5',
+          reportedClosed: true,
+        );
+
+    test('an edit sends the details, and never whose they are', () async {
+      answer('saved');
+      expect(await edit(), RequestChange.done);
+
+      final request = server.requests.single;
+      expect(request.url.path, endsWith('/rpc/edit_facility_request'));
+      expect(jsonDecode(request.body), {
+        'p_id': 'request-1',
+        'p_facility_name': 'Mercy Clinic',
+        'p_website': 'https://example.org',
+        'p_phone': null,
+        'p_hours': '9-5',
+        'p_street_address': null,
+        'p_reported_closed': true,
+      });
+    });
+
+    test('a withdrawal sends the request id alone', () async {
+      answer('withdrawn');
+      expect(await service.withdraw('request-1'), RequestChange.done);
+
+      final request = server.requests.single;
+      expect(request.url.path, endsWith('/rpc/withdraw_facility_request'));
+      expect(jsonDecode(request.body), {'p_id': 'request-1'});
+    });
+
+    test('a refusal is an answer, not an error', () async {
+      answer('not_pending');
+      expect(await edit(), RequestChange.noLongerPending);
+      expect(
+        await service.withdraw('request-1'),
+        RequestChange.noLongerPending,
+      );
+      answer('checking');
+      expect(await edit(), RequestChange.beingChecked);
+    });
+
+    test('an answer this version does not know is an error', () async {
+      answer('something else');
+      await expectLater(edit(), throwsStateError);
     });
   });
 }

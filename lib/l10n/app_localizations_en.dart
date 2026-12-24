@@ -347,6 +347,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestStatusRejected => 'Not approved';
 
   @override
+  String get requestEditTitle => 'Edit request';
+
+  @override
+  String get requestEditIntro =>
+      'You can change this request until our team reviews it.';
+
+  @override
+  String get requestEditSaved => 'Changes saved. We\'ll review them soon.';
+
+  @override
+  String get requestEditFailed =>
+      'Couldn\'t save your changes. Please try again.';
+
+  @override
+  String get requestWithdraw => 'Withdraw';
+
+  @override
+  String get requestWithdrawTitle => 'Withdraw this request?';
+
+  @override
+  String get requestWithdrawBody =>
+      'Our team won\'t review it. You can send a new one any time.';
+
+  @override
+  String get requestWithdrawn => 'Request withdrawn.';
+
+  @override
+  String get requestWithdrawFailed =>
+      'Couldn\'t withdraw your request. Please try again.';
+
+  @override
+  String get requestNoLongerPending =>
+      'This request is no longer pending, so it can\'t be changed.';
+
+  @override
+  String get requestBeingChecked =>
+      'We\'re checking this request right now. Please try again in a few minutes.';
+
+  @override
+  String get requestStatusWithdrawn => 'Withdrawn';
+
+  @override
   String get locationNotFound =>
       'Couldn\'t find your location. Try again, or use a ZIP code.';
 

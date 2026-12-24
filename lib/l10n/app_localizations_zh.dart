@@ -332,6 +332,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get requestStatusRejected => '未通过';
 
   @override
+  String get requestEditTitle => '编辑请求';
+
+  @override
+  String get requestEditIntro => '在我们的团队审核之前，您可以修改此请求。';
+
+  @override
+  String get requestEditSaved => '更改已保存，我们会尽快审核。';
+
+  @override
+  String get requestEditFailed => '无法保存更改，请重试。';
+
+  @override
+  String get requestWithdraw => '撤回';
+
+  @override
+  String get requestWithdrawTitle => '撤回此请求？';
+
+  @override
+  String get requestWithdrawBody => '我们的团队将不会审核此请求。您可以随时提交新的请求。';
+
+  @override
+  String get requestWithdrawn => '请求已撤回。';
+
+  @override
+  String get requestWithdrawFailed => '无法撤回您的请求，请重试。';
+
+  @override
+  String get requestNoLongerPending => '此请求已不再处于待审核状态，无法更改。';
+
+  @override
+  String get requestBeingChecked => '我们正在检查此请求，请几分钟后重试。';
+
+  @override
+  String get requestStatusWithdrawn => '已撤回';
+
+  @override
   String get locationNotFound => '无法找到您的位置。请重试，或使用邮政编码。';
 
   @override

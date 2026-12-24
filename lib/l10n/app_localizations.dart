@@ -739,6 +739,78 @@ abstract class AppLocalizations {
   /// **'Not approved'**
   String get requestStatusRejected;
 
+  /// No description provided for @requestEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit request'**
+  String get requestEditTitle;
+
+  /// No description provided for @requestEditIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this request until our team reviews it.'**
+  String get requestEditIntro;
+
+  /// No description provided for @requestEditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved. We\'ll review them soon.'**
+  String get requestEditSaved;
+
+  /// No description provided for @requestEditFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your changes. Please try again.'**
+  String get requestEditFailed;
+
+  /// No description provided for @requestWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get requestWithdraw;
+
+  /// No description provided for @requestWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this request?'**
+  String get requestWithdrawTitle;
+
+  /// No description provided for @requestWithdrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team won\'t review it. You can send a new one any time.'**
+  String get requestWithdrawBody;
+
+  /// No description provided for @requestWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Request withdrawn.'**
+  String get requestWithdrawn;
+
+  /// No description provided for @requestWithdrawFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t withdraw your request. Please try again.'**
+  String get requestWithdrawFailed;
+
+  /// No description provided for @requestNoLongerPending.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer pending, so it can\'t be changed.'**
+  String get requestNoLongerPending;
+
+  /// No description provided for @requestBeingChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re checking this request right now. Please try again in a few minutes.'**
+  String get requestBeingChecked;
+
+  /// No description provided for @requestStatusWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get requestStatusWithdrawn;
+
   /// No description provided for @locationNotFound.
   ///
   /// In en, this message translates to:

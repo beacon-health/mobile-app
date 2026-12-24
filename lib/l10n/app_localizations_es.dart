@@ -354,6 +354,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String get requestStatusRejected => 'No aprobada';
 
   @override
+  String get requestEditTitle => 'Editar solicitud';
+
+  @override
+  String get requestEditIntro =>
+      'Puedes cambiar esta solicitud hasta que nuestro equipo la revise.';
+
+  @override
+  String get requestEditSaved => 'Cambios guardados. Los revisaremos pronto.';
+
+  @override
+  String get requestEditFailed =>
+      'No se pudieron guardar tus cambios. Inténtalo de nuevo.';
+
+  @override
+  String get requestWithdraw => 'Retirar';
+
+  @override
+  String get requestWithdrawTitle => '¿Retirar esta solicitud?';
+
+  @override
+  String get requestWithdrawBody =>
+      'Nuestro equipo no la revisará. Puedes enviar otra cuando quieras.';
+
+  @override
+  String get requestWithdrawn => 'Solicitud retirada.';
+
+  @override
+  String get requestWithdrawFailed =>
+      'No se pudo retirar tu solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get requestNoLongerPending =>
+      'Esta solicitud ya no está pendiente, así que no se puede cambiar.';
+
+  @override
+  String get requestBeingChecked =>
+      'Estamos comprobando esta solicitud en este momento. Inténtalo de nuevo en unos minutos.';
+
+  @override
+  String get requestStatusWithdrawn => 'Retirada';
+
+  @override
   String get locationNotFound =>
       'No se pudo encontrar tu ubicación. Inténtalo de nuevo o usa un código postal.';
 

@@ -4,6 +4,7 @@ import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/utils/phone_format.dart';
 import 'package:beacon_app/core/widgets/dialog_text_field.dart';
+import 'package:beacon_app/core/widgets/withdraw_request_button.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
@@ -18,14 +19,45 @@ Future<void> showFacilityCorrectionDialog(
 }) {
   return showDialog<void>(
     context: context,
-    builder: (_) => _FacilityCorrectionDialog(facility: facility),
+    builder: (_) => _FacilityCorrectionDialog(
+      facility: facility,
+      requestService: FacilityRequestService(),
+    ),
+  );
+}
+
+/// The same form for a correction that is still pending, pre-filled with what
+/// was sent, to change or withdraw it.
+Future<void> showEditCorrectionDialog(
+  BuildContext context, {
+  required FacilityRequestEntry editing,
+  FacilityRequestService? requestService,
+}) {
+  return showDialog<void>(
+    context: context,
+    builder: (_) => _FacilityCorrectionDialog(
+      editing: editing,
+      requestService: requestService ?? FacilityRequestService(),
+    ),
   );
 }
 
 class _FacilityCorrectionDialog extends StatefulWidget {
-  const _FacilityCorrectionDialog({required this.facility});
+  const _FacilityCorrectionDialog({
+    required this.requestService,
+    this.facility,
+    this.editing,
+  }) : assert(
+          (facility == null) != (editing == null),
+          'Corrects a facility or edits a sent correction, never both',
+        );
 
-  final Facility facility;
+  /// The facility a new correction is about.
+  final Facility? facility;
+
+  /// The sent correction being changed.
+  final FacilityRequestEntry? editing;
+  final FacilityRequestService requestService;
 
   @override
   State<_FacilityCorrectionDialog> createState() =>
@@ -34,7 +66,6 @@ class _FacilityCorrectionDialog extends StatefulWidget {
 
 class _FacilityCorrectionDialogState extends State<_FacilityCorrectionDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final FacilityRequestService _requestService = FacilityRequestService();
 
   late final TextEditingController _nameController;
   late final TextEditingController _websiteController;
@@ -46,12 +77,21 @@ class _FacilityCorrectionDialogState extends State<_FacilityCorrectionDialog> {
 
   /// The user is reporting the facility as permanently closed. The detail
   /// fields stop mattering then, so they lock.
-  bool _reportedClosed = false;
+  late bool _reportedClosed = widget.editing?.reportedClosed ?? false;
 
   @override
   void initState() {
     super.initState();
-    final f = widget.facility;
+    final editing = widget.editing;
+    if (editing != null) {
+      _nameController = TextEditingController(text: editing.facilityName);
+      _websiteController = TextEditingController(text: editing.website);
+      _phoneController = TextEditingController(text: editing.phone);
+      _hoursController = TextEditingController(text: editing.hours);
+      _addressController = TextEditingController(text: editing.streetAddress);
+      return;
+    }
+    final f = widget.facility!;
     final phone = f.primaryPhone;
     _nameController = TextEditingController(text: f.name);
     _websiteController = TextEditingController(text: f.website ?? '');
@@ -88,20 +128,40 @@ class _FacilityCorrectionDialogState extends State<_FacilityCorrectionDialog> {
       return;
     }
 
+    final editing = widget.editing;
     setState(() => _isSubmitting = true);
     try {
-      await _requestService.submitCorrection(
-        facilityId: widget.facility.id,
-        facilityName: _nameController.text,
-        website: _websiteController.text,
-        phone: _phoneController.text,
-        hours: _hoursController.text,
-        address: _addressController.text,
-        reportedClosed: _reportedClosed,
-      );
+      final RequestChange? change;
+      if (editing == null) {
+        await widget.requestService.submitCorrection(
+          facilityId: widget.facility!.id,
+          facilityName: _nameController.text,
+          website: _websiteController.text,
+          phone: _phoneController.text,
+          hours: _hoursController.text,
+          address: _addressController.text,
+          reportedClosed: _reportedClosed,
+        );
+        change = null;
+      } else {
+        change = await widget.requestService.edit(
+          editing.id,
+          facilityName: _nameController.text,
+          website: _websiteController.text,
+          phone: _phoneController.text,
+          hours: _hoursController.text,
+          address: _addressController.text,
+          reportedClosed: _reportedClosed,
+        );
+      }
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       Navigator.of(context).pop();
-      _showSnack(AppLocalizations.of(context)!.correctionSubmitted);
+      _showSnack(
+        change == null
+            ? l10n.correctionSubmitted
+            : requestChangeMessage(l10n, change, done: l10n.requestEditSaved),
+      );
     } catch (e, stackTrace) {
       ErrorReporter.instance.report(
         e,
@@ -110,9 +170,12 @@ class _FacilityCorrectionDialogState extends State<_FacilityCorrectionDialog> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
+      final l10n = AppLocalizations.of(context)!;
       final msg = kDebugMode
           ? "Couldn't submit correction: $e"
-          : AppLocalizations.of(context)!.correctionSubmitFailed;
+          : editing == null
+              ? l10n.correctionSubmitFailed
+              : l10n.requestEditFailed;
       _showSnack(msg, isError: true);
     }
   }
@@ -134,68 +197,81 @@ class _FacilityCorrectionDialogState extends State<_FacilityCorrectionDialog> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+    final editing = widget.editing;
     return AlertDialog(
-      title: Text(l10n.correctionDialogTitle),
-      content: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: Text(
-                  l10n.correctionDialogIntro,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                ),
+      title: Text(
+        editing == null ? l10n.correctionDialogTitle : l10n.requestEditTitle,
+      ),
+      // The title scrolls with the fields, so the largest text sizes still
+      // leave room for the buttons.
+      scrollable: true,
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: Text(
+                editing == null
+                    ? l10n.correctionDialogIntro
+                    : l10n.requestEditIntro,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.correctionFieldClosed),
-                subtitle: Text(l10n.correctionFieldClosedHint),
-                value: _reportedClosed,
-                onChanged: _isSubmitting
-                    ? null
-                    : (value) => setState(() => _reportedClosed = value),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              DialogTextField(
-                enabled: _fieldsEnabled,
-                controller: _nameController,
-                label: l10n.correctionFieldName,
-              ),
-              DialogTextField(
-                enabled: _fieldsEnabled,
-                controller: _websiteController,
-                label: l10n.correctionFieldWebsite,
-                keyboardType: TextInputType.url,
-              ),
-              DialogTextField(
-                enabled: _fieldsEnabled,
-                controller: _phoneController,
-                label: l10n.correctionFieldPhone,
-                keyboardType: TextInputType.phone,
-              ),
-              DialogTextField(
-                enabled: _fieldsEnabled,
-                controller: _hoursController,
-                label: l10n.correctionFieldHours,
-                maxLines: 2,
-              ),
-              DialogTextField(
-                enabled: _fieldsEnabled,
-                controller: _addressController,
-                label: l10n.correctionFieldAddress,
-                maxLines: 2,
-              ),
-            ],
-          ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.correctionFieldClosed),
+              subtitle: Text(l10n.correctionFieldClosedHint),
+              value: _reportedClosed,
+              onChanged: _isSubmitting
+                  ? null
+                  : (value) => setState(() => _reportedClosed = value),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            DialogTextField(
+              enabled: _fieldsEnabled,
+              controller: _nameController,
+              label: l10n.correctionFieldName,
+            ),
+            DialogTextField(
+              enabled: _fieldsEnabled,
+              controller: _websiteController,
+              label: l10n.correctionFieldWebsite,
+              keyboardType: TextInputType.url,
+            ),
+            DialogTextField(
+              enabled: _fieldsEnabled,
+              controller: _phoneController,
+              label: l10n.correctionFieldPhone,
+              keyboardType: TextInputType.phone,
+            ),
+            DialogTextField(
+              enabled: _fieldsEnabled,
+              controller: _hoursController,
+              label: l10n.correctionFieldHours,
+              maxLines: 2,
+            ),
+            DialogTextField(
+              enabled: _fieldsEnabled,
+              controller: _addressController,
+              label: l10n.correctionFieldAddress,
+              maxLines: 2,
+            ),
+          ],
         ),
       ),
       actions: [
+        if (editing != null)
+          WithdrawRequestButton(
+            request: editing,
+            requestService: widget.requestService,
+            enabled: !_isSubmitting,
+            onBusy: (busy) => setState(() => _isSubmitting = busy),
+          ),
         TextButton(
           onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.commonCancel),
@@ -208,7 +284,7 @@ class _FacilityCorrectionDialogState extends State<_FacilityCorrectionDialog> {
                   width: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(l10n.ratingSubmit),
+              : Text(editing == null ? l10n.ratingSubmit : l10n.commonSave),
         ),
       ],
     );

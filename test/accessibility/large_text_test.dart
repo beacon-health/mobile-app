@@ -1,3 +1,4 @@
+import 'package:beacon_app/core/services/facility_request_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
@@ -16,6 +17,7 @@ import 'package:beacon_app/features/map/presentation/widgets/facility/facility_l
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
 import 'package:beacon_app/features/map/utils/facility_formatting.dart';
 import 'package:beacon_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:beacon_app/features/settings/presentation/pages/my_requests_page.dart';
 import 'package:beacon_app/features/settings/presentation/pages/settings_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -147,6 +149,24 @@ void main() {
           await tester.pumpAndSettle();
         });
 
+        testWidgets('Your requests fits, with one open ($language)',
+            (tester) async {
+          await resetAppState(tester);
+          await pumpPage(tester, MyRequestsPage(requestService: _Requests()));
+          for (final type in ['new', 'correction']) {
+            await tester.ensureVisible(find.text('A pending $type'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('A pending $type'));
+            await tester.pumpAndSettle();
+            expect(find.byType(AlertDialog), findsOneWidget);
+            await tester.tapAt(Offset.zero);
+            await tester.pumpAndSettle();
+          }
+          await tester.drag(find.byType(ListView), const Offset(0, -2000));
+          await tester.pumpAndSettle();
+          expect(find.text('A withdrawn correction'), findsOneWidget);
+        });
+
         testWidgets('the sign-in prompt fits ($language)', (tester) async {
           await resetAppState(tester);
           await pumpPage(
@@ -255,4 +275,24 @@ void main() {
       });
     });
   }
+}
+
+class _Requests extends FacilityRequestService {
+  @override
+  Future<List<FacilityRequestEntry>> getMine() async => [
+        for (final (status, type) in const [
+          ('pending', 'new'),
+          ('pending', 'correction'),
+          ('rejected', 'new'),
+          ('withdrawn', 'correction'),
+        ])
+          FacilityRequestEntry(
+            id: '$status $type',
+            facilityName: 'A $status $type',
+            status: status,
+            requestType: type,
+            website: 'https://example.org',
+            createdAt: DateTime(2026, 12, 24),
+          ),
+      ];
 }
