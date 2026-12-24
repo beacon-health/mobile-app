@@ -1,4 +1,5 @@
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
+import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
 import 'package:duo_kit/testing.dart';
@@ -50,7 +51,7 @@ void main() {
     );
     await pose(tester, start);
     await openTab(tester, 'Map');
-    map = maps.mapStartingAtZoom(12);
+    map = maps.tabMap;
   }
 
   Rect tabs(WidgetTester tester) => tester.getRect(find.byType(NavigationRail));
@@ -58,7 +59,9 @@ void main() {
       tester.getRect(find.byType(FacilityListPanel));
   Rect mapRect(WidgetTester tester) => tester.getRect(
         find.byWidgetPredicate(
-          (w) => w is GoogleMap && w.initialCameraPosition.zoom == 12,
+          (w) =>
+              w is GoogleMap &&
+              w.initialCameraPosition.zoom != MapConstants.homeCutoutZoom,
         ),
       );
   Rect fold(FoldTestPose pose) => pose.data.displayFeatures.last.bounds;

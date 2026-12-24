@@ -45,7 +45,7 @@ void main() {
       tester,
       repository: FakeFacilityRepository(facilities),
     );
-    map = maps.mapStartingAtZoom(12);
+    map = maps.tabMap;
   }
 
   double panelHeight(WidgetTester tester) =>
@@ -181,7 +181,7 @@ void main() {
       tester,
       repository: FakeFacilityRepository([...facilities, full]),
     );
-    map = maps.mapStartingAtZoom(12);
+    map = maps.tabMap;
 
     await tester.ensureVisible(find.text('Far Legal Aid'));
     await tester.tap(find.text('Far Legal Aid'));

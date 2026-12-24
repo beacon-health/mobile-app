@@ -211,7 +211,7 @@ void main() {
           ]),
           size: smallPhone,
         );
-        final map = maps.mapStartingAtZoom(12);
+        final map = maps.tabMap;
 
         // Home, top to bottom.
         await tester.drag(

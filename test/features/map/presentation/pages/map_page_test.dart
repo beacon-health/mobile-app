@@ -71,7 +71,7 @@ void main() {
     await saveLocation(home);
     repository = FakeFacilityRepository(facilities ?? everything);
     maps = await pumpAppShell(tester, repository: repository);
-    map = maps.mapStartingAtZoom(MapConstants.defaultZoom);
+    map = maps.tabMap;
     await openTab(tester, 'Map');
   }
 
@@ -106,6 +106,9 @@ void main() {
 
       expect(map.camera.target, isNear(home));
       expect(map.camera.zoom, MapConstants.detailZoom);
+      // It starts there: iOS can lose a flight asked for this early.
+      expect(map.initialCamera.target, home);
+      expect(map.animations, isEmpty);
       // `far` is loaded and has a marker, but is off screen.
       expect(listed(tester), ['near', 'twin-a', 'twin-b', 'mid']);
       expect(find.text('4 resources in this area'), findsOneWidget);
@@ -549,7 +552,7 @@ void main() {
         hasLength(2),
       );
       expect(map.camera.target, springfield);
-      expect(maps.mapStartingAtZoom(14).camera.target, springfield);
+      expect(maps.homeMap.camera.target, springfield);
     });
 
     testWidgets(
@@ -568,7 +571,7 @@ void main() {
 
     testWidgets('the blue dot shows only in GPS mode', (tester) async {
       await pumpMap(tester, locationPermission: LocationPermission.whileInUse);
-      final homeMap = maps.mapStartingAtZoom(MapConstants.homeCutoutZoom);
+      final homeMap = maps.homeMap;
 
       // Permission is granted, but the user chose a ZIP.
       expect(map.configuration.myLocationEnabled, isFalse);
@@ -663,7 +666,7 @@ void main() {
         repository: repository,
         home: const MapPage(),
       );
-      map = maps.mapStartingAtZoom(MapConstants.defaultZoom);
+      map = maps.tabMap;
 
       await tester.tap(find.byTooltip('Save Near Clinic'));
       await settle(tester);

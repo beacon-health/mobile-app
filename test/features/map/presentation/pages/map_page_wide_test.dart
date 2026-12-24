@@ -1,6 +1,7 @@
 import 'package:beacon_app/core/services/accessibility_settings.dart';
 import 'package:beacon_app/core/services/maps_availability.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
+import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,14 +40,16 @@ void main() {
       size: size,
     );
     await openTab(tester, 'Map');
-    map = maps.mapStartingAtZoom(12);
+    map = maps.tabMap;
   }
 
   Rect listRect(WidgetTester tester) =>
       tester.getRect(find.byType(FacilityListPanel));
   Rect mapRect(WidgetTester tester) => tester.getRect(
         find.byWidgetPredicate(
-          (w) => w is GoogleMap && w.initialCameraPosition.zoom == 12,
+          (w) =>
+              w is GoogleMap &&
+              w.initialCameraPosition.zoom != MapConstants.homeCutoutZoom,
         ),
       );
 
