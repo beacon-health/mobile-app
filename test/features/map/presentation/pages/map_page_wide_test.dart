@@ -6,6 +6,7 @@ import 'package:beacon_app/features/map/presentation/widgets/facility/facility_d
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_list_panel.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_chip.dart';
 import 'package:beacon_app/features/map/presentation/widgets/filters/components/filter_modal.dart';
+import 'package:beacon_app/features/map/utils/map_geometry.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,8 @@ import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/test_facility.dart';
 
 /// The list beside the map: a laptop browser, or a folding phone opened and
-/// turned sideways.
+/// turned sideways. And under it: a tablet held upright.
+
 void main() {
   const home = LatLng(41.8850, -87.6220);
   final near = createTestFacility(
@@ -233,6 +235,21 @@ void main() {
       } else {
         expect(second.top, greaterThan(first.top));
       }
+    });
+
+    testWidgets('$size: the saved area opens clear of the search bar',
+        (tester) async {
+      await pumpMap(tester, size: size);
+
+      // The camera points north of the area, which puts it lower on screen.
+      final pixelsLower = MapGeometry.distanceMeters(home, map.camera.target) /
+          MapGeometry.metersPerPixel(home.latitude, map.camera.zoom);
+      expect(map.camera.target.latitude, greaterThan(home.latitude));
+      final view = mapRect(tester);
+      final chrome = tester.getRect(find.text('Filters')).bottom;
+      final onScreen = view.center.dy + pixelsLower;
+      expect(onScreen, greaterThan(chrome));
+      expect(onScreen, closeTo((chrome + view.bottom) / 2, 24));
     });
   }
 

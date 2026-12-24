@@ -348,7 +348,7 @@ class MapPageState extends State<MapPage>
         unawaited(
           _moveCamera(
             controller,
-            CameraUpdate.newLatLngZoom(
+            _showArea(
               LatLng(newLat, newLng),
               MapConstants.radiusFramingZoom,
             ),
@@ -503,11 +503,10 @@ class MapPageState extends State<MapPage>
 
       if (mounted) {
         // The saved area can change between the first build and now.
-        await controller.moveCamera(
-          CameraUpdate.newCameraPosition(_startingCamera),
-        );
+        final start = _startingCamera;
+        await controller.moveCamera(_showArea(start.target, start.zoom));
         // The map may never have moved, and then never reports coming to rest.
-        unawaited(_syncListToViewport(mustContain: _startingCamera.target));
+        unawaited(_syncListToViewport(mustContain: start.target));
         _updateMarkers();
 
         if (_pendingFacility != null) {
@@ -600,7 +599,7 @@ class MapPageState extends State<MapPage>
     if (controller != null && mounted) {
       await _moveCamera(
         controller,
-        CameraUpdate.newLatLngZoom(LatLng(latitude, longitude), zoom),
+        _showArea(LatLng(latitude, longitude), zoom),
       );
     }
   }
@@ -834,6 +833,15 @@ class MapPageState extends State<MapPage>
       pixelsAboveCenter: _mapSize.height / 2 - (strip.top + strip.bottom) / 2,
     );
   }
+
+  /// Points the camera at the area around [center]. Above the list the map is
+  /// short, and the search bar and chips cover much of it, so the area is
+  /// centered in what they leave.
+  CameraUpdate _showArea(LatLng center, double zoom) =>
+      CameraUpdate.newLatLngZoom(
+        _isListBelow ? _targetShowing(center, zoom, 0) : center,
+        zoom,
+      );
 
   /// Gives [point] the camera's attention: centers it in the visible strip,
   /// zooming in to at least [minZoom], and remembers where the camera was so
@@ -1244,10 +1252,7 @@ class MapPageState extends State<MapPage>
     if (controller != null && mounted) {
       await _moveCamera(
         controller,
-        CameraUpdate.newLatLngZoom(
-          LatLng(lat, lng),
-          MapConstants.radiusFramingZoom,
-        ),
+        _showArea(LatLng(lat, lng), MapConstants.radiusFramingZoom),
       );
     }
   }
