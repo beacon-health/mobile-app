@@ -1,5 +1,4 @@
 import 'package:beacon_app/core/services/account_deletion_service.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +9,6 @@ import '../../helpers/test_facility.dart';
 
 void main() {
   final zipService = ZipCodeService();
-  final answers = EligibilityPreferencesService();
   final recents = RecentFacilitiesService();
   late FakeSupabase server;
 
@@ -20,7 +18,6 @@ void main() {
   void expectDeviceUntouched() {
     expect(signedInUser(), isNotNull);
     expect(zipService.zipCode, '60601');
-    expect(answers.eligibility.proofOfIncome, isTrue);
     expect(recents.recentFacilities, hasLength(1));
   }
 
@@ -28,10 +25,6 @@ void main() {
     server = await FakeSupabase.signedIn();
     await zipService.setZipAndLocation('60601', 41.9, -87.6,
         syncToCloud: false);
-    await answers.updateEligibility(
-      const EligibilityState(proofOfIncome: true),
-      syncToCloud: false,
-    );
     recents
       ..clear()
       ..addFacility(createTestFacility());
@@ -49,7 +42,6 @@ void main() {
     expect(signedInUser(), isNull);
     expect(zipService.zipCode, isNull);
     expect(zipService.hasCompletedOnboarding, isFalse);
-    expect(answers.eligibility.proofOfIncome, isFalse);
     expect(recents.recentFacilities, isEmpty);
   });
 

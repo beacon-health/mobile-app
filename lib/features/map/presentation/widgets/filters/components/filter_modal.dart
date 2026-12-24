@@ -10,7 +10,7 @@ import 'package:beacon_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 // Category + Preferences only: distance is fixed at
-// MapConstants.defaultRadiusMiles and eligibility auto-applies from Profile.
+// MapConstants.defaultRadiusMiles.
 enum FilterSection {
   category,
   preferences,
@@ -34,9 +34,8 @@ class FilterModal extends StatefulWidget {
   /// The section to scroll to on opening: the one whose chip was tapped.
   final FilterSection? expandedSection;
 
-  /// Guests can't favorite or filter by preferences. Both controls render
-  /// locked here, exactly as their chips do in the filter bar, so the two
-  /// can't disagree.
+  /// Guests can't favorite. The control renders locked here, exactly as its
+  /// chip does in the filter bar, so the two can't disagree.
   final bool isGuest;
 
   /// Called when a guest taps a locked control (the sign-in prompt).
@@ -79,9 +78,9 @@ class _FilterModalState extends State<FilterModal> {
   void initState() {
     super.initState();
     _tempCategories = Set.from(widget.selectedCategories);
-    // A guest never carries these two filters, whatever state arrived.
     _tempPreferenceRequirements =
-        widget.isGuest ? {} : Map.from(widget.selectedPreferenceRequirements);
+        Map.from(widget.selectedPreferenceRequirements);
+    // A guest never carries this filter, whatever state arrived.
     _tempShowFavoritesOnly = !widget.isGuest && widget.showFavoritesOnly;
     _tempShowOpenNowOnly = widget.showOpenNowOnly;
 
@@ -237,43 +236,34 @@ class _FilterModalState extends State<FilterModal> {
                   ),
                   child: _buildCategoryContent(),
                 ),
-                if (widget.isGuest) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  KeyedSubtree(
-                    key: _sectionKeys[FilterSection.preferences],
-                    child: _lockedRow(l10n.filterPreferences),
+                _sectionTitle(
+                  FilterSection.preferences,
+                  l10n.filterOnlyShowPlacesThat,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sheetGutter,
                   ),
-                ] else ...[
-                  _sectionTitle(
-                    FilterSection.preferences,
-                    l10n.filterOnlyShowPlacesThat,
+                  child: Text(
+                    l10n.filterUnconfirmedHint,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sheetGutter,
-                    ),
-                    child: Text(
-                      l10n.filterUnconfirmedHint,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                ),
+                // A switch per attribute, all off to begin with, so nothing
+                // is hidden until someone asks. There is no "must not" —
+                // nobody searches for places that refuse walk-ins.
+                for (final requirement
+                    in FilterConstants.preferenceRequirements)
+                  _switchRow(
+                    requirement.localizedName(l10n),
+                    _tempPreferenceRequirements[requirement] ?? false,
+                    (value) => setState(
+                      () => _tempPreferenceRequirements[requirement] =
+                          value ? true : null,
                     ),
                   ),
-                  // A switch per attribute: on means "must have it". There is
-                  // no "must not" — nobody searches for places that refuse
-                  // walk-ins.
-                  for (final requirement
-                      in FilterConstants.preferenceRequirements)
-                    _switchRow(
-                      requirement.localizedName(l10n),
-                      _tempPreferenceRequirements[requirement] ?? false,
-                      (value) => setState(
-                        () => _tempPreferenceRequirements[requirement] =
-                            value ? true : null,
-                      ),
-                    ),
-                ],
                 if (stackButtons)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(

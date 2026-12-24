@@ -117,7 +117,7 @@ void main() {
   });
 
   group('filtering', () {
-    test('a guest is never filtered by what an account left behind', () async {
+    test('only the Favorites filter needs an account', () async {
       repository.facilities = [
         place('Offers', fields: {'telehealth_available': true}),
         place('Refuses', fields: {'telehealth_available': false}),
@@ -127,7 +127,7 @@ void main() {
         ..preferences = {PreferenceRequirement.telehealthAvailable: true}
         ..favoritesOnly = true;
 
-      expect(shown(isGuest: true), ['Offers', 'Refuses']);
+      expect(shown(isGuest: true), ['Offers']);
       expect(shown(), isEmpty);
       facilities.favoritesOnly = false;
       expect(shown(), ['Offers']);

@@ -1,4 +1,3 @@
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
@@ -53,31 +52,6 @@ class FacilityFilterService {
     return kept;
   }
 
-  /// What a facility's eligibility fields must be for someone who answered
-  /// [state] to be shown it, in the form [filterFacilities] takes: a facility
-  /// passes a gate when its value matches or isn't known.
-  ///
-  /// The four "required" switches say what the person can provide. Left off,
-  /// facilities that require it are hidden; switched on, they are shown along
-  /// with everything else — a switch never hides a facility that doesn't ask
-  /// for it. Medicaid runs the other way: accepting it turns nobody away, so
-  /// only switching it on filters, hiding the places known not to take it.
-  static Map<EligibilityRequirement, bool?> eligibilityGates(
-    EligibilityState state,
-  ) {
-    if (!state.applyToSearch) return const {};
-    return {
-      if (!state.proofOfIncome) EligibilityRequirement.proofOfIncome: false,
-      if (!state.proofOfResidency)
-        EligibilityRequirement.proofOfResidency: false,
-      if (!state.insuranceRequired)
-        EligibilityRequirement.insuranceRequired: false,
-      if (!state.referralRequired)
-        EligibilityRequirement.referralRequired: false,
-      if (state.acceptsMedicaid) EligibilityRequirement.acceptsMedicaid: true,
-    };
-  }
-
   /// The preferences switched on that [facility]'s listing doesn't bear out.
   /// It passed the filter because an unknown always does, so the result says
   /// which ones to ask about.
@@ -98,7 +72,8 @@ class FacilityFilterService {
         // says to book, so walking in isn't confirmed.
         PreferenceRequirement.acceptsWalkins =>
           VisitFacts.of(facility).canWalkIn,
-        _ => facility.eligibilityRequirements[preference.fieldKey] ?? false,
+        _ => facility.eligibilityRequirements[preference.fieldKey] ==
+            preference.wanted,
       };
 
   /// Filters by search text, categories, and preferences.
@@ -109,8 +84,7 @@ class FacilityFilterService {
     List<Facility> allFacilities, {
     required String searchText,
     required Set<String> selectedCategories,
-    Map<EligibilityRequirement, bool?>? selectedEligibilityRequirements,
-    Map<PreferenceRequirement, bool?>? selectedPreferenceRequirements,
+    Map<PreferenceRequirement, bool?> selectedPreferenceRequirements = const {},
     required bool showFavoritesOnly,
     required bool showOpenNowOnly,
     AppLocalizations? l10n,
@@ -149,42 +123,19 @@ class FacilityFilterService {
         selectedCategories,
       );
 
-      // Eligibility requirements filter
-      // null values are unset and always pass through.
-      bool matchesRequirements = true;
-      if (selectedEligibilityRequirements != null) {
-        for (final entry in selectedEligibilityRequirements.entries) {
-          if (entry.value == null) continue;
-          final facilityValue =
-              facility.eligibilityRequirements[entry.key.fieldKey];
-          if (facilityValue == null) continue;
-          if (facilityValue != entry.value) {
-            matchesRequirements = false;
-            break;
-          }
-        }
-      }
-
-      // Preference requirements filter — same logic as eligibility.
-      bool matchesPreferences = true;
-      if (selectedPreferenceRequirements != null) {
-        for (final entry in selectedPreferenceRequirements.entries) {
-          if (entry.value == null) continue;
-          final facilityValue =
-              facility.eligibilityRequirements[entry.key.fieldKey];
-          if (facilityValue == null) continue;
-          if (facilityValue != entry.value) {
-            matchesPreferences = false;
-            break;
-          }
-        }
-      }
+      // The switches under "Only show places that". Only a known mismatch
+      // hides a place; one with no answer on file passes ([unconfirmed]).
+      final matchesPreferences =
+          selectedPreferenceRequirements.entries.every((entry) {
+        if (!(entry.value ?? false)) return true;
+        final answer = facility.eligibilityRequirements[entry.key.fieldKey];
+        return answer == null || answer == entry.key.wanted;
+      });
 
       return matchesSearch &&
           matchesFavorites &&
           matchesOpenNow &&
           matchesCategory &&
-          matchesRequirements &&
           matchesPreferences;
     }).toList();
   }

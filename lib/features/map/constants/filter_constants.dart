@@ -1,48 +1,11 @@
-/// Hard requirements that restrict which users can access a facility.
-enum EligibilityRequirement {
-  proofOfIncome,
-  proofOfResidency,
-  insuranceRequired,
-  referralRequired,
-  acceptsMedicaid,
-}
-
-extension EligibilityRequirementExtension on EligibilityRequirement {
-  String get displayName {
-    switch (this) {
-      case EligibilityRequirement.proofOfIncome:
-        return 'Proof of income required';
-      case EligibilityRequirement.proofOfResidency:
-        return 'Proof of residency required';
-      case EligibilityRequirement.insuranceRequired:
-        return 'Insurance required';
-      case EligibilityRequirement.referralRequired:
-        return 'Referral required';
-      case EligibilityRequirement.acceptsMedicaid:
-        return 'Accepts Medicaid';
-    }
-  }
-
-  /// Maps to the snake_case keys used in [FacilityEligibility.toFilterMap]
-  /// and the Supabase column names.
-  String get fieldKey {
-    switch (this) {
-      case EligibilityRequirement.proofOfIncome:
-        return 'proof_of_income';
-      case EligibilityRequirement.proofOfResidency:
-        return 'proof_of_residency';
-      case EligibilityRequirement.insuranceRequired:
-        return 'insurance_required';
-      case EligibilityRequirement.referralRequired:
-        return 'referral_required';
-      case EligibilityRequirement.acceptsMedicaid:
-        return 'accepts_medicaid';
-    }
-  }
-}
-
-/// User-friendly service attributes that are nice-to-have rather than gating.
+/// What someone can ask of a place in the Map's Filters: that it doesn't ask
+/// for something they may not have, or that it offers something they want.
 enum PreferenceRequirement {
+  noProofOfIncome,
+  noProofOfResidency,
+  noInsurance,
+  noReferral,
+  acceptsMedicaid,
   acceptsWalkins,
   appointmentOnly,
   openToImmigrants,
@@ -55,33 +18,20 @@ enum PreferenceRequirement {
 }
 
 extension PreferenceRequirementExtension on PreferenceRequirement {
-  String get displayName {
-    switch (this) {
-      case PreferenceRequirement.acceptsWalkins:
-        return 'Accepts walk-ins';
-      case PreferenceRequirement.appointmentOnly:
-        return 'Appointment only';
-      case PreferenceRequirement.openToImmigrants:
-        return 'Open to immigrants';
-      case PreferenceRequirement.freeServicesAvailable:
-        return 'Free services available';
-      case PreferenceRequirement.slidingScaleAvailable:
-        return 'Sliding scale available';
-      case PreferenceRequirement.otherLanguages:
-        return 'Other languages available';
-      case PreferenceRequirement.telehealthAvailable:
-        return 'Telehealth available';
-      case PreferenceRequirement.wheelchairAccessible:
-        return 'Wheelchair accessible';
-      case PreferenceRequirement.servesOutsideArea:
-        return 'Serves outside area';
-    }
-  }
-
   /// Maps to the snake_case keys used in [FacilityEligibility.toFilterMap]
   /// and the Supabase column names.
   String get fieldKey {
     switch (this) {
+      case PreferenceRequirement.noProofOfIncome:
+        return 'proof_of_income';
+      case PreferenceRequirement.noProofOfResidency:
+        return 'proof_of_residency';
+      case PreferenceRequirement.noInsurance:
+        return 'insurance_required';
+      case PreferenceRequirement.noReferral:
+        return 'referral_required';
+      case PreferenceRequirement.acceptsMedicaid:
+        return 'accepts_medicaid';
       case PreferenceRequirement.acceptsWalkins:
         return 'accepts_walkins';
       case PreferenceRequirement.appointmentOnly:
@@ -102,21 +52,29 @@ extension PreferenceRequirementExtension on PreferenceRequirement {
         return 'serves_outside_area';
     }
   }
+
+  /// What [fieldKey] must say for a place to fit. Four of the fields say what
+  /// a place requires, so there the fit is a "no".
+  bool get wanted => switch (this) {
+        PreferenceRequirement.noProofOfIncome ||
+        PreferenceRequirement.noProofOfResidency ||
+        PreferenceRequirement.noInsurance ||
+        PreferenceRequirement.noReferral =>
+          false,
+        _ => true,
+      };
 }
 
 class FilterConstants {
   /// Most of the screen the filter sheet may take; it scrolls past that.
   static const double modalHeightRatio = 0.8;
 
-  static const List<EligibilityRequirement> eligibilityRequirements = [
-    EligibilityRequirement.proofOfIncome,
-    EligibilityRequirement.proofOfResidency,
-    EligibilityRequirement.insuranceRequired,
-    EligibilityRequirement.referralRequired,
-    EligibilityRequirement.acceptsMedicaid,
-  ];
-
   static const List<PreferenceRequirement> preferenceRequirements = [
+    PreferenceRequirement.noProofOfIncome,
+    PreferenceRequirement.noProofOfResidency,
+    PreferenceRequirement.noInsurance,
+    PreferenceRequirement.noReferral,
+    PreferenceRequirement.acceptsMedicaid,
     PreferenceRequirement.acceptsWalkins,
     PreferenceRequirement.appointmentOnly,
     PreferenceRequirement.openToImmigrants,

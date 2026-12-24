@@ -1,7 +1,6 @@
 @Tags(['golden'])
 library;
 
-import 'package:beacon_app/features/auth/presentation/pages/eligibility_onboarding_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
@@ -40,7 +39,6 @@ final _screens = [
   _Screen('login', () => const LoginPage(), perPlatform: true),
   _Screen('location_choice', () => const LocationChoicePage()),
   _Screen('zip_entry', () => const ZipEntryPage(), perPlatform: true),
-  _Screen('eligibility_onboarding', () => const EligibilityOnboardingPage()),
   _Screen('settings', () => const SettingsPage()),
   _Screen(
     'profile_guest',

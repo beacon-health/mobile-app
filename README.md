@@ -119,7 +119,7 @@ lib/
       domain/models/           Facility, eligibility, hours
       presentation/            Map page, filters, cards, markers
       utils/                   Map geometry, category icons
-    profile/                   Profile tab (account, ratings, what you can provide)
+    profile/                   Profile tab (account, ratings, requests)
     settings/                  Settings, "Your Ratings", "Your Requests"
   l10n/                        ARB files (en/es/zh) + generated localizations
 test/                          Unit, widget, and golden tests mirroring lib/
@@ -133,11 +133,8 @@ web/                           The page the web version starts in, icons, manife
 
 **Entry flow:** `/` → `LoginPage` (a language picker, then the platform's
 sign-in providers, or guest) → `LocationChoicePage` (GPS, or a ZIP on
-`ZipEntryPage`) → `EligibilityOnboardingPage` (signed in only; a guest skips
-it) → `MainNavBar`. The steps after
-sign-in share `OnboardingScaffold`, which draws the step count and the back
-button; each step is pushed over the one before it, so back returns there.
-Returning users go straight to `MainNavBar`; the `hasCompletedOnboarding`
+`ZipEntryPage`) → `MainNavBar`. The pages between
+share `OnboardingScaffold`, which draws the back button. Returning users go straight to `MainNavBar`; the `hasCompletedOnboarding`
 flag in `SharedPreferences` decides.
 
 **Every screen has an address, and `app_router.dart` is where they meet.** The
@@ -160,7 +157,7 @@ width with `ContentWidth`.
 
 **Guest mode is a first-class state.** `GuestModeService.isGuest` is derived
 from the Supabase session. Guests can browse, search, and get directions;
-Favorites, the preference filters, ratings, and requests are gated by checking `isGuest` and calling
+Favorites, ratings, and requests are gated by checking `isGuest` and calling
 `showSignInPromptDialog(context)`. A gated control stays live and
 full-contrast, with a lock — it does something when tapped, so it must not
 look disabled. When adding a feature
@@ -226,21 +223,20 @@ sheet lists the subcategory chips under Home's six groups
 (`FacilityCategories.quickActionGroups`), named by
 `FacilityCategoryIcons.groupLabel` and `FacilityCategoryIcons.tagLabel`.
 
-**"What do you have access to?" only ever hides what a person can't use.** It
-belongs to an account: the question is asked once, in onboarding after sign-in,
-and stays editable on Profile; both use `EligibilityChecklist`. A guest is
-never asked and never filtered by it. The rule is `FacilityFilterService.eligibilityGates`.
-Four boxes are documents (proof of income, proof of address, insurance, a
-referral): unchecked, facilities that require it are hidden; checked, they are
-shown along with everything else. Medicaid runs the other way — only checking
-it filters, hiding places known not to accept it. A facility with no answer on
-file always passes. Nothing is hidden until the person has answered:
-`applyToSearch` starts off, "Continue" in onboarding turns it on, and "Skip for
-now" leaves it off.
+**What a place may ask for is a filter, not a question.** The switches under
+"Only show places that" cover papers and cover ("Don't ask for proof of
+income", "Accept Medicaid") alongside services ("Accept walk-ins"). They are
+`PreferenceRequirement`s: `fieldKey` names the facility column and `wanted` the
+answer that fits, a "no" for the four that say what a place requires. They work
+for guests too, start off, and live only in `MapFacilities`, so they reset when
+the app restarts and nothing about a person's income or insurance is stored.
+Older app versions asked in onboarding and on Profile and saved the answers in
+`user_settings` (`eligibility`, `preferences`); this one never reads or writes
+those columns.
 
 **Nav pages live in an `IndexedStack`** and keep state alive, so `initState`
 runs once. Pages that must react to changes made elsewhere (Settings editing the
-ZIP, Profile editing what you can provide, favorites finishing their load)
+ZIP, favorites finishing their load)
 subscribe to the relevant service in `initState` and re-filter on notify.
 
 **A facility is one card on one surface, and a page for the rest.**
@@ -302,7 +298,6 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 | `GoogleSignInService` | Native Sign in with Google (Android: Credential Manager; iOS: Google's sign-in sheet) → `signInWithIdToken` |
 | `WebSignInService` | Sign-in on the web: off to the provider's own page through Supabase, and back at `/signed-in` |
 | `ZipCodeService` | ZIP ↔ coordinates (covered ZIPs only), GPS toggle, onboarding flag; tells an unknown ZIP from a lookup that got no answer |
-| `EligibilityPreferencesService` | What the person can provide (income, address, insurance, referral, Medicaid) and whether it filters the map; account-only: guests aren't asked and are never filtered by it |
 | `AccessibilitySettings` | Beacon's own accessibility options (open Map as a list, larger pins); device-only |
 | `UserSettingsService` | Mirrors settings to the `user_settings` Supabase row, in the background: startup never waits on the network |
 | `UserFavoritesService` | Favorites sync, region-independent |
@@ -541,7 +536,7 @@ render widgets with the real theme, localizations, and providers.
 - **Shell tests** run the real `MainNavBar` — Home, Map, Profile, Settings —
   over a fake map and a fake data source: Android back in every state, the
   list following the map, cluster taps, selection, location changes, guest
-  locks, what you can provide. `pumpAppShell` and `FakeFacilityRepository` are in
+  locks, filters. `pumpAppShell` and `FakeFacilityRepository` are in
   `test/helpers/app_shell.dart`; `FakeGoogleMaps`
   (`test/helpers/fake_google_maps.dart`) stands in for the Maps SDK and lets a
   test move the camera or tap a marker. `pressBack(tester)` presses Android's

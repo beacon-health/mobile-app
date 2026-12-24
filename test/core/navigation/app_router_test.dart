@@ -37,7 +37,6 @@ void main() {
     });
 
     test('a guest is kept out of what belongs to an account', () {
-      expect(go(AppRoutes.eligibility, isGuest: true), AppRoutes.location);
       expect(go(AppRoutes.myRatings, isGuest: true), AppRoutes.profile);
       expect(go(AppRoutes.myRequests, isGuest: true), AppRoutes.profile);
       expect(go(AppRoutes.map, isGuest: true), isNull);

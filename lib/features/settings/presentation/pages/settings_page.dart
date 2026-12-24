@@ -17,9 +17,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 /// App settings: language, appearance, location (ZIP / GPS), directions app,
-/// Beacon's own accessibility options, and About. Account, Ratings/Requests,
-/// and what you can provide live on the Profile tab; service Preferences are
-/// Map filters.
+/// Beacon's own accessibility options, and About. Account and Ratings/Requests
+/// live on the Profile tab; everything that filters places is on the Map.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 

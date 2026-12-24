@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:beacon_app/core/services/accessibility_settings.dart';
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/guest_mode_service.dart';
 import 'package:beacon_app/core/services/locale_provider.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
@@ -72,9 +71,6 @@ Future<void> pumpThemed(
         ChangeNotifierProvider<LocaleProvider>.value(value: LocaleProvider()),
         ChangeNotifierProvider<ThemeModeProvider>.value(
           value: ThemeModeProvider(),
-        ),
-        ChangeNotifierProvider<EligibilityPreferencesService>.value(
-          value: EligibilityPreferencesService(),
         ),
         ChangeNotifierProvider<AccessibilitySettings>.value(
           value: AccessibilitySettings(),

@@ -1,4 +1,3 @@
-import 'package:beacon_app/core/services/eligibility_preferences_service.dart';
 import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/constants/map_constants.dart';
@@ -196,12 +195,10 @@ class MapFacilities {
     );
   }
 
-  /// What a set of filters would leave, with the search text and the "what
-  /// you can provide" answers applied on top.
+  /// What a set of filters would leave, with the search text applied on top.
   ///
-  /// Guests have no favorites, no preference filters and no answers about
-  /// what they can provide; ignoring any stale state here means none of them
-  /// can hide a facility from someone who can't change it.
+  /// Guests have no favorites; ignoring any stale state here means the filter
+  /// can't hide a facility from someone who can't change it.
   List<Facility> matching({
     required Set<String> categories,
     required Map<PreferenceRequirement, bool?> preferences,
@@ -214,12 +211,7 @@ class MapFacilities {
         pool,
         searchText: searchText,
         selectedCategories: categories,
-        selectedEligibilityRequirements: isGuest
-            ? const {}
-            : FacilityFilterService.eligibilityGates(
-                EligibilityPreferencesService().eligibility,
-              ),
-        selectedPreferenceRequirements: isGuest ? const {} : preferences,
+        selectedPreferenceRequirements: preferences,
         showFavoritesOnly: favoritesOnly && !isGuest,
         showOpenNowOnly: openNowOnly,
         l10n: l10n,
