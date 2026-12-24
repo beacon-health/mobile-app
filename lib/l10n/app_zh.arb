@@ -614,5 +614,995 @@
         "example": "9 AM"
       }
     }
+  },
+  "statusTemporarilyClosed": "暂时关闭",
+  "@statusTemporarilyClosed": {
+    "description": "A facility that has closed for a while, whatever its hours say."
+  },
+  "statusTemporarilyClosedUntil": "暂时关闭，{date}重新开放",
+  "@statusTemporarilyClosedUntil": {
+    "description": "A facility closed for a while, and the day it opens again.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "January 5"
+      }
+    }
+  },
+  "statusPermanentlyClosed": "永久关闭",
+  "@statusPermanentlyClosed": {
+    "description": "A facility that has shut down for good."
+  },
+  "closureTemporaryHint": "前往之前请先与他们确认。",
+  "@closureTemporaryHint": {
+    "description": "Under \"Temporarily closed\" on a facility's page."
+  },
+  "closurePermanentHint": "该地点已停止服务。请在地图上寻找其他地点。",
+  "@closurePermanentHint": {
+    "description": "Under \"Permanently closed\" on a facility's page."
+  },
+  "manageFacilities": "您管理的机构",
+  "@manageFacilities": {
+    "description": "Profile: the facilities this person manages."
+  },
+  "manageTeam": "Beacon 团队",
+  "@manageTeam": {
+    "description": "Profile: what only the app's own team sees."
+  },
+  "manageAccessFailed": "无法确认您管理的机构",
+  "@manageAccessFailed": {
+    "description": "Profile, when the check failed. Shown to everyone, managers or not."
+  },
+  "manageWaitingCount": "{count} 项待审核",
+  "@manageWaitingCount": {
+    "description": "Read aloud for the number beside a facility or \"Edits to review\".",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "manageNotYours": "您未管理此机构",
+  "@manageNotYours": {
+    "description": "Someone opened a facility's manager page without being its manager."
+  },
+  "manageNotYoursHint": "如果您在那里工作并需要编辑权限，请联系 Beacon。",
+  "@manageNotYoursHint": {
+    "description": "Under \"You don't manage this facility\"."
+  },
+  "manageLoadFailed": "无法加载此机构",
+  "@manageLoadFailed": {
+    "description": "A facility's manager page failed to load."
+  },
+  "managePeople": "{count, plural, =1{只有您管理此页面} other{{count} 人管理此页面}}",
+  "@managePeople": {
+    "description": "Under the facility's name on its manager page.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "managePublicPage": "查看公开页面",
+  "@managePublicPage": {
+    "description": "Opens the page visitors see."
+  },
+  "manageEditListing": "编辑信息",
+  "@manageEditListing": {
+    "description": "Opens the page where a manager edits the listing. Also its title."
+  },
+  "manageEditIntro": "这是访客看到的内容。每项修改经 Beacon 审核后才会显示。",
+  "@manageEditIntro": {
+    "description": "At the top of the edit page."
+  },
+  "manageToCheck": "待确认",
+  "@manageToCheck": {
+    "description": "Heading: questions for the manager about their listing."
+  },
+  "manageStillRight": "您的信息是否仍然准确？",
+  "@manageStillRight": {
+    "description": "Asked when nobody has confirmed the listing lately."
+  },
+  "manageStillRightYes": "是，仍然准确",
+  "@manageStillRightYes": {
+    "description": "Answers \"Is everything on your listing still right?\""
+  },
+  "manageConfirmed": "谢谢！您的信息已确认。",
+  "@manageConfirmed": {
+    "description": "After \"Yes, still right\"."
+  },
+  "manageLastConfirmed": "上次确认：{date}",
+  "@manageLastConfirmed": {
+    "description": "When a manager last said the listing is right.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "manageNothingToCheck": "目前没有需要确认的内容。",
+  "@manageNothingToCheck": {
+    "description": "Under \"To check\" when the listing is complete and confirmed."
+  },
+  "manageEdit": "编辑",
+  "@manageEdit": {
+    "description": "Button beside a part of the listing."
+  },
+  "manageEditPart": "编辑：{part}",
+  "@manageEditPart": {
+    "description": "The edit button's tooltip, naming the part of the listing it changes.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "Hours"
+      }
+    }
+  },
+  "manageAnswer": "回答",
+  "@manageAnswer": {
+    "description": "Button beside a question the listing doesn't answer yet."
+  },
+  "manageAdd": "添加",
+  "@manageAdd": {
+    "description": "Button beside a part of the listing that is empty."
+  },
+  "manageAddTo": "添加：{part}",
+  "@manageAddTo": {
+    "description": "That button's tooltip, naming what is missing.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "Phone"
+      }
+    }
+  },
+  "manageWaiting": "等待 Beacon 审核",
+  "@manageWaiting": {
+    "description": "Heading: edits not reviewed yet."
+  },
+  "manageWaitingValue": "待审核：{value}",
+  "@manageWaitingValue": {
+    "description": "Under a value on the edit page: the new one that was sent.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "312-555-0100"
+      }
+    }
+  },
+  "manageSentOn": "发送于 {date}",
+  "@manageSentOn": {
+    "description": "When an edit was sent.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "manageTakeBack": "撤回",
+  "@manageTakeBack": {
+    "description": "Withdraws an edit that hasn't been reviewed."
+  },
+  "manageTakeBackEdit": "撤回：{part}",
+  "@manageTakeBackEdit": {
+    "description": "That button's tooltip, naming the edit.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "Hours"
+      }
+    }
+  },
+  "manageTakenBack": "修改已撤回。",
+  "@manageTakenBack": {
+    "description": "After withdrawing an edit."
+  },
+  "manageTakeBackLate": "Beacon 已审核此修改。",
+  "@manageTakeBackLate": {
+    "description": "The edit could no longer be withdrawn."
+  },
+  "manageDecided": "最近审核",
+  "@manageDecided": {
+    "description": "Heading: edits Beacon approved or declined."
+  },
+  "manageBeaconNote": "Beacon：{note}",
+  "@manageBeaconNote": {
+    "description": "What the reviewer wrote about an edit.",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "This number didn't answer."
+      }
+    }
+  },
+  "editStatusPending": "待审核",
+  "@editStatusPending": {
+    "description": "Status of an edit."
+  },
+  "editStatusApproved": "已通过",
+  "@editStatusApproved": {
+    "description": "Status of an edit."
+  },
+  "editStatusDeclined": "未通过",
+  "@editStatusDeclined": {
+    "description": "Status of an edit."
+  },
+  "manageClosureHint": "经 Beacon 批准后，访客会在您的页面上看到。",
+  "@manageClosureHint": {
+    "description": "Under the \"Temporarily closed\" switch."
+  },
+  "manageClosureNone": "正常开放",
+  "@manageClosureNone": {
+    "description": "A facility that isn't closed for a while or for good."
+  },
+  "manageReopens": "重新开放日期",
+  "@manageReopens": {
+    "description": "The day a temporary closure ends."
+  },
+  "manageReopensHint": "到这一天，您的页面会自动恢复正常。如尚不确定，可以不填。",
+  "@manageReopensHint": {
+    "description": "Under the reopening date."
+  },
+  "manageReopensClear": "清除重新开放日期",
+  "@manageReopensClear": {
+    "description": "Tooltip of the button that empties the date."
+  },
+  "managePermanentHint": "Beacon 会从地图上移除此页面。",
+  "@managePermanentHint": {
+    "description": "Under the \"Permanently closed\" switch."
+  },
+  "managePartStatus": "开放状态",
+  "@managePartStatus": {
+    "description": "A part of the listing: whether the facility is closed for now or for good."
+  },
+  "managePartContact": "电话和网站",
+  "@managePartContact": {
+    "description": "A part of the listing."
+  },
+  "managePartAccess": "语言与无障碍",
+  "@managePartAccess": {
+    "description": "A part of the listing."
+  },
+  "manageAges": "服务年龄",
+  "@manageAges": {
+    "description": "A part of the listing."
+  },
+  "manageAskWalkIn": "访客可以直接前往吗？",
+  "@manageAskWalkIn": {
+    "description": "A question about the facility."
+  },
+  "manageAskAppointment": "访客需要预约吗？",
+  "@manageAskAppointment": {
+    "description": "A question about the facility."
+  },
+  "manageAskReferral": "访客需要医生转诊吗？",
+  "@manageAskReferral": {
+    "description": "A question about the facility."
+  },
+  "manageAskProofOfAddress": "访客需要住址证明吗？",
+  "@manageAskProofOfAddress": {
+    "description": "A question about the facility."
+  },
+  "manageAskProofOfIncome": "访客需要收入证明吗？",
+  "@manageAskProofOfIncome": {
+    "description": "A question about the facility."
+  },
+  "manageAskInsurance": "访客需要医疗保险吗？",
+  "@manageAskInsurance": {
+    "description": "A question about the facility."
+  },
+  "manageAskFree": "您提供免费服务吗？",
+  "@manageAskFree": {
+    "description": "A question about the facility."
+  },
+  "manageAskSlidingScale": "可以按收入付费吗？",
+  "@manageAskSlidingScale": {
+    "description": "A question about the facility."
+  },
+  "manageAskMedicaid": "您接受 Medicaid 吗？",
+  "@manageAskMedicaid": {
+    "description": "A question about the facility."
+  },
+  "manageAskLanguages": "您能用其他语言提供帮助吗？",
+  "@manageAskLanguages": {
+    "description": "A question about the facility."
+  },
+  "manageAskTelehealth": "您提供远程医疗吗？",
+  "@manageAskTelehealth": {
+    "description": "A question about the facility."
+  },
+  "manageAskWheelchair": "您的场所方便轮椅进出吗？",
+  "@manageAskWheelchair": {
+    "description": "A question about the facility."
+  },
+  "answerYes": "是",
+  "@answerYes": {
+    "description": "Answer to a question about a facility."
+  },
+  "answerNo": "否",
+  "@answerNo": {
+    "description": "Answer to a question about a facility."
+  },
+  "answerByAppointment": "否，需预约",
+  "@answerByAppointment": {
+    "description": "Answer to \"Can visitors walk in?\""
+  },
+  "answerNotSure": "不确定",
+  "@answerNotSure": {
+    "description": "Answer to a question about a facility."
+  },
+  "manageNotListed": "未填写",
+  "@manageNotListed": {
+    "description": "The listing says nothing about this."
+  },
+  "manageStreet": "街道地址",
+  "@manageStreet": {
+    "description": "Address field."
+  },
+  "manageCity": "城市",
+  "@manageCity": {
+    "description": "Address field."
+  },
+  "manageState": "州",
+  "@manageState": {
+    "description": "Address field, which can't be changed."
+  },
+  "manageZip": "邮政编码",
+  "@manageZip": {
+    "description": "Address field."
+  },
+  "manageAddressHint": "搬到其他州？请联系 Beacon。",
+  "@manageAddressHint": {
+    "description": "Under the address fields: the state can't be changed here."
+  },
+  "manageRequired": "请填写此项",
+  "@manageRequired": {
+    "description": "A form field that can't be empty."
+  },
+  "managePhoneInvalid": "请输入 10 位电话号码，例如 312-555-0100",
+  "@managePhoneInvalid": {
+    "description": "A form error."
+  },
+  "manageWebsiteInvalid": "请输入网址，例如 example.org",
+  "@manageWebsiteInvalid": {
+    "description": "A form error."
+  },
+  "manageZipInvalid": "请输入 5 位邮政编码",
+  "@manageZipInvalid": {
+    "description": "A form error."
+  },
+  "manageHoursOpens": "{day}，开门",
+  "@manageHoursOpens": {
+    "description": "Names the button that sets when a day's hours start.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      }
+    }
+  },
+  "manageHoursCloses": "{day}，关门",
+  "@manageHoursCloses": {
+    "description": "Names the button that sets when a day's hours end.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      }
+    }
+  },
+  "manageHoursAdd": "添加时段",
+  "@manageHoursAdd": {
+    "description": "Adds a second stretch of hours to a day, as when it closes for lunch."
+  },
+  "manageHoursAddOn": "{day}：添加时段",
+  "@manageHoursAddOn": {
+    "description": "That button's tooltip.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      }
+    }
+  },
+  "manageHoursRemove": "{day}：删除 {hours}",
+  "@manageHoursRemove": {
+    "description": "Tooltip of the button that removes one stretch of hours.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      },
+      "hours": {
+        "type": "String",
+        "example": "9 AM - 5 PM"
+      }
+    }
+  },
+  "manageHoursNote": "备注，例如“仅第 1 和第 3 周”",
+  "@manageHoursNote": {
+    "description": "Optional text beside a day's hours."
+  },
+  "manageHoursCopy": "将周一时间用于周一至周五",
+  "@manageHoursCopy": {
+    "description": "Copies Monday's hours to Tuesday through Friday."
+  },
+  "manageHoursOfDay": "{day}营业时间",
+  "@manageHoursOfDay": {
+    "description": "Names one day's hours in a list of edits.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Friday"
+      }
+    }
+  },
+  "manageSend": "提交审核",
+  "@manageSend": {
+    "description": "Sends an edit to Beacon."
+  },
+  "manageSent": "已发送给 Beacon。批准后访客即可看到。",
+  "@manageSent": {
+    "description": "After sending an edit."
+  },
+  "manageUnchanged": "没有需要审核的新内容。您的页面保持不变。",
+  "@manageUnchanged": {
+    "description": "After sending an edit that matches what is already live."
+  },
+  "manageFailed": "操作失败。请检查网络连接，然后重试。",
+  "@manageFailed": {
+    "description": "An edit, confirmation or review couldn't be saved."
+  },
+  "reviewTitle": "待审核的修改",
+  "@reviewTitle": {
+    "description": "The Beacon team's page of managers' edits, and the row that opens it."
+  },
+  "reviewOldestFirst": "{count, plural, =1{1 项待审核} other{{count} 项待审核，最早的在前}}",
+  "@reviewOldestFirst": {
+    "description": "Above the list of edits.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reviewWaiting": "待审核",
+  "@reviewWaiting": {
+    "description": "Shows the edits not reviewed yet."
+  },
+  "reviewDone": "已审核",
+  "@reviewDone": {
+    "description": "Shows the edits already reviewed."
+  },
+  "reviewNone": "没有待审核内容",
+  "@reviewNone": {
+    "description": "No edits are waiting."
+  },
+  "reviewNoneHint": "机构管理员提交的新修改会显示在这里。",
+  "@reviewNoneHint": {
+    "description": "Under \"Nothing to review\"."
+  },
+  "reviewNoneDone": "尚无已审核的修改",
+  "@reviewNoneDone": {
+    "description": "The list of reviewed edits is empty."
+  },
+  "reviewLoadFailed": "无法加载修改",
+  "@reviewLoadFailed": {
+    "description": "The review page failed to load."
+  },
+  "reviewNotTeam": "此页面仅供 Beacon 团队使用",
+  "@reviewNotTeam": {
+    "description": "Someone else opened the review page."
+  },
+  "reviewNotTeamHint": "您的账户没有访问权限。",
+  "@reviewNotTeamHint": {
+    "description": "Under \"This page is for the Beacon team\"."
+  },
+  "reviewSentBy": "{sender} 于 {date} 发送",
+  "@reviewSentBy": {
+    "description": "Who sent the edits, and when.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      },
+      "sender": {
+        "type": "String",
+        "example": "Maria Lopez"
+      }
+    }
+  },
+  "reviewSenderUnknown": "一位管理员",
+  "@reviewSenderUnknown": {
+    "description": "Stands in for the sender's name in \"Sent … by …\" when it isn't known."
+  },
+  "reviewNow": "当前内容",
+  "@reviewNow": {
+    "description": "Column heading: the value visitors see."
+  },
+  "reviewBefore": "之前",
+  "@reviewBefore": {
+    "description": "Column heading, for a reviewed edit: the value it changed."
+  },
+  "reviewTheirs": "对方的修改",
+  "@reviewTheirs": {
+    "description": "Column heading: the value the manager sent."
+  },
+  "reviewUnusual": "含有重音或不常见字符，请仔细核对。",
+  "@reviewUnusual": {
+    "description": "A warning on an edit."
+  },
+  "reviewContact": "文本中含有电话号码或链接。",
+  "@reviewContact": {
+    "description": "A warning on an edit."
+  },
+  "reviewOwn": "此修改由您提交，须由团队中的其他人审核。",
+  "@reviewOwn": {
+    "description": "A Beacon Admin can't review their own edit."
+  },
+  "reviewApprove": "{count, plural, =1{批准} other{批准 {count} 项}}",
+  "@reviewApprove": {
+    "description": "Approves the ticked edits.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "reviewDecline": "{count, plural, =1{拒绝} other{拒绝 {count} 项}}",
+  "@reviewDecline": {
+    "description": "Declines the ticked edits.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "reviewDeclineTitle": "{count, plural, =1{拒绝此修改？} other{拒绝 {count} 项修改？}}",
+  "@reviewDeclineTitle": {
+    "description": "Dialog title.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "reviewDeclineNote": "原因（对方会看到）",
+  "@reviewDeclineNote": {
+    "description": "Optional note with a declined edit."
+  },
+  "reviewApproved": "已批准。访客现在可以看到。",
+  "@reviewApproved": {
+    "description": "After approving edits."
+  },
+  "reviewDeclined": "已拒绝。",
+  "@reviewDeclined": {
+    "description": "After declining edits."
+  },
+  "reviewChanged": "页面内容在此期间已更改，请重新查看。",
+  "@reviewChanged": {
+    "description": "The edit wasn't approved or undone."
+  },
+  "reviewGone": "此修改已被审核或撤回。",
+  "@reviewGone": {
+    "description": "The edit wasn't waiting any more."
+  },
+  "reviewSenderGone": "提交者已不再管理此机构，您只能拒绝。",
+  "@reviewSenderGone": {
+    "description": "The edit can't be approved."
+  },
+  "reviewReviewedBy": "{reviewer} 于 {date} 审核",
+  "@reviewReviewedBy": {
+    "description": "Who reviewed an edit, and when.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      },
+      "reviewer": {
+        "type": "String",
+        "example": "sam@example.org"
+      }
+    }
+  },
+  "reviewPinTitle": "新地址在哪里？",
+  "@reviewPinTitle": {
+    "description": "Dialog: approving an address needs a place on the map."
+  },
+  "reviewPinHint": "移动地图，直到图钉落在建筑物上。",
+  "@reviewPinHint": {
+    "description": "Under \"Where is the new address?\""
+  },
+  "reviewPinApprove": "以此位置批准",
+  "@reviewPinApprove": {
+    "description": "Approves the new address at the chosen place."
+  },
+  "reviewConfirmTitle": "更新页面信息？",
+  "@reviewConfirmTitle": {
+    "description": "Asked before approved edits are written."
+  },
+  "reviewConfirmBody": "访客会立即看到。此操作无法撤销，请再次核对。",
+  "@reviewConfirmBody": {
+    "description": "Under \"Update the listing?\", above the old and new values."
+  },
+  "reviewConfirmYes": "更新页面",
+  "@reviewConfirmYes": {
+    "description": "Confirms the update."
+  },
+  "reviewValueNow": "当前：{value}",
+  "@reviewValueNow": {
+    "description": "The value visitors see, above the one that replaces it.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "8 AM - 3 PM"
+      }
+    }
+  },
+  "reviewValueNew": "新内容：{value}",
+  "@reviewValueNew": {
+    "description": "The value that replaces the one above.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "8 AM - 5 PM"
+      }
+    }
+  },
+  "accessAskLead": "您是机构管理员吗？",
+  "@accessAskLead": {
+    "description": "On a facility's page, before \"Request access to edit this page\". Ends with a space where the language uses one."
+  },
+  "accessAskAction": "申请编辑此页面的权限",
+  "@accessAskAction": {
+    "description": "Link that opens the access request."
+  },
+  "accessManageLead": "您管理此机构。",
+  "@accessManageLead": {
+    "description": "On a facility's page, for its manager. Ends with a space where the language uses one."
+  },
+  "accessManageAction": "前往管理页面编辑",
+  "@accessManageAction": {
+    "description": "Link to the manager's page."
+  },
+  "accessWaitingLead": "您已申请编辑此页面。",
+  "@accessWaitingLead": {
+    "description": "On a facility's page, while the request waits. Ends with a space where the language uses one."
+  },
+  "accessWaitingAction": "查看申请",
+  "@accessWaitingAction": {
+    "description": "Link to the request on Profile."
+  },
+  "accessTitle": "申请权限",
+  "@accessTitle": {
+    "description": "Title of the access request form."
+  },
+  "accessIntro": "为确认身份，Beacon 会拨打 {facility} 页面上已有的电话。请告知您的同事。",
+  "@accessIntro": {
+    "description": "At the top of the form.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessName": "您的姓名",
+  "@accessName": {
+    "description": "Form field."
+  },
+  "accessRole": "您的职位",
+  "@accessRole": {
+    "description": "Form field."
+  },
+  "accessContact": "工作电话或邮箱",
+  "@accessContact": {
+    "description": "Form field."
+  },
+  "accessNote": "其他说明（选填）",
+  "@accessNote": {
+    "description": "Form field."
+  },
+  "accessSend": "发送申请",
+  "@accessSend": {
+    "description": "Sends the access request."
+  },
+  "accessSent": "申请已发送。可在个人资料页查看进度。",
+  "@accessSent": {
+    "description": "After sending the request."
+  },
+  "accessWaiting": "您已为此机构提交申请，请查看个人资料页。",
+  "@accessWaiting": {
+    "description": "The person already has a request waiting."
+  },
+  "accessAlready": "您已在管理此机构。",
+  "@accessAlready": {
+    "description": "The person is already a manager."
+  },
+  "accessTooMany": "您近期已提交多次申请，请稍后再试。",
+  "@accessTooMany": {
+    "description": "The person has asked too often."
+  },
+  "accessNumber": "申请编号：{number}",
+  "@accessNumber": {
+    "description": "On Profile, under the facility's name.",
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "482 913"
+      }
+    }
+  },
+  "accessNumberHint": "请在 Beacon 致电 {facility} 的通话中读出此编号。",
+  "@accessNumberHint": {
+    "description": "Under the request number.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessDeclined": "权限申请未通过",
+  "@accessDeclined": {
+    "description": "On Profile, under the facility's name."
+  },
+  "accessWithdrawFrom": "撤回：{facility}",
+  "@accessWithdrawFrom": {
+    "description": "Tooltip of the button that withdraws a request.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessRequests": "权限申请",
+  "@accessRequests": {
+    "description": "The Beacon team's page of people asking to manage a facility, and the row that opens it."
+  },
+  "accessRequestsNone": "没有待处理的申请",
+  "@accessRequestsNone": {
+    "description": "The page is empty."
+  },
+  "accessRequestsNoneHint": "申请管理机构的人会显示在这里。",
+  "@accessRequestsNoneHint": {
+    "description": "Under \"No requests waiting\"."
+  },
+  "accessRequestsFailed": "无法加载申请",
+  "@accessRequestsFailed": {
+    "description": "The page failed to load."
+  },
+  "accessWho": "{name}，{role}",
+  "@accessWho": {
+    "description": "Who is asking, as they wrote it.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      },
+      "role": {
+        "type": "String",
+        "example": "Office manager"
+      }
+    }
+  },
+  "accessTheirContact": "对方提供：{contact}。仅用于约定通话时间。",
+  "@accessTheirContact": {
+    "description": "How the person asked to be reached.",
+    "placeholders": {
+      "contact": {
+        "type": "String",
+        "example": "ana@example.org"
+      }
+    }
+  },
+  "accessTheirAccount": "账户：{email}，创建于 {date}",
+  "@accessTheirAccount": {
+    "description": "The account that sent the request.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "ana@example.org"
+      },
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "accessManagersAlready": "{count, plural, =0{尚无人管理此机构} other{已有 {count} 人管理}}",
+  "@accessManagersAlready": {
+    "description": "How many managers the facility has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "accessCallSteps": "1. 只拨打此号码。\n2. 确认 {name} 是否在那里工作并应有编辑权限。\n3. 请 {name} 打开 Beacon，进入个人资料页，读出显示的编号。",
+  "@accessCallSteps": {
+    "description": "What the Beacon Admin does before giving access.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      }
+    }
+  },
+  "accessNoPhone": "页面上没有电话。请先在机构官方网站上查找号码再致电。",
+  "@accessNoPhone": {
+    "description": "Instead of the listing's number."
+  },
+  "accessPhoneEdited": "此号码于 {date} 通过 Beacon 修改过。请先在其官方网站上核对。",
+  "@accessPhoneEdited": {
+    "description": "A warning under the listing's number.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "accessNumberField": "对方读出的编号",
+  "@accessNumberField": {
+    "description": "Form field: needed to give access."
+  },
+  "accessWrongNumber": "编号不符",
+  "@accessWrongNumber": {
+    "description": "A form error."
+  },
+  "accessGive": "授予权限",
+  "@accessGive": {
+    "description": "Approves the request."
+  },
+  "accessGiven": "{name} 现在可以编辑 {facility}。",
+  "@accessGiven": {
+    "description": "After approving a request.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      },
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessDeclineTitle": "拒绝此申请？",
+  "@accessDeclineTitle": {
+    "description": "Dialog title."
+  },
+  "managersTitle": "机构管理员",
+  "@managersTitle": {
+    "description": "The Beacon team's list of managers, and the row that opens it."
+  },
+  "managersNone": "尚无机构管理员",
+  "@managersNone": {
+    "description": "The list is empty."
+  },
+  "managersFailed": "无法加载管理员",
+  "@managersFailed": {
+    "description": "The list failed to load."
+  },
+  "managersSince": "自 {date}",
+  "@managersSince": {
+    "description": "When someone became a manager.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 24"
+      }
+    }
+  },
+  "managersRemove": "移除权限：{name}，{facility}",
+  "@managersRemove": {
+    "description": "Tooltip of the button that ends someone's access.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      },
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "managersRemoveTitle": "移除 {name} 的权限？",
+  "@managersRemoveTitle": {
+    "description": "Dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana Diaz"
+      }
+    }
+  },
+  "managersRemoveBody": "对方将无法再编辑 {facility}，待审核的修改也会被取消。",
+  "@managersRemoveBody": {
+    "description": "Dialog text.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "managersRemoveYes": "移除权限",
+  "@managersRemoveYes": {
+    "description": "Confirms the removal."
+  },
+  "managersRemoved": "权限已移除。",
+  "@managersRemoved": {
+    "description": "After removing someone's access."
+  },
+  "accessPending": "等待 Beacon 致电 {facility}",
+  "@accessPending": {
+    "description": "On Profile, about an access request.",
+    "placeholders": {
+      "facility": {
+        "type": "String",
+        "example": "Near North Health Service"
+      }
+    }
+  },
+  "accessPendingHint": "通话时，点按“显示编号”并读出。",
+  "@accessPendingHint": {
+    "description": "Under \"Waiting for Beacon to call\"."
+  },
+  "accessShowNumber": "显示编号",
+  "@accessShowNumber": {
+    "description": "Fetches the number to read out during the call."
+  },
+  "accessNoNumberYet": "尚无编号。Beacon 开始通话后才会显示。",
+  "@accessNoNumberYet": {
+    "description": "After \"Show number\", before the call."
+  },
+  "accessBusy": "已有多人申请此机构，请直接联系 Beacon。",
+  "@accessBusy": {
+    "description": "The facility has too many requests waiting."
+  },
+  "accessStartCall": "开始通话",
+  "@accessStartCall": {
+    "description": "Shows the person asking their number, as the Beacon Admin rings the facility."
+  },
+  "accessNumberRanOut": "编号已失效。请重新开始通话以获取新编号。",
+  "@accessNumberRanOut": {
+    "description": "The number shows for a few minutes only."
+  },
+  "accessPhoneShared": "{count, plural, other{另有 {count} 个页面使用此号码}}",
+  "@accessPhoneShared": {
+    "description": "A warning under the listing's number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "accessDeclinedBefore": "{count, plural, other{此账户之前有 {count} 项申请被拒}}",
+  "@accessDeclinedBefore": {
+    "description": "A warning on an access request.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "accessRequestGone": "此申请已处理或已撤回。",
+  "@accessRequestGone": {
+    "description": "The Beacon Admin acted on a request that no longer waits."
   }
 }

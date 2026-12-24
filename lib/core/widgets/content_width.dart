@@ -15,6 +15,9 @@ class ContentWidth extends StatelessWidget {
   /// For text and lists: lines stay short enough to read.
   static const double reading = 640;
 
+  /// For cards that set two values side by side.
+  static const double comparison = 800;
+
   /// For a short form or a few buttons, which look lost any wider.
   static const double form = 480;
 

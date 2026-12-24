@@ -1113,4 +1113,669 @@ class AppLocalizationsZh extends AppLocalizations {
   String statusOpensDay(String day, String time) {
     return '$day $time 开门';
   }
+
+  @override
+  String get statusTemporarilyClosed => '暂时关闭';
+
+  @override
+  String statusTemporarilyClosedUntil(String date) {
+    return '暂时关闭，$date重新开放';
+  }
+
+  @override
+  String get statusPermanentlyClosed => '永久关闭';
+
+  @override
+  String get closureTemporaryHint => '前往之前请先与他们确认。';
+
+  @override
+  String get closurePermanentHint => '该地点已停止服务。请在地图上寻找其他地点。';
+
+  @override
+  String get manageFacilities => '您管理的机构';
+
+  @override
+  String get manageTeam => 'Beacon 团队';
+
+  @override
+  String get manageAccessFailed => '无法确认您管理的机构';
+
+  @override
+  String manageWaitingCount(int count) {
+    return '$count 项待审核';
+  }
+
+  @override
+  String get manageNotYours => '您未管理此机构';
+
+  @override
+  String get manageNotYoursHint => '如果您在那里工作并需要编辑权限，请联系 Beacon。';
+
+  @override
+  String get manageLoadFailed => '无法加载此机构';
+
+  @override
+  String managePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人管理此页面',
+      one: '只有您管理此页面',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get managePublicPage => '查看公开页面';
+
+  @override
+  String get manageEditListing => '编辑信息';
+
+  @override
+  String get manageEditIntro => '这是访客看到的内容。每项修改经 Beacon 审核后才会显示。';
+
+  @override
+  String get manageToCheck => '待确认';
+
+  @override
+  String get manageStillRight => '您的信息是否仍然准确？';
+
+  @override
+  String get manageStillRightYes => '是，仍然准确';
+
+  @override
+  String get manageConfirmed => '谢谢！您的信息已确认。';
+
+  @override
+  String manageLastConfirmed(String date) {
+    return '上次确认：$date';
+  }
+
+  @override
+  String get manageNothingToCheck => '目前没有需要确认的内容。';
+
+  @override
+  String get manageEdit => '编辑';
+
+  @override
+  String manageEditPart(String part) {
+    return '编辑：$part';
+  }
+
+  @override
+  String get manageAnswer => '回答';
+
+  @override
+  String get manageAdd => '添加';
+
+  @override
+  String manageAddTo(String part) {
+    return '添加：$part';
+  }
+
+  @override
+  String get manageWaiting => '等待 Beacon 审核';
+
+  @override
+  String manageWaitingValue(String value) {
+    return '待审核：$value';
+  }
+
+  @override
+  String manageSentOn(String date) {
+    return '发送于 $date';
+  }
+
+  @override
+  String get manageTakeBack => '撤回';
+
+  @override
+  String manageTakeBackEdit(String part) {
+    return '撤回：$part';
+  }
+
+  @override
+  String get manageTakenBack => '修改已撤回。';
+
+  @override
+  String get manageTakeBackLate => 'Beacon 已审核此修改。';
+
+  @override
+  String get manageDecided => '最近审核';
+
+  @override
+  String manageBeaconNote(String note) {
+    return 'Beacon：$note';
+  }
+
+  @override
+  String get editStatusPending => '待审核';
+
+  @override
+  String get editStatusApproved => '已通过';
+
+  @override
+  String get editStatusDeclined => '未通过';
+
+  @override
+  String get manageClosureHint => '经 Beacon 批准后，访客会在您的页面上看到。';
+
+  @override
+  String get manageClosureNone => '正常开放';
+
+  @override
+  String get manageReopens => '重新开放日期';
+
+  @override
+  String get manageReopensHint => '到这一天，您的页面会自动恢复正常。如尚不确定，可以不填。';
+
+  @override
+  String get manageReopensClear => '清除重新开放日期';
+
+  @override
+  String get managePermanentHint => 'Beacon 会从地图上移除此页面。';
+
+  @override
+  String get managePartStatus => '开放状态';
+
+  @override
+  String get managePartContact => '电话和网站';
+
+  @override
+  String get managePartAccess => '语言与无障碍';
+
+  @override
+  String get manageAges => '服务年龄';
+
+  @override
+  String get manageAskWalkIn => '访客可以直接前往吗？';
+
+  @override
+  String get manageAskAppointment => '访客需要预约吗？';
+
+  @override
+  String get manageAskReferral => '访客需要医生转诊吗？';
+
+  @override
+  String get manageAskProofOfAddress => '访客需要住址证明吗？';
+
+  @override
+  String get manageAskProofOfIncome => '访客需要收入证明吗？';
+
+  @override
+  String get manageAskInsurance => '访客需要医疗保险吗？';
+
+  @override
+  String get manageAskFree => '您提供免费服务吗？';
+
+  @override
+  String get manageAskSlidingScale => '可以按收入付费吗？';
+
+  @override
+  String get manageAskMedicaid => '您接受 Medicaid 吗？';
+
+  @override
+  String get manageAskLanguages => '您能用其他语言提供帮助吗？';
+
+  @override
+  String get manageAskTelehealth => '您提供远程医疗吗？';
+
+  @override
+  String get manageAskWheelchair => '您的场所方便轮椅进出吗？';
+
+  @override
+  String get answerYes => '是';
+
+  @override
+  String get answerNo => '否';
+
+  @override
+  String get answerByAppointment => '否，需预约';
+
+  @override
+  String get answerNotSure => '不确定';
+
+  @override
+  String get manageNotListed => '未填写';
+
+  @override
+  String get manageStreet => '街道地址';
+
+  @override
+  String get manageCity => '城市';
+
+  @override
+  String get manageState => '州';
+
+  @override
+  String get manageZip => '邮政编码';
+
+  @override
+  String get manageAddressHint => '搬到其他州？请联系 Beacon。';
+
+  @override
+  String get manageRequired => '请填写此项';
+
+  @override
+  String get managePhoneInvalid => '请输入 10 位电话号码，例如 312-555-0100';
+
+  @override
+  String get manageWebsiteInvalid => '请输入网址，例如 example.org';
+
+  @override
+  String get manageZipInvalid => '请输入 5 位邮政编码';
+
+  @override
+  String manageHoursOpens(String day) {
+    return '$day，开门';
+  }
+
+  @override
+  String manageHoursCloses(String day) {
+    return '$day，关门';
+  }
+
+  @override
+  String get manageHoursAdd => '添加时段';
+
+  @override
+  String manageHoursAddOn(String day) {
+    return '$day：添加时段';
+  }
+
+  @override
+  String manageHoursRemove(String day, String hours) {
+    return '$day：删除 $hours';
+  }
+
+  @override
+  String get manageHoursNote => '备注，例如“仅第 1 和第 3 周”';
+
+  @override
+  String get manageHoursCopy => '将周一时间用于周一至周五';
+
+  @override
+  String manageHoursOfDay(String day) {
+    return '$day营业时间';
+  }
+
+  @override
+  String get manageSend => '提交审核';
+
+  @override
+  String get manageSent => '已发送给 Beacon。批准后访客即可看到。';
+
+  @override
+  String get manageUnchanged => '没有需要审核的新内容。您的页面保持不变。';
+
+  @override
+  String get manageFailed => '操作失败。请检查网络连接，然后重试。';
+
+  @override
+  String get reviewTitle => '待审核的修改';
+
+  @override
+  String reviewOldestFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项待审核，最早的在前',
+      one: '1 项待审核',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewWaiting => '待审核';
+
+  @override
+  String get reviewDone => '已审核';
+
+  @override
+  String get reviewNone => '没有待审核内容';
+
+  @override
+  String get reviewNoneHint => '机构管理员提交的新修改会显示在这里。';
+
+  @override
+  String get reviewNoneDone => '尚无已审核的修改';
+
+  @override
+  String get reviewLoadFailed => '无法加载修改';
+
+  @override
+  String get reviewNotTeam => '此页面仅供 Beacon 团队使用';
+
+  @override
+  String get reviewNotTeamHint => '您的账户没有访问权限。';
+
+  @override
+  String reviewSentBy(String date, String sender) {
+    return '$sender 于 $date 发送';
+  }
+
+  @override
+  String get reviewSenderUnknown => '一位管理员';
+
+  @override
+  String get reviewNow => '当前内容';
+
+  @override
+  String get reviewBefore => '之前';
+
+  @override
+  String get reviewTheirs => '对方的修改';
+
+  @override
+  String get reviewUnusual => '含有重音或不常见字符，请仔细核对。';
+
+  @override
+  String get reviewContact => '文本中含有电话号码或链接。';
+
+  @override
+  String get reviewOwn => '此修改由您提交，须由团队中的其他人审核。';
+
+  @override
+  String reviewApprove(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '批准 $count 项',
+      one: '批准',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewDecline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '拒绝 $count 项',
+      one: '拒绝',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewDeclineTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '拒绝 $count 项修改？',
+      one: '拒绝此修改？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewDeclineNote => '原因（对方会看到）';
+
+  @override
+  String get reviewApproved => '已批准。访客现在可以看到。';
+
+  @override
+  String get reviewDeclined => '已拒绝。';
+
+  @override
+  String get reviewChanged => '页面内容在此期间已更改，请重新查看。';
+
+  @override
+  String get reviewGone => '此修改已被审核或撤回。';
+
+  @override
+  String get reviewSenderGone => '提交者已不再管理此机构，您只能拒绝。';
+
+  @override
+  String reviewReviewedBy(String date, String reviewer) {
+    return '$reviewer 于 $date 审核';
+  }
+
+  @override
+  String get reviewPinTitle => '新地址在哪里？';
+
+  @override
+  String get reviewPinHint => '移动地图，直到图钉落在建筑物上。';
+
+  @override
+  String get reviewPinApprove => '以此位置批准';
+
+  @override
+  String get reviewConfirmTitle => '更新页面信息？';
+
+  @override
+  String get reviewConfirmBody => '访客会立即看到。此操作无法撤销，请再次核对。';
+
+  @override
+  String get reviewConfirmYes => '更新页面';
+
+  @override
+  String reviewValueNow(String value) {
+    return '当前：$value';
+  }
+
+  @override
+  String reviewValueNew(String value) {
+    return '新内容：$value';
+  }
+
+  @override
+  String get accessAskLead => '您是机构管理员吗？';
+
+  @override
+  String get accessAskAction => '申请编辑此页面的权限';
+
+  @override
+  String get accessManageLead => '您管理此机构。';
+
+  @override
+  String get accessManageAction => '前往管理页面编辑';
+
+  @override
+  String get accessWaitingLead => '您已申请编辑此页面。';
+
+  @override
+  String get accessWaitingAction => '查看申请';
+
+  @override
+  String get accessTitle => '申请权限';
+
+  @override
+  String accessIntro(String facility) {
+    return '为确认身份，Beacon 会拨打 $facility 页面上已有的电话。请告知您的同事。';
+  }
+
+  @override
+  String get accessName => '您的姓名';
+
+  @override
+  String get accessRole => '您的职位';
+
+  @override
+  String get accessContact => '工作电话或邮箱';
+
+  @override
+  String get accessNote => '其他说明（选填）';
+
+  @override
+  String get accessSend => '发送申请';
+
+  @override
+  String get accessSent => '申请已发送。可在个人资料页查看进度。';
+
+  @override
+  String get accessWaiting => '您已为此机构提交申请，请查看个人资料页。';
+
+  @override
+  String get accessAlready => '您已在管理此机构。';
+
+  @override
+  String get accessTooMany => '您近期已提交多次申请，请稍后再试。';
+
+  @override
+  String accessNumber(String number) {
+    return '申请编号：$number';
+  }
+
+  @override
+  String accessNumberHint(String facility) {
+    return '请在 Beacon 致电 $facility 的通话中读出此编号。';
+  }
+
+  @override
+  String get accessDeclined => '权限申请未通过';
+
+  @override
+  String accessWithdrawFrom(String facility) {
+    return '撤回：$facility';
+  }
+
+  @override
+  String get accessRequests => '权限申请';
+
+  @override
+  String get accessRequestsNone => '没有待处理的申请';
+
+  @override
+  String get accessRequestsNoneHint => '申请管理机构的人会显示在这里。';
+
+  @override
+  String get accessRequestsFailed => '无法加载申请';
+
+  @override
+  String accessWho(String name, String role) {
+    return '$name，$role';
+  }
+
+  @override
+  String accessTheirContact(String contact) {
+    return '对方提供：$contact。仅用于约定通话时间。';
+  }
+
+  @override
+  String accessTheirAccount(String email, String date) {
+    return '账户：$email，创建于 $date';
+  }
+
+  @override
+  String accessManagersAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已有 $count 人管理',
+      zero: '尚无人管理此机构',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accessCallSteps(String name) {
+    return '1. 只拨打此号码。\n2. 确认 $name 是否在那里工作并应有编辑权限。\n3. 请 $name 打开 Beacon，进入个人资料页，读出显示的编号。';
+  }
+
+  @override
+  String get accessNoPhone => '页面上没有电话。请先在机构官方网站上查找号码再致电。';
+
+  @override
+  String accessPhoneEdited(String date) {
+    return '此号码于 $date 通过 Beacon 修改过。请先在其官方网站上核对。';
+  }
+
+  @override
+  String get accessNumberField => '对方读出的编号';
+
+  @override
+  String get accessWrongNumber => '编号不符';
+
+  @override
+  String get accessGive => '授予权限';
+
+  @override
+  String accessGiven(String name, String facility) {
+    return '$name 现在可以编辑 $facility。';
+  }
+
+  @override
+  String get accessDeclineTitle => '拒绝此申请？';
+
+  @override
+  String get managersTitle => '机构管理员';
+
+  @override
+  String get managersNone => '尚无机构管理员';
+
+  @override
+  String get managersFailed => '无法加载管理员';
+
+  @override
+  String managersSince(String date) {
+    return '自 $date';
+  }
+
+  @override
+  String managersRemove(String name, String facility) {
+    return '移除权限：$name，$facility';
+  }
+
+  @override
+  String managersRemoveTitle(String name) {
+    return '移除 $name 的权限？';
+  }
+
+  @override
+  String managersRemoveBody(String facility) {
+    return '对方将无法再编辑 $facility，待审核的修改也会被取消。';
+  }
+
+  @override
+  String get managersRemoveYes => '移除权限';
+
+  @override
+  String get managersRemoved => '权限已移除。';
+
+  @override
+  String accessPending(String facility) {
+    return '等待 Beacon 致电 $facility';
+  }
+
+  @override
+  String get accessPendingHint => '通话时，点按“显示编号”并读出。';
+
+  @override
+  String get accessShowNumber => '显示编号';
+
+  @override
+  String get accessNoNumberYet => '尚无编号。Beacon 开始通话后才会显示。';
+
+  @override
+  String get accessBusy => '已有多人申请此机构，请直接联系 Beacon。';
+
+  @override
+  String get accessStartCall => '开始通话';
+
+  @override
+  String get accessNumberRanOut => '编号已失效。请重新开始通话以获取新编号。';
+
+  @override
+  String accessPhoneShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 个页面使用此号码',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accessDeclinedBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此账户之前有 $count 项申请被拒',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accessRequestGone => '此申请已处理或已撤回。';
 }

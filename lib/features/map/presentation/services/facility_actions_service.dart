@@ -5,6 +5,7 @@ import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/widgets/facility_correction_dialog.dart';
 import 'package:beacon_app/core/widgets/facility_rating_dialog.dart';
 import 'package:beacon_app/core/widgets/sign_in_prompt_dialog.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/access_request_dialog.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/providers/facility_provider.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -31,6 +32,16 @@ abstract final class FacilityActionsService {
   static void correct(BuildContext context, Facility facility) {
     if (_askGuestToSignIn(context)) return;
     showFacilityCorrectionDialog(context, facility: facility);
+  }
+
+  /// "Are you a facility admin?".
+  static void askToManage(BuildContext context, Facility facility) {
+    if (_askGuestToSignIn(context)) return;
+    showAccessRequestDialog(
+      context,
+      facilityId: facility.id,
+      facilityName: facility.name,
+    );
   }
 
   /// Where a facility's distance is measured from: the saved location, GPS or

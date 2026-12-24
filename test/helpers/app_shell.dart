@@ -10,6 +10,8 @@ import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/theme_mode_provider.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/theme/theme.dart';
+import 'package:beacon_app/features/manage/data/listing_repository.dart';
+import 'package:beacon_app/features/manage/presentation/providers/listing_access_provider.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
@@ -248,6 +250,7 @@ Future<FakeGoogleMaps> pumpAppShell(
   Size size = phoneSize,
   String location = AppRoutes.home,
   Widget? home,
+  ListingRepository listings = const NoListingBackend(),
 }) async {
   final maps = FakeGoogleMaps.install();
   MarkerUtils.debugDescriptorOverride = BitmapDescriptor.defaultMarker;
@@ -271,6 +274,10 @@ Future<FakeGoogleMaps> pumpAppShell(
     MultiProvider(
       providers: [
         Provider<FacilityRepositoryBase>.value(value: repository),
+        Provider<ListingRepository>.value(value: listings),
+        ChangeNotifierProvider<ListingAccessProvider>(
+          create: (_) => ListingAccessProvider(repository: listings),
+        ),
         ChangeNotifierProvider<FacilityProvider>(
           create: (_) => FacilityProvider(repository: repository),
         ),

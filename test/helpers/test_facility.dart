@@ -1,4 +1,5 @@
 import 'package:beacon_app/features/map/domain/models/eligibility_model.dart';
+import 'package:beacon_app/features/map/domain/models/facility_closure.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -27,6 +28,7 @@ Facility createTestFacility({
   String? servicesSummary,
   String? otherEligibilitySummary,
   DateTime? lastCheckedAt,
+  FacilityClosure? closure,
 }) {
   return Facility(
     id: id,
@@ -47,6 +49,7 @@ Facility createTestFacility({
     phones: phones,
     eligibility: eligibility,
     lastCheckedAt: lastCheckedAt,
+    closure: closure,
     servicesSummary: servicesSummary,
     otherEligibilitySummary: otherEligibilitySummary,
   );

@@ -1,3 +1,4 @@
+import 'package:beacon_app/features/map/domain/models/facility_closure.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/domain/models/open_status.dart';
 import 'package:beacon_app/features/map/utils/facility_text.dart';
@@ -108,5 +109,21 @@ void main() {
         '',
       );
     });
+  });
+
+  test('a closure is told in place of the hours, with its end if known', () {
+    final now = DateTime(2026, 12, 24, 12);
+    String? status(FacilityClosure closure, {bool full = true}) =>
+        FacilityText.openStatus(
+          en,
+          OpenStatus.of(createTestFacility(closure: closure), now),
+          full: full,
+        );
+    final until = FacilityClosure.temporary(reopensOn: DateTime(2099, 1, 5));
+    expect(status(const FacilityClosure.permanent()), 'Permanently closed');
+    expect(status(const FacilityClosure.temporary()), 'Temporarily closed');
+    expect(status(until), 'Temporarily closed, reopens January 5, 2099');
+    // A row has no room for the date.
+    expect(status(until, full: false), 'Temporarily closed');
   });
 }

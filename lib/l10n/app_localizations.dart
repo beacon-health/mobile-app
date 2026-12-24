@@ -2016,6 +2016,1080 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens {day} {time}'**
   String statusOpensDay(String day, String time);
+
+  /// A facility that has closed for a while, whatever its hours say.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporarily closed'**
+  String get statusTemporarilyClosed;
+
+  /// A facility closed for a while, and the day it opens again.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporarily closed, reopens {date}'**
+  String statusTemporarilyClosedUntil(String date);
+
+  /// A facility that has shut down for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently closed'**
+  String get statusPermanentlyClosed;
+
+  /// Under "Temporarily closed" on a facility's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Check with them before you go.'**
+  String get closureTemporaryHint;
+
+  /// Under "Permanently closed" on a facility's page.
+  ///
+  /// In en, this message translates to:
+  /// **'This location has shut down. Look for another place on the map.'**
+  String get closurePermanentHint;
+
+  /// Profile: the facilities this person manages.
+  ///
+  /// In en, this message translates to:
+  /// **'Your facilities'**
+  String get manageFacilities;
+
+  /// Profile: what only the app's own team sees.
+  ///
+  /// In en, this message translates to:
+  /// **'Beacon team'**
+  String get manageTeam;
+
+  /// Profile, when the check failed. Shown to everyone, managers or not.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check which facilities you manage'**
+  String get manageAccessFailed;
+
+  /// Read aloud for the number beside a facility or "Edits to review".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for review'**
+  String manageWaitingCount(int count);
+
+  /// Someone opened a facility's manager page without being its manager.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t manage this facility'**
+  String get manageNotYours;
+
+  /// Under "You don't manage this facility".
+  ///
+  /// In en, this message translates to:
+  /// **'If you work there and should be able to edit it, contact Beacon.'**
+  String get manageNotYoursHint;
+
+  /// A facility's manager page failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this facility'**
+  String get manageLoadFailed;
+
+  /// Under the facility's name on its manager page.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Only you manage this listing} other{{count} people manage this listing}}'**
+  String managePeople(int count);
+
+  /// Opens the page visitors see.
+  ///
+  /// In en, this message translates to:
+  /// **'See public page'**
+  String get managePublicPage;
+
+  /// Opens the page where a manager edits the listing. Also its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit listing'**
+  String get manageEditListing;
+
+  /// At the top of the edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what visitors see. Beacon reviews every edit before it shows.'**
+  String get manageEditIntro;
+
+  /// Heading: questions for the manager about their listing.
+  ///
+  /// In en, this message translates to:
+  /// **'To check'**
+  String get manageToCheck;
+
+  /// Asked when nobody has confirmed the listing lately.
+  ///
+  /// In en, this message translates to:
+  /// **'Is everything on your listing still right?'**
+  String get manageStillRight;
+
+  /// Answers "Is everything on your listing still right?"
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, still right'**
+  String get manageStillRightYes;
+
+  /// After "Yes, still right".
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! Your listing is confirmed.'**
+  String get manageConfirmed;
+
+  /// When a manager last said the listing is right.
+  ///
+  /// In en, this message translates to:
+  /// **'Last confirmed {date}'**
+  String manageLastConfirmed(String date);
+
+  /// Under "To check" when the listing is complete and confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to check right now.'**
+  String get manageNothingToCheck;
+
+  /// Button beside a part of the listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get manageEdit;
+
+  /// The edit button's tooltip, naming the part of the listing it changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit: {part}'**
+  String manageEditPart(String part);
+
+  /// Button beside a question the listing doesn't answer yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get manageAnswer;
+
+  /// Button beside a part of the listing that is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get manageAdd;
+
+  /// That button's tooltip, naming what is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add: {part}'**
+  String manageAddTo(String part);
+
+  /// Heading: edits not reviewed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Beacon to review'**
+  String get manageWaiting;
+
+  /// Under a value on the edit page: the new one that was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for review: {value}'**
+  String manageWaitingValue(String value);
+
+  /// When an edit was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String manageSentOn(String date);
+
+  /// Withdraws an edit that hasn't been reviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back'**
+  String get manageTakeBack;
+
+  /// That button's tooltip, naming the edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back: {part}'**
+  String manageTakeBackEdit(String part);
+
+  /// After withdrawing an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit taken back.'**
+  String get manageTakenBack;
+
+  /// The edit could no longer be withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Beacon has already reviewed this edit.'**
+  String get manageTakeBackLate;
+
+  /// Heading: edits Beacon approved or declined.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed lately'**
+  String get manageDecided;
+
+  /// What the reviewer wrote about an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Beacon: {note}'**
+  String manageBeaconNote(String note);
+
+  /// Status of an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get editStatusPending;
+
+  /// Status of an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get editStatusApproved;
+
+  /// Status of an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get editStatusDeclined;
+
+  /// Under the "Temporarily closed" switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitors see this on your listing once Beacon approves it.'**
+  String get manageClosureHint;
+
+  /// A facility that isn't closed for a while or for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Open as usual'**
+  String get manageClosureNone;
+
+  /// The day a temporary closure ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopening date'**
+  String get manageReopens;
+
+  /// Under the reopening date.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing goes back to normal on this day. Leave it out if you don\'t know yet.'**
+  String get manageReopensHint;
+
+  /// Tooltip of the button that empties the date.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the reopening date'**
+  String get manageReopensClear;
+
+  /// Under the "Permanently closed" switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Beacon takes the listing off the map.'**
+  String get managePermanentHint;
+
+  /// A part of the listing: whether the facility is closed for now or for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Open or closed'**
+  String get managePartStatus;
+
+  /// A part of the listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone and website'**
+  String get managePartContact;
+
+  /// A part of the listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and access'**
+  String get managePartAccess;
+
+  /// A part of the listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ages served'**
+  String get manageAges;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Can visitors walk in?'**
+  String get manageAskWalkIn;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Do visitors need an appointment?'**
+  String get manageAskAppointment;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Do visitors need a doctor\'s referral?'**
+  String get manageAskReferral;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Do visitors need proof of address?'**
+  String get manageAskProofOfAddress;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Do visitors need proof of income?'**
+  String get manageAskProofOfIncome;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Do visitors need health insurance?'**
+  String get manageAskInsurance;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you offer free services?'**
+  String get manageAskFree;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Can people pay by income (sliding scale)?'**
+  String get manageAskSlidingScale;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you accept Medicaid?'**
+  String get manageAskMedicaid;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you help people in other languages?'**
+  String get manageAskLanguages;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you offer telehealth?'**
+  String get manageAskTelehealth;
+
+  /// A question about the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Is your building wheelchair accessible?'**
+  String get manageAskWheelchair;
+
+  /// Answer to a question about a facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get answerYes;
+
+  /// Answer to a question about a facility.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get answerNo;
+
+  /// Answer to "Can visitors walk in?"
+  ///
+  /// In en, this message translates to:
+  /// **'No, by appointment'**
+  String get answerByAppointment;
+
+  /// Answer to a question about a facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get answerNotSure;
+
+  /// The listing says nothing about this.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed'**
+  String get manageNotListed;
+
+  /// Address field.
+  ///
+  /// In en, this message translates to:
+  /// **'Street address'**
+  String get manageStreet;
+
+  /// Address field.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get manageCity;
+
+  /// Address field, which can't be changed.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get manageState;
+
+  /// Address field.
+  ///
+  /// In en, this message translates to:
+  /// **'ZIP code'**
+  String get manageZip;
+
+  /// Under the address fields: the state can't be changed here.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving to another state? Contact Beacon.'**
+  String get manageAddressHint;
+
+  /// A form field that can't be empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill this in'**
+  String get manageRequired;
+
+  /// A form error.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 10-digit phone number, like 312-555-0100'**
+  String get managePhoneInvalid;
+
+  /// A form error.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a web address, like example.org'**
+  String get manageWebsiteInvalid;
+
+  /// A form error.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 5-digit ZIP code'**
+  String get manageZipInvalid;
+
+  /// Names the button that sets when a day's hours start.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, opens'**
+  String manageHoursOpens(String day);
+
+  /// Names the button that sets when a day's hours end.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, closes'**
+  String manageHoursCloses(String day);
+
+  /// Adds a second stretch of hours to a day, as when it closes for lunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more hours'**
+  String get manageHoursAdd;
+
+  /// That button's tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: add more hours'**
+  String manageHoursAddOn(String day);
+
+  /// Tooltip of the button that removes one stretch of hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: remove {hours}'**
+  String manageHoursRemove(String day, String hours);
+
+  /// Optional text beside a day's hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Note, like \"1st and 3rd only\"'**
+  String get manageHoursNote;
+
+  /// Copies Monday's hours to Tuesday through Friday.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Monday\'s hours through Friday'**
+  String get manageHoursCopy;
+
+  /// Names one day's hours in a list of edits.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} hours'**
+  String manageHoursOfDay(String day);
+
+  /// Sends an edit to Beacon.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for review'**
+  String get manageSend;
+
+  /// After sending an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to Beacon. Visitors see it once it\'s approved.'**
+  String get manageSent;
+
+  /// After sending an edit that matches what is already live.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to review. Your listing stays as it is.'**
+  String get manageUnchanged;
+
+  /// An edit, confirmation or review couldn't be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Check your connection, then try again.'**
+  String get manageFailed;
+
+  /// The Beacon team's page of managers' edits, and the row that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edits to review'**
+  String get reviewTitle;
+
+  /// Above the list of edits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 waiting} other{{count} waiting, oldest first}}'**
+  String reviewOldestFirst(int count);
+
+  /// Shows the edits not reviewed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get reviewWaiting;
+
+  /// Shows the edits already reviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get reviewDone;
+
+  /// No edits are waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get reviewNone;
+
+  /// Under "Nothing to review".
+  ///
+  /// In en, this message translates to:
+  /// **'New edits from facility managers show up here.'**
+  String get reviewNoneHint;
+
+  /// The list of reviewed edits is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed edits yet'**
+  String get reviewNoneDone;
+
+  /// The review page failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the edits'**
+  String get reviewLoadFailed;
+
+  /// Someone else opened the review page.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is for the Beacon team'**
+  String get reviewNotTeam;
+
+  /// Under "This page is for the Beacon team".
+  ///
+  /// In en, this message translates to:
+  /// **'Your account doesn\'t have access to it.'**
+  String get reviewNotTeamHint;
+
+  /// Who sent the edits, and when.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date} by {sender}'**
+  String reviewSentBy(String date, String sender);
+
+  /// Stands in for the sender's name in "Sent … by …" when it isn't known.
+  ///
+  /// In en, this message translates to:
+  /// **'a manager'**
+  String get reviewSenderUnknown;
+
+  /// Column heading: the value visitors see.
+  ///
+  /// In en, this message translates to:
+  /// **'On the listing now'**
+  String get reviewNow;
+
+  /// Column heading, for a reviewed edit: the value it changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get reviewBefore;
+
+  /// Column heading: the value the manager sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Their edit'**
+  String get reviewTheirs;
+
+  /// A warning on an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Has accents or unusual characters. Read it closely.'**
+  String get reviewUnusual;
+
+  /// A warning on an edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a phone number or link in the text.'**
+  String get reviewContact;
+
+  /// A Beacon Admin can't review their own edit.
+  ///
+  /// In en, this message translates to:
+  /// **'You sent this one, so someone else on the team has to review it.'**
+  String get reviewOwn;
+
+  /// Approves the ticked edits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Approve} other{Approve {count}}}'**
+  String reviewApprove(int count);
+
+  /// Declines the ticked edits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Decline} other{Decline {count}}}'**
+  String reviewDecline(int count);
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Decline this edit?} other{Decline {count} edits?}}'**
+  String reviewDeclineTitle(int count);
+
+  /// Optional note with a declined edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Why? They see this.'**
+  String get reviewDeclineNote;
+
+  /// After approving edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. Visitors see it now.'**
+  String get reviewApproved;
+
+  /// After declining edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined.'**
+  String get reviewDeclined;
+
+  /// The edit wasn't approved or undone.
+  ///
+  /// In en, this message translates to:
+  /// **'The listing changed in the meantime. Take another look.'**
+  String get reviewChanged;
+
+  /// The edit wasn't waiting any more.
+  ///
+  /// In en, this message translates to:
+  /// **'This edit was already reviewed or taken back.'**
+  String get reviewGone;
+
+  /// The edit can't be approved.
+  ///
+  /// In en, this message translates to:
+  /// **'The sender no longer manages this facility. You can only decline it.'**
+  String get reviewSenderGone;
+
+  /// Who reviewed an edit, and when.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed {date} by {reviewer}'**
+  String reviewReviewedBy(String date, String reviewer);
+
+  /// Dialog: approving an address needs a place on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is the new address?'**
+  String get reviewPinTitle;
+
+  /// Under "Where is the new address?"
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map until the pin sits on the building.'**
+  String get reviewPinHint;
+
+  /// Approves the new address at the chosen place.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve with this pin'**
+  String get reviewPinApprove;
+
+  /// Asked before approved edits are written.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the listing?'**
+  String get reviewConfirmTitle;
+
+  /// Under "Update the listing?", above the old and new values.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitors see this right away. There\'s no undo, so check it once more.'**
+  String get reviewConfirmBody;
+
+  /// Confirms the update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update listing'**
+  String get reviewConfirmYes;
+
+  /// The value visitors see, above the one that replaces it.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {value}'**
+  String reviewValueNow(String value);
+
+  /// The value that replaces the one above.
+  ///
+  /// In en, this message translates to:
+  /// **'New: {value}'**
+  String reviewValueNew(String value);
+
+  /// On a facility's page, before "Request access to edit this page". Ends with a space where the language uses one.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you a facility admin? '**
+  String get accessAskLead;
+
+  /// Link that opens the access request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request access to edit this page'**
+  String get accessAskAction;
+
+  /// On a facility's page, for its manager. Ends with a space where the language uses one.
+  ///
+  /// In en, this message translates to:
+  /// **'You manage this facility. '**
+  String get accessManageLead;
+
+  /// Link to the manager's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit it from your dashboard'**
+  String get accessManageAction;
+
+  /// On a facility's page, while the request waits. Ends with a space where the language uses one.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to edit this page. '**
+  String get accessWaitingLead;
+
+  /// Link to the request on Profile.
+  ///
+  /// In en, this message translates to:
+  /// **'See your request'**
+  String get accessWaitingAction;
+
+  /// Title of the access request form.
+  ///
+  /// In en, this message translates to:
+  /// **'Request access'**
+  String get accessTitle;
+
+  /// At the top of the form.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, Beacon calls {facility} on the number already on its page. Let your team know.'**
+  String accessIntro(String facility);
+
+  /// Form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get accessName;
+
+  /// Form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role there'**
+  String get accessRole;
+
+  /// Form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Work phone or email'**
+  String get accessContact;
+
+  /// Form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else? (optional)'**
+  String get accessNote;
+
+  /// Sends the access request.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get accessSend;
+
+  /// After sending the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Follow it on your Profile.'**
+  String get accessSent;
+
+  /// The person already has a request waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'You already asked for this facility. See your Profile.'**
+  String get accessWaiting;
+
+  /// The person is already a manager.
+  ///
+  /// In en, this message translates to:
+  /// **'You already manage this facility.'**
+  String get accessAlready;
+
+  /// The person has asked too often.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent several requests lately. Please wait before sending another.'**
+  String get accessTooMany;
+
+  /// On Profile, under the facility's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Request number: {number}'**
+  String accessNumber(String number);
+
+  /// Under the request number.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this number to Beacon now, on the call to {facility}.'**
+  String accessNumberHint(String facility);
+
+  /// On Profile, under the facility's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Access not approved'**
+  String get accessDeclined;
+
+  /// Tooltip of the button that withdraws a request.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw: {facility}'**
+  String accessWithdrawFrom(String facility);
+
+  /// The Beacon team's page of people asking to manage a facility, and the row that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Access requests'**
+  String get accessRequests;
+
+  /// The page is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests waiting'**
+  String get accessRequestsNone;
+
+  /// Under "No requests waiting".
+  ///
+  /// In en, this message translates to:
+  /// **'People who ask to manage a facility show up here.'**
+  String get accessRequestsNoneHint;
+
+  /// The page failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the requests'**
+  String get accessRequestsFailed;
+
+  /// Who is asking, as they wrote it.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {role}'**
+  String accessWho(String name, String role);
+
+  /// How the person asked to be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'They gave: {contact}. Use it only to arrange the call.'**
+  String accessTheirContact(String contact);
+
+  /// The account that sent the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Account: {email}, created {date}'**
+  String accessTheirAccount(String email, String date);
+
+  /// How many managers the facility has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody manages this facility yet} =1{1 person already manages it} other{{count} people already manage it}}'**
+  String accessManagersAlready(int count);
+
+  /// What the Beacon Admin does before giving access.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Call this number, and no other.\n2. Ask whether {name} works there and should edit the page.\n3. Have {name} open Beacon, go to Profile, and read you the number that shows.'**
+  String accessCallSteps(String name);
+
+  /// Instead of the listing's number.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no number on the listing. Find one on the facility\'s official website before you call.'**
+  String get accessNoPhone;
+
+  /// A warning under the listing's number.
+  ///
+  /// In en, this message translates to:
+  /// **'This number was changed through Beacon on {date}. Check it on their official website first.'**
+  String accessPhoneEdited(String date);
+
+  /// Form field: needed to give access.
+  ///
+  /// In en, this message translates to:
+  /// **'Number they read to you'**
+  String get accessNumberField;
+
+  /// A form error.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t the number they see'**
+  String get accessWrongNumber;
+
+  /// Approves the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Give access'**
+  String get accessGive;
+
+  /// After approving a request.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can now edit {facility}.'**
+  String accessGiven(String name, String facility);
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this request?'**
+  String get accessDeclineTitle;
+
+  /// The Beacon team's list of managers, and the row that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Facility managers'**
+  String get managersTitle;
+
+  /// The list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No facility managers yet'**
+  String get managersNone;
+
+  /// The list failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the managers'**
+  String get managersFailed;
+
+  /// When someone became a manager.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String managersSince(String date);
+
+  /// Tooltip of the button that ends someone's access.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove access: {name}, {facility}'**
+  String managersRemove(String name, String facility);
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}\'s access?'**
+  String managersRemoveTitle(String name);
+
+  /// Dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'They can\'t edit {facility} any more, and their edits still waiting are dropped.'**
+  String managersRemoveBody(String facility);
+
+  /// Confirms the removal.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove access'**
+  String get managersRemoveYes;
+
+  /// After removing someone's access.
+  ///
+  /// In en, this message translates to:
+  /// **'Access removed.'**
+  String get managersRemoved;
+
+  /// On Profile, about an access request.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Beacon to call {facility}'**
+  String accessPending(String facility);
+
+  /// Under "Waiting for Beacon to call".
+  ///
+  /// In en, this message translates to:
+  /// **'During the call, tap \"Show number\" and read it out.'**
+  String get accessPendingHint;
+
+  /// Fetches the number to read out during the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Show number'**
+  String get accessShowNumber;
+
+  /// After "Show number", before the call.
+  ///
+  /// In en, this message translates to:
+  /// **'No number yet. It shows once Beacon starts the call.'**
+  String get accessNoNumberYet;
+
+  /// The facility has too many requests waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Several people have already asked for this facility. Contact Beacon instead.'**
+  String get accessBusy;
+
+  /// Shows the person asking their number, as the Beacon Admin rings the facility.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the call'**
+  String get accessStartCall;
+
+  /// The number shows for a few minutes only.
+  ///
+  /// In en, this message translates to:
+  /// **'The number ran out. Start the call again for a new one.'**
+  String get accessNumberRanOut;
+
+  /// A warning under the listing's number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other listing has this number} other{{count} other listings have this number}}'**
+  String accessPhoneShared(int count);
+
+  /// A warning on an access request.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 earlier request from this account was declined} other{{count} earlier requests from this account were declined}}'**
+  String accessDeclinedBefore(int count);
+
+  /// The Beacon Admin acted on a request that no longer waits.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already answered or withdrawn.'**
+  String get accessRequestGone;
 }
 
 class _AppLocalizationsDelegate

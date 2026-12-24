@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
+import 'package:beacon_app/features/map/domain/models/facility_closure.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -112,6 +113,10 @@ class RecentFacilitiesService extends ChangeNotifier {
         'categoryDetail': f.categoryDetail,
         'latitude': f.location.latitude,
         'longitude': f.location.longitude,
+        if (f.closure case final FacilityClosure closure) ...{
+          'closure': closure.isPermanent ? 'permanent' : 'temporary',
+          'reopensOn': closure.reopensOn?.toIso8601String(),
+        },
       };
 
   /// Reconstructs the minimal Facility the Home row and feedback dialog need;
@@ -138,6 +143,7 @@ class RecentFacilitiesService extends ChangeNotifier {
       ],
       categoryBroad: json['categoryBroad'] as String?,
       categoryDetail: json['categoryDetail'] as String?,
+      closure: FacilityClosure.fromColumns(json['closure'], json['reopensOn']),
     );
   }
 }

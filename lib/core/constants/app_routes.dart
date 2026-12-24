@@ -31,6 +31,16 @@ abstract final class AppRoutes {
   static const String myRatings = '/profile/ratings';
   static const String myRequests = '/profile/requests';
 
+  /// A facility's page for its managers, and where they edit it.
+  static String managedFacility(String id) =>
+      '/profile/facilities/${Uri.encodeComponent(id)}';
+  static String editFacility(String id) => '${managedFacility(id)}/edit';
+
+  /// For the Beacon team.
+  static const String editReviews = '/profile/reviews';
+  static const String accessRequests = '/profile/access';
+  static const String facilityManagers = '/profile/managers';
+
   /// One facility's page, which anyone can open from a link.
   static String place(String id) => '/place/${Uri.encodeComponent(id)}';
 

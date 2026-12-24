@@ -2,6 +2,7 @@ import 'package:beacon_app/core/theme/theme.dart';
 import 'package:beacon_app/core/widgets/drag_handle.dart';
 import 'package:beacon_app/features/map/constants/filter_constants.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
+import 'package:beacon_app/features/map/presentation/widgets/facility/closure_notice.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/facility_actions.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/favorite_button.dart';
 import 'package:beacon_app/features/map/presentation/widgets/facility/visit_overview.dart';
@@ -325,6 +326,10 @@ class _FacilityCardState extends State<FacilityCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (ClosureNotice.of(widget.facility) case final Widget notice) ...[
+            notice,
+            const SizedBox(height: AppSpacing.lg),
+          ],
           FacilityActions(
             facility: widget.facility,
             onLaunchUrl: widget.onLaunchUrl,

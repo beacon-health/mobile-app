@@ -6,9 +6,19 @@ import 'package:beacon_app/core/widgets/sign_in_prompt_dialog.dart';
 import 'package:beacon_app/features/auth/presentation/pages/location_choice_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
+import 'package:beacon_app/features/manage/domain/listing.dart';
+import 'package:beacon_app/features/manage/domain/listing_part.dart';
+import 'package:beacon_app/features/manage/presentation/pages/access_requests_page.dart';
+import 'package:beacon_app/features/manage/presentation/pages/edit_listing_page.dart';
+import 'package:beacon_app/features/manage/presentation/pages/edit_reviews_page.dart';
+import 'package:beacon_app/features/manage/presentation/pages/facility_managers_page.dart';
+import 'package:beacon_app/features/manage/presentation/pages/managed_facility_page.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/listing_part_dialog.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/review_card.dart';
 import 'package:beacon_app/features/map/constants/facility_categories.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/domain/models/eligibility_model.dart';
+import 'package:beacon_app/features/map/domain/models/facility_closure.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/pages/facility_details_page.dart';
 import 'package:beacon_app/features/map/presentation/pages/place_page.dart';
@@ -25,6 +35,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../helpers/app_shell.dart';
+import '../helpers/fake_listings.dart';
 import '../helpers/pump_app.dart';
 import '../helpers/test_facility.dart';
 
@@ -51,6 +62,7 @@ void main() {
     categoryBroad: FacilityCategories.categoryBroadValues.first,
     categoryDetail: 'Crisis & Mental Health Support',
     lastCheckedAt: DateTime(2026, 10, 3),
+    closure: const FacilityClosure.temporary(),
     website: 'https://example.org',
     phones: const [PhoneContact(number: '3125550100')],
     services: const ['Food pantry', 'Hot meals', 'Housing referrals'],
@@ -165,6 +177,155 @@ void main() {
           await tester.drag(find.byType(ListView), const Offset(0, -2000));
           await tester.pumpAndSettle();
           expect(find.text('A withdrawn correction'), findsOneWidget);
+        });
+
+        testWidgets('managing a facility fits ($language)', (tester) async {
+          await resetAppState(tester);
+          GuestModeService().debugUser = testUser(name: 'Ana Diaz');
+          Future<void> pumpManage(Widget page, FakeListings listings) async {
+            useTextScale(tester, scale);
+            await pumpThemed(
+              tester,
+              // A new page each time, not the last one with other data.
+              KeyedSubtree(key: UniqueKey(), child: page),
+              size: smallPhone,
+              locale: locale,
+              listings: listings,
+            );
+          }
+
+          Future<void> scrollThrough() async {
+            await tester.drag(find.byType(ListView), const Offset(0, -9000));
+            await tester.pumpAndSettle();
+          }
+
+          final edits = [
+            testEdit(ListingField.phone, '312-555-0199'),
+            testEdit(
+              ListingField.hours,
+              'M: 9:00AM-12:00PM & 1:00PM-5:00PM, T: U, W: U, Th: U, F: U, '
+              'Sa: 9:00AM-1:00PM (1st Saturday only), Su: Closed',
+            ),
+            testEdit(
+              ListingField.closure,
+              const {'kind': 'temporary', 'reopens_on': '2027-01-05'},
+              status: EditStatus.declined,
+              note: 'The number we called said you are open as usual.',
+            ),
+          ];
+          // A Beacon Admin who also manages a facility, to see it all.
+          final listings = FakeListings()
+            ..listings['clinic'] = testListing(edits: edits)
+            ..accessNow = const ListingAccess(
+              isBeaconAdmin: true,
+              waitingForReview: 12,
+              waitingForAccess: 3,
+              facilities: [
+                ManagedFacility(
+                  id: 'clinic',
+                  name: 'Near North Health Service',
+                  pending: 2,
+                ),
+              ],
+              requests: [
+                AccessRequest(
+                  id: '1',
+                  facilityId: 'a',
+                  facilityName: 'Lakeview Community Pantry',
+                  number: '482913',
+                ),
+                AccessRequest(
+                  id: '2',
+                  facilityId: 'b',
+                  facilityName: 'Harbor House Shelter',
+                ),
+              ],
+            )
+            ..waiting = [
+              testReview(
+                ListingField.website,
+                'https://a-rather-long-address.example.org/locations/chicago',
+                live: 'https://example.org',
+                isOdd: true,
+              ),
+              testReview(ListingField.medicaid, 'N', live: 'Y', isOwn: true),
+            ]
+            ..reviewed = [
+              testReview(
+                ListingField.phone,
+                '312-555-0199',
+                status: EditStatus.approved,
+              ),
+            ]
+            ..requests = [testAccessRequest()]
+            ..managerList = [
+              FacilityManager(
+                userId: 'u1',
+                facilityId: 'clinic',
+                facilityName: 'Near North Health Service',
+                name: 'Ana Diaz',
+                email: 'a.very.long.address@example.org',
+                addedAt: DateTime(2026, 12, 24),
+              ),
+            ];
+          await pumpManage(const ProfilePage(), listings);
+          await scrollThrough();
+          await pumpManage(
+            const ManagedFacilityPage(facilityId: 'clinic'),
+            listings,
+          );
+          await scrollThrough();
+          await pumpManage(
+            const EditListingPage(facilityId: 'clinic'),
+            listings,
+          );
+          await scrollThrough();
+
+          // Every form, top to bottom.
+          for (final part in ListingPart.values) {
+            await pumpManage(
+              Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () => showListingPartDialog(
+                      context,
+                      listing: listings.listings['clinic']!,
+                      part: part,
+                      closed: true,
+                    ),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+              listings,
+            );
+            await tester.tap(find.text('open'));
+            await tester.pumpAndSettle();
+            await tester.drag(
+              find.descendant(
+                of: find.byType(AlertDialog),
+                matching: find.byType(SingleChildScrollView),
+              ),
+              const Offset(0, -9000),
+            );
+            await tester.pumpAndSettle();
+            tester.state<NavigatorState>(find.byType(Navigator)).pop();
+            await tester.pumpAndSettle();
+          }
+
+          for (final page in const [
+            ProfilePage(),
+            EditReviewsPage(),
+            AccessRequestsPage(),
+            FacilityManagersPage(),
+          ]) {
+            await pumpManage(page, listings);
+            await scrollThrough();
+          }
+          await pumpManage(
+            Scaffold(body: ConfirmUpdateDialog(items: listings.waiting)),
+            listings,
+          );
         });
 
         testWidgets('the sign-in prompt fits ($language)', (tester) async {

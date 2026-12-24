@@ -8,6 +8,11 @@ import 'package:beacon_app/features/auth/presentation/pages/location_choice_page
 import 'package:beacon_app/features/auth/presentation/pages/login_page.dart';
 import 'package:beacon_app/features/auth/presentation/pages/zip_entry_page.dart';
 import 'package:beacon_app/features/home/presentation/widgets/main_nav_bar.dart';
+import 'package:beacon_app/features/manage/presentation/pages/access_requests_page.dart';
+import 'package:beacon_app/features/manage/presentation/pages/edit_listing_page.dart';
+import 'package:beacon_app/features/manage/presentation/pages/edit_reviews_page.dart';
+import 'package:beacon_app/features/manage/presentation/pages/facility_managers_page.dart';
+import 'package:beacon_app/features/manage/presentation/pages/managed_facility_page.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/presentation/pages/place_page.dart';
 import 'package:beacon_app/features/settings/presentation/pages/my_ratings_page.dart';
@@ -81,6 +86,31 @@ GoRouter createAppRouter({
         routes: [
           GoRoute(path: 'ratings', builder: (_, __) => const MyRatingsPage()),
           GoRoute(path: 'requests', builder: (_, __) => const MyRequestsPage()),
+          GoRoute(
+            path: 'facilities/:id',
+            builder: (_, state) => ManagedFacilityPage(
+              key: state.pageKey,
+              facilityId: state.pathParameters['id']!,
+            ),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) => EditListingPage(
+                  key: state.pageKey,
+                  facilityId: state.pathParameters['id']!,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(path: 'reviews', builder: (_, __) => const EditReviewsPage()),
+          GoRoute(
+            path: 'access',
+            builder: (_, __) => const AccessRequestsPage(),
+          ),
+          GoRoute(
+            path: 'managers',
+            builder: (_, __) => const FacilityManagersPage(),
+          ),
         ],
       ),
       _tab(AppRoutes.settings, NavTab.settings),
@@ -135,9 +165,8 @@ String? redirectFor(
   // The tabs have nothing to show until Beacon knows where to look.
   if (isTab && !isOnboarded) return AppRoutes.welcome;
 
-  // These belong to an account.
-  if (isGuest &&
-      (path == AppRoutes.myRatings || path == AppRoutes.myRequests)) {
+  // Everything beneath Profile belongs to an account.
+  if (isGuest && path.startsWith('${AppRoutes.profile}/')) {
     return AppRoutes.profile;
   }
   return null;

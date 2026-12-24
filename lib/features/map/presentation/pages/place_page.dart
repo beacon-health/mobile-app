@@ -5,6 +5,7 @@ import 'package:beacon_app/core/services/error_reporter.dart';
 import 'package:beacon_app/core/services/recent_facilities_service.dart';
 import 'package:beacon_app/core/services/zip_code_service.dart';
 import 'package:beacon_app/core/widgets/empty_state.dart';
+import 'package:beacon_app/features/manage/presentation/providers/listing_access_provider.dart';
 import 'package:beacon_app/features/map/data/facility_repository.dart';
 import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
@@ -84,6 +85,34 @@ class _PlacePageState extends State<PlacePage> {
             : AppRoutes.start,
       );
 
+  /// "Are you a facility admin?", or for one, the way to their dashboard.
+  ({String lead, String action, VoidCallback onTap})? _buildManageLink(
+    Facility facility,
+  ) {
+    final provider = context.watch<ListingAccessProvider>();
+    if (!provider.isAvailable) return null;
+    final l10n = AppLocalizations.of(context)!;
+    if (provider.access.manages(facility.id)) {
+      return (
+        lead: l10n.accessManageLead,
+        action: l10n.accessManageAction,
+        onTap: () => context.go(AppRoutes.managedFacility(facility.id)),
+      );
+    }
+    if (provider.access.waitingFor(facility.id) != null) {
+      return (
+        lead: l10n.accessWaitingLead,
+        action: l10n.accessWaitingAction,
+        onTap: () => context.go(AppRoutes.profile),
+      );
+    }
+    return (
+      lead: l10n.accessAskLead,
+      action: l10n.accessAskAction,
+      onTap: () => FacilityActionsService.askToManage(context, facility),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final facility = _facility;
@@ -98,6 +127,7 @@ class _PlacePageState extends State<PlacePage> {
         onRate: () => FacilityActionsService.rate(context, facility),
         onSubmitCorrection: () =>
             FacilityActionsService.correct(context, facility),
+        manageLink: _buildManageLink(facility),
       );
     }
 

@@ -1171,4 +1171,707 @@ class AppLocalizationsEs extends AppLocalizations {
   String statusOpensDay(String day, String time) {
     return 'Abre $day: $time';
   }
+
+  @override
+  String get statusTemporarilyClosed => 'Cerrado temporalmente';
+
+  @override
+  String statusTemporarilyClosedUntil(String date) {
+    return 'Cerrado temporalmente, reabre el $date';
+  }
+
+  @override
+  String get statusPermanentlyClosed => 'Cerrado permanentemente';
+
+  @override
+  String get closureTemporaryHint => 'Confirma con ellos antes de ir.';
+
+  @override
+  String get closurePermanentHint =>
+      'Este centro cerró para siempre. Busca otro lugar en el mapa.';
+
+  @override
+  String get manageFacilities => 'Tus centros';
+
+  @override
+  String get manageTeam => 'Equipo de Beacon';
+
+  @override
+  String get manageAccessFailed =>
+      'No se pudo comprobar qué centros administras';
+
+  @override
+  String manageWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en espera de revisión',
+      one: '1 en espera de revisión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get manageNotYours => 'No administras este centro';
+
+  @override
+  String get manageNotYoursHint =>
+      'Si trabajas ahí y deberías poder editarlo, comunícate con Beacon.';
+
+  @override
+  String get manageLoadFailed => 'No se pudo cargar este centro';
+
+  @override
+  String managePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas administran esta ficha',
+      one: 'Solo tú administras esta ficha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get managePublicPage => 'Ver página pública';
+
+  @override
+  String get manageEditListing => 'Editar ficha';
+
+  @override
+  String get manageEditIntro =>
+      'Esto es lo que ven los visitantes. Beacon revisa cada cambio antes de mostrarlo.';
+
+  @override
+  String get manageToCheck => 'Por comprobar';
+
+  @override
+  String get manageStillRight => '¿Sigue siendo correcto todo en tu ficha?';
+
+  @override
+  String get manageStillRightYes => 'Sí, todo correcto';
+
+  @override
+  String get manageConfirmed => '¡Gracias! Tu ficha está confirmada.';
+
+  @override
+  String manageLastConfirmed(String date) {
+    return 'Última confirmación: $date';
+  }
+
+  @override
+  String get manageNothingToCheck => 'Nada por comprobar por ahora.';
+
+  @override
+  String get manageEdit => 'Editar';
+
+  @override
+  String manageEditPart(String part) {
+    return 'Editar: $part';
+  }
+
+  @override
+  String get manageAnswer => 'Responder';
+
+  @override
+  String get manageAdd => 'Añadir';
+
+  @override
+  String manageAddTo(String part) {
+    return 'Añadir: $part';
+  }
+
+  @override
+  String get manageWaiting => 'En espera de revisión de Beacon';
+
+  @override
+  String manageWaitingValue(String value) {
+    return 'En espera de revisión: $value';
+  }
+
+  @override
+  String manageSentOn(String date) {
+    return 'Enviado el $date';
+  }
+
+  @override
+  String get manageTakeBack => 'Retirar';
+
+  @override
+  String manageTakeBackEdit(String part) {
+    return 'Retirar: $part';
+  }
+
+  @override
+  String get manageTakenBack => 'Cambio retirado.';
+
+  @override
+  String get manageTakeBackLate => 'Beacon ya revisó este cambio.';
+
+  @override
+  String get manageDecided => 'Revisados recientemente';
+
+  @override
+  String manageBeaconNote(String note) {
+    return 'Beacon: $note';
+  }
+
+  @override
+  String get editStatusPending => 'Pendiente';
+
+  @override
+  String get editStatusApproved => 'Aprobado';
+
+  @override
+  String get editStatusDeclined => 'Rechazado';
+
+  @override
+  String get manageClosureHint =>
+      'Los visitantes lo verán en tu ficha cuando Beacon lo apruebe.';
+
+  @override
+  String get manageClosureNone => 'Abierto como siempre';
+
+  @override
+  String get manageReopens => 'Fecha de reapertura';
+
+  @override
+  String get manageReopensHint =>
+      'Tu ficha vuelve a la normalidad ese día. Déjala en blanco si aún no la sabes.';
+
+  @override
+  String get manageReopensClear => 'Borrar la fecha de reapertura';
+
+  @override
+  String get managePermanentHint => 'Beacon quitará la ficha del mapa.';
+
+  @override
+  String get managePartStatus => 'Abierto o cerrado';
+
+  @override
+  String get managePartContact => 'Teléfono y sitio web';
+
+  @override
+  String get managePartAccess => 'Idioma y accesibilidad';
+
+  @override
+  String get manageAges => 'Edades atendidas';
+
+  @override
+  String get manageAskWalkIn => '¿Se puede llegar sin cita?';
+
+  @override
+  String get manageAskAppointment => '¿Se necesita cita?';
+
+  @override
+  String get manageAskReferral => '¿Se necesita referencia médica?';
+
+  @override
+  String get manageAskProofOfAddress =>
+      '¿Se necesita comprobante de domicilio?';
+
+  @override
+  String get manageAskProofOfIncome => '¿Se necesita comprobante de ingresos?';
+
+  @override
+  String get manageAskInsurance => '¿Se necesita seguro médico?';
+
+  @override
+  String get manageAskFree => '¿Ofrecen servicios gratuitos?';
+
+  @override
+  String get manageAskSlidingScale => '¿El precio depende de los ingresos?';
+
+  @override
+  String get manageAskMedicaid => '¿Aceptan Medicaid?';
+
+  @override
+  String get manageAskLanguages => '¿Atienden en otros idiomas?';
+
+  @override
+  String get manageAskTelehealth => '¿Ofrecen telesalud?';
+
+  @override
+  String get manageAskWheelchair =>
+      '¿El edificio es accesible en silla de ruedas?';
+
+  @override
+  String get answerYes => 'Sí';
+
+  @override
+  String get answerNo => 'No';
+
+  @override
+  String get answerByAppointment => 'No, con cita';
+
+  @override
+  String get answerNotSure => 'No sé';
+
+  @override
+  String get manageNotListed => 'Sin datos';
+
+  @override
+  String get manageStreet => 'Calle y número';
+
+  @override
+  String get manageCity => 'Ciudad';
+
+  @override
+  String get manageState => 'Estado';
+
+  @override
+  String get manageZip => 'Código postal';
+
+  @override
+  String get manageAddressHint =>
+      '¿Se mudan a otro estado? Comunícate con Beacon.';
+
+  @override
+  String get manageRequired => 'Completa este campo';
+
+  @override
+  String get managePhoneInvalid =>
+      'Escribe un teléfono de 10 dígitos, como 312-555-0100';
+
+  @override
+  String get manageWebsiteInvalid =>
+      'Escribe una dirección web, como example.org';
+
+  @override
+  String get manageZipInvalid => 'Escribe un código postal de 5 dígitos';
+
+  @override
+  String manageHoursOpens(String day) {
+    return '$day, abre';
+  }
+
+  @override
+  String manageHoursCloses(String day) {
+    return '$day, cierra';
+  }
+
+  @override
+  String get manageHoursAdd => 'Añadir más horas';
+
+  @override
+  String manageHoursAddOn(String day) {
+    return '$day: añadir más horas';
+  }
+
+  @override
+  String manageHoursRemove(String day, String hours) {
+    return '$day: quitar $hours';
+  }
+
+  @override
+  String get manageHoursNote => 'Nota, como \"solo el 1.º y el 3.º\"';
+
+  @override
+  String get manageHoursCopy => 'Usar el horario del lunes hasta el viernes';
+
+  @override
+  String manageHoursOfDay(String day) {
+    return 'Horario del $day';
+  }
+
+  @override
+  String get manageSend => 'Enviar a revisión';
+
+  @override
+  String get manageSent =>
+      'Enviado a Beacon. Los visitantes lo verán cuando se apruebe.';
+
+  @override
+  String get manageUnchanged =>
+      'No hay nada nuevo que revisar. Tu ficha queda como está.';
+
+  @override
+  String get manageFailed =>
+      'No funcionó. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get reviewTitle => 'Cambios por revisar';
+
+  @override
+  String reviewOldestFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en espera, primero los más antiguos',
+      one: '1 en espera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewWaiting => 'En espera';
+
+  @override
+  String get reviewDone => 'Revisados';
+
+  @override
+  String get reviewNone => 'Nada por revisar';
+
+  @override
+  String get reviewNoneHint =>
+      'Aquí aparecen los cambios nuevos de los administradores de centros.';
+
+  @override
+  String get reviewNoneDone => 'Aún no hay cambios revisados';
+
+  @override
+  String get reviewLoadFailed => 'No se pudieron cargar los cambios';
+
+  @override
+  String get reviewNotTeam => 'Esta página es para el equipo de Beacon';
+
+  @override
+  String get reviewNotTeamHint => 'Tu cuenta no tiene acceso.';
+
+  @override
+  String reviewSentBy(String date, String sender) {
+    return 'Enviado el $date por $sender';
+  }
+
+  @override
+  String get reviewSenderUnknown => 'un administrador';
+
+  @override
+  String get reviewNow => 'En la ficha ahora';
+
+  @override
+  String get reviewBefore => 'Antes';
+
+  @override
+  String get reviewTheirs => 'Su cambio';
+
+  @override
+  String get reviewUnusual =>
+      'Tiene acentos o caracteres poco comunes. Léelo con atención.';
+
+  @override
+  String get reviewContact => 'Tiene un teléfono o un enlace en el texto.';
+
+  @override
+  String get reviewOwn =>
+      'Tú enviaste este cambio, así que debe revisarlo otra persona del equipo.';
+
+  @override
+  String reviewApprove(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aprobar $count',
+      one: 'Aprobar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewDecline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rechazar $count',
+      one: 'Rechazar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewDeclineTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Rechazar $count cambios?',
+      one: '¿Rechazar este cambio?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewDeclineNote => '¿Por qué? La persona lo verá.';
+
+  @override
+  String get reviewApproved => 'Aprobado. Los visitantes ya lo ven.';
+
+  @override
+  String get reviewDeclined => 'Rechazado.';
+
+  @override
+  String get reviewChanged =>
+      'La ficha cambió mientras tanto. Vuelve a revisarla.';
+
+  @override
+  String get reviewGone => 'Este cambio ya se revisó o se retiró.';
+
+  @override
+  String get reviewSenderGone =>
+      'Quien lo envió ya no administra este centro. Solo puedes rechazarlo.';
+
+  @override
+  String reviewReviewedBy(String date, String reviewer) {
+    return 'Revisado el $date por $reviewer';
+  }
+
+  @override
+  String get reviewPinTitle => '¿Dónde queda la nueva dirección?';
+
+  @override
+  String get reviewPinHint =>
+      'Mueve el mapa hasta que el marcador quede sobre el edificio.';
+
+  @override
+  String get reviewPinApprove => 'Aprobar con este marcador';
+
+  @override
+  String get reviewConfirmTitle => '¿Actualizar la ficha?';
+
+  @override
+  String get reviewConfirmBody =>
+      'Los visitantes lo verán de inmediato. No se puede deshacer, así que revísalo una vez más.';
+
+  @override
+  String get reviewConfirmYes => 'Actualizar ficha';
+
+  @override
+  String reviewValueNow(String value) {
+    return 'Ahora: $value';
+  }
+
+  @override
+  String reviewValueNew(String value) {
+    return 'Nuevo: $value';
+  }
+
+  @override
+  String get accessAskLead => '¿Administras este centro? ';
+
+  @override
+  String get accessAskAction => 'Solicita acceso para editar esta página';
+
+  @override
+  String get accessManageLead => 'Administras este centro. ';
+
+  @override
+  String get accessManageAction => 'Edítalo desde tu panel';
+
+  @override
+  String get accessWaitingLead => 'Solicitaste editar esta página. ';
+
+  @override
+  String get accessWaitingAction => 'Ver tu solicitud';
+
+  @override
+  String get accessTitle => 'Solicitar acceso';
+
+  @override
+  String accessIntro(String facility) {
+    return 'Para confirmarlo, Beacon llamará a $facility al número que ya aparece en su página. Avisa a tu equipo.';
+  }
+
+  @override
+  String get accessName => 'Tu nombre';
+
+  @override
+  String get accessRole => 'Tu puesto ahí';
+
+  @override
+  String get accessContact => 'Teléfono o correo del trabajo';
+
+  @override
+  String get accessNote => '¿Algo más? (opcional)';
+
+  @override
+  String get accessSend => 'Enviar solicitud';
+
+  @override
+  String get accessSent => 'Solicitud enviada. Síguela en tu perfil.';
+
+  @override
+  String get accessWaiting =>
+      'Ya enviaste una solicitud para este centro. Míralo en tu perfil.';
+
+  @override
+  String get accessAlready => 'Ya administras este centro.';
+
+  @override
+  String get accessTooMany =>
+      'Has enviado varias solicitudes hace poco. Espera antes de enviar otra.';
+
+  @override
+  String accessNumber(String number) {
+    return 'Número de solicitud: $number';
+  }
+
+  @override
+  String accessNumberHint(String facility) {
+    return 'Lee este número a Beacon ahora, en la llamada a $facility.';
+  }
+
+  @override
+  String get accessDeclined => 'Acceso no aprobado';
+
+  @override
+  String accessWithdrawFrom(String facility) {
+    return 'Retirar: $facility';
+  }
+
+  @override
+  String get accessRequests => 'Solicitudes de acceso';
+
+  @override
+  String get accessRequestsNone => 'No hay solicitudes en espera';
+
+  @override
+  String get accessRequestsNoneHint =>
+      'Aquí aparecen las personas que piden administrar un centro.';
+
+  @override
+  String get accessRequestsFailed => 'No se pudieron cargar las solicitudes';
+
+  @override
+  String accessWho(String name, String role) {
+    return '$name, $role';
+  }
+
+  @override
+  String accessTheirContact(String contact) {
+    return 'Dieron: $contact. Úsalo solo para acordar la llamada.';
+  }
+
+  @override
+  String accessTheirAccount(String email, String date) {
+    return 'Cuenta: $email, creada el $date';
+  }
+
+  @override
+  String accessManagersAlready(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas ya lo administran',
+      one: '1 persona ya lo administra',
+      zero: 'Nadie administra este centro todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accessCallSteps(String name) {
+    return '1. Llama a este número y a ningún otro.\n2. Pregunta si $name trabaja ahí y debe editar la página.\n3. Pide a $name que abra Beacon, vaya a Perfil y te lea el número que aparece.';
+  }
+
+  @override
+  String get accessNoPhone =>
+      'La ficha no tiene teléfono. Busca uno en el sitio web oficial del centro antes de llamar.';
+
+  @override
+  String accessPhoneEdited(String date) {
+    return 'Este número se cambió en Beacon el $date. Compruébalo primero en su sitio web oficial.';
+  }
+
+  @override
+  String get accessNumberField => 'Número que te leyeron';
+
+  @override
+  String get accessWrongNumber => 'Ese no es el número que ven';
+
+  @override
+  String get accessGive => 'Dar acceso';
+
+  @override
+  String accessGiven(String name, String facility) {
+    return '$name ya puede editar $facility.';
+  }
+
+  @override
+  String get accessDeclineTitle => '¿Rechazar esta solicitud?';
+
+  @override
+  String get managersTitle => 'Administradores de centros';
+
+  @override
+  String get managersNone => 'Aún no hay administradores';
+
+  @override
+  String get managersFailed => 'No se pudieron cargar los administradores';
+
+  @override
+  String managersSince(String date) {
+    return 'Desde el $date';
+  }
+
+  @override
+  String managersRemove(String name, String facility) {
+    return 'Quitar acceso: $name, $facility';
+  }
+
+  @override
+  String managersRemoveTitle(String name) {
+    return '¿Quitar el acceso de $name?';
+  }
+
+  @override
+  String managersRemoveBody(String facility) {
+    return 'Ya no podrá editar $facility, y se descartarán sus cambios en espera.';
+  }
+
+  @override
+  String get managersRemoveYes => 'Quitar acceso';
+
+  @override
+  String get managersRemoved => 'Acceso retirado.';
+
+  @override
+  String accessPending(String facility) {
+    return 'En espera de que Beacon llame a $facility';
+  }
+
+  @override
+  String get accessPendingHint =>
+      'Durante la llamada, toca \"Mostrar número\" y léelo.';
+
+  @override
+  String get accessShowNumber => 'Mostrar número';
+
+  @override
+  String get accessNoNumberYet =>
+      'Aún no hay número. Aparece cuando Beacon inicia la llamada.';
+
+  @override
+  String get accessBusy =>
+      'Varias personas ya solicitaron este centro. Comunícate con Beacon.';
+
+  @override
+  String get accessStartCall => 'Iniciar la llamada';
+
+  @override
+  String get accessNumberRanOut =>
+      'El número venció. Inicia la llamada de nuevo para obtener otro.';
+
+  @override
+  String accessPhoneShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Otras $count fichas tienen este número',
+      one: 'Otra ficha tiene este número',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accessDeclinedBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se rechazaron $count solicitudes anteriores de esta cuenta',
+      one: 'Se rechazó 1 solicitud anterior de esta cuenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accessRequestGone => 'Esta solicitud ya se respondió o se retiró.';
 }
