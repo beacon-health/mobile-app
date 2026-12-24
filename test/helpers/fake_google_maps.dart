@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:beacon_app/features/map/constants/map_constants.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
@@ -76,10 +77,14 @@ class FakeGoogleMaps extends GoogleMapsFlutterPlatform {
   final StreamController<MapEvent<Object?>> _events =
       StreamController<MapEvent<Object?>>.broadcast();
 
-  /// The map whose widget asked for [zoom] as its starting zoom. The app's
-  /// two maps differ there, which is the simplest way to tell them apart.
-  FakeMap mapStartingAtZoom(double zoom) =>
-      maps.values.firstWhere((map) => map.initialCamera.zoom == zoom);
+  /// The preview on Home, told apart by the zoom only it starts at.
+  FakeMap get homeMap => maps.values.firstWhere(_isHomeMap);
+
+  /// The Map tab's own map.
+  FakeMap get tabMap => maps.values.firstWhere((map) => !_isHomeMap(map));
+
+  static bool _isHomeMap(FakeMap map) =>
+      map.initialCamera.zoom == MapConstants.homeCutoutZoom;
 
   // --- What a test does to the map -----------------------------------------
 

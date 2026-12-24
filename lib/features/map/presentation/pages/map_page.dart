@@ -90,13 +90,18 @@ class MapPageState extends State<MapPage>
         AutomaticKeepAliveClientMixin,
         TickerProviderStateMixin,
         WidgetsBindingObserver {
-  static const CameraPosition _initialCamera = CameraPosition(
-    target: LatLng(
-      MapConstants.defaultLatitude,
-      MapConstants.defaultLongitude,
-    ),
-    zoom: MapConstants.defaultZoom,
-  );
+  /// Where the map opens: on the saved area, or wide over the default one.
+  ///
+  /// It starts there rather than flying there. On iOS a flight asked for while
+  /// the map is still being set up can be dropped or end somewhere else.
+  CameraPosition get _startingCamera {
+    final isDefault = _currentLatitude == MapConstants.defaultLatitude &&
+        _currentLongitude == MapConstants.defaultLongitude;
+    return CameraPosition(
+      target: LatLng(_currentLatitude, _currentLongitude),
+      zoom: isDefault ? MapConstants.defaultZoom : MapConstants.detailZoom,
+    );
+  }
 
   /// Slack allowed when asking "is the camera still where the focus put it?"
   static const double _focusTolerancePx = 24;
@@ -197,7 +202,7 @@ class MapPageState extends State<MapPage>
   bool _isSearchingArea = false;
 
   /// The camera as the map last reported it.
-  CameraPosition _camera = _initialCamera;
+  late CameraPosition _camera = _startingCamera;
 
   /// Set while a facility holds the camera's attention (card open, or a list
   /// row expanded): where the camera was beforehand, and where the focus put
@@ -482,8 +487,12 @@ class MapPageState extends State<MapPage>
       }
 
       if (mounted) {
-        final currentZoom = await controller.getZoomLevel();
-        await controller.moveCamera(CameraUpdate.zoomTo(currentZoom));
+        // The saved area can change between the first build and now.
+        await controller.moveCamera(
+          CameraUpdate.newCameraPosition(_startingCamera),
+        );
+        // The map may never have moved, and then never reports coming to rest.
+        unawaited(_syncListToViewport(mustContain: _startingCamera.target));
         _updateMarkers();
 
         if (_pendingFacility != null) {
@@ -493,30 +502,6 @@ class MapPageState extends State<MapPage>
             pending.location,
             minZoom: MapConstants.markerZoom,
             sheetHeight: _singleCardSheetHeight(),
-          );
-        } else if (_currentLatitude != MapConstants.defaultLatitude ||
-            _currentLongitude != MapConstants.defaultLongitude) {
-          unawaited(
-            _moveCamera(
-              controller,
-              CameraUpdate.newLatLngZoom(
-                LatLng(_currentLatitude, _currentLongitude),
-                MapConstants.detailZoom,
-              ),
-            ),
-          );
-        } else if (_facilities.loaded.isNotEmpty) {
-          unawaited(
-            _moveCamera(
-              controller,
-              CameraUpdate.newLatLngZoom(
-                LatLng(
-                  _facilities.loaded.first.location.latitude,
-                  _facilities.loaded.first.location.longitude,
-                ),
-                MapConstants.defaultZoom,
-              ),
-            ),
           );
         }
       }
@@ -1660,7 +1645,7 @@ class MapPageState extends State<MapPage>
           child: GoogleMap(
             onMapCreated: _onMapCreated,
             style: _mapStyle,
-            initialCameraPosition: _initialCamera,
+            initialCameraPosition: _startingCamera,
             markers: _markers,
             onCameraMove: (CameraPosition position) {
               _camera = position;
