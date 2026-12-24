@@ -92,9 +92,14 @@ class _ManageLoaderState<T> extends State<ManageLoader<T>> {
     }
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: widget.builder(context, _data as T, _load),
+      // Clear of an iPhone Duo's strip, at the side of the closed phone.
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: widget.builder(context, _data as T, _load),
+        ),
       ),
     );
   }

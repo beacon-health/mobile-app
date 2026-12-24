@@ -7,6 +7,8 @@ import 'package:beacon_app/features/manage/presentation/pages/edit_listing_page.
 import 'package:beacon_app/features/manage/presentation/pages/edit_reviews_page.dart';
 import 'package:beacon_app/features/manage/presentation/pages/facility_managers_page.dart';
 import 'package:beacon_app/features/manage/presentation/pages/managed_facility_page.dart';
+import 'package:beacon_app/features/manage/presentation/widgets/edit_status_chip.dart';
+import 'package:duo_kit/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -533,6 +535,31 @@ void main() {
       expect(find.textContaining('by sam@example.org'), findsOneWidget);
       expect(find.textContaining('Undo'), findsNothing);
     });
+  });
+
+  testWidgets("cards stay clear of a closed iPhone Duo's camera and clock",
+      (tester) async {
+    listings
+      ..accessNow = const ListingAccess(isBeaconAdmin: true)
+      ..reviewed = [
+        testReview(
+          ListingField.phone,
+          '312-555-0199',
+          status: EditStatus.approved,
+        ),
+      ];
+    final closed = FoldTestPose.duoCoverWithOcclusions.data;
+    final insets = FakeViewPadding(right: closed.padding.right);
+    await open(tester, AppRoutes.editReviews, size: closed.size);
+    tester.view
+      ..padding = insets
+      ..viewPadding = insets
+      ..displayFeatures = closed.displayFeatures;
+    await settle(tester);
+    await tap(tester, find.text('Reviewed'));
+
+    final chip = tester.getRect(find.byType(EditStatusChip));
+    expect(chip.right, lessThan(closed.size.width - closed.padding.right));
   });
 
   group('access requests', () {
