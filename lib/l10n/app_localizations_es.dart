@@ -427,6 +427,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo completar el inicio de sesión con Apple. Comprueba que este iPhone tenga una cuenta de Apple en Ajustes y vuelve a intentarlo.';
 
   @override
+  String get authGoogleUnavailable =>
+      'Este iPhone no pudo abrir la página de inicio de sesión de Google. Es posible que Safari esté restringido en Ajustes. También puedes continuar como invitado.';
+
+  @override
   String get locationChoiceTitle => '¿Cómo quieres encontrar recursos?';
 
   @override

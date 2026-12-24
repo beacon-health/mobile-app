@@ -86,6 +86,18 @@ void main() {
       expect(report, isFalse);
     });
 
+    test('an iPhone that cannot open the page is told, not reported', () {
+      // BEACON-N: the words reached the person raw and in English.
+      final (:result, :report) = interpret(
+        GoogleSignInExceptionCode.unknownError,
+        description: 'Unable to open Safari.',
+        platform: TargetPlatform.iOS,
+      );
+      expect(result.outcome, SignInOutcome.googleUnavailable);
+      expect(result.errorMessage, isNull);
+      expect(report, isFalse);
+    });
+
     test('anything else is a reported failure', () {
       final (:result, :report) = interpret(
         GoogleSignInExceptionCode.providerConfigurationError,

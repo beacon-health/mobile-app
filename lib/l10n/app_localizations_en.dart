@@ -421,6 +421,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in with Apple couldn\'t finish. Check that this iPhone is signed in to an Apple Account in Settings, then try again.';
 
   @override
+  String get authGoogleUnavailable =>
+      'This iPhone couldn\'t open Google\'s sign-in page. Safari may be restricted in Settings. You can continue as a guest instead.';
+
+  @override
   String get locationChoiceTitle => 'How would you like to find resources?';
 
   @override

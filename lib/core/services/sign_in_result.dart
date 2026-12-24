@@ -17,6 +17,11 @@ enum SignInOutcome {
   /// signed in. Still reported: a missing entitlement looks the same.
   appleUnavailable,
 
+  /// The iPhone wouldn't open Google's sign-in page, usually because Safari
+  /// is restricted on it (Screen Time, or a managed device). Nothing is wrong
+  /// with the app.
+  googleUnavailable,
+
   /// The provider returned an error other than cancellation, or Supabase
   /// rejected the identity token (network/secret/config issues).
   failed,

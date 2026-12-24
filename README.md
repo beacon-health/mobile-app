@@ -242,7 +242,8 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 **Error handling convention:** never `print` or `debugPrint`. Every catch site
 calls `ErrorReporter.instance.report(e, stack, context: 'WhereItHappened')`.
 Report bugs, not user choices: expected outcomes such as a declined location
-prompt, a phone with no Google account, or an offline session refresh return
+prompt, a phone with no Google account, an iPhone that won't open Google's
+sign-in page, or an offline session refresh return
 a status (or are dropped) instead of reaching Sentry. The deliberate exception
 is `GoogleSignInService`, which on Android reports a Credential Manager
 `canceled` because configuration failures arrive with that same code; only
@@ -571,8 +572,10 @@ Required GitHub secrets:
 ## Monitoring
 
 Crashes and errors go to **Sentry**. Only release builds report; debug builds
-log through `developer.log`. A commit message containing `Fixes BEACON-<n>` resolves that
-issue when the commit reaches `main`.
+log through `developer.log`. Sentry starts before every other service in
+`main.dart`, so a failure while the app is starting is reported too. A commit
+message containing `Fixes BEACON-<n>` resolves that issue when the commit
+reaches `main`.
 
 ---
 

@@ -116,6 +116,7 @@ class _NativeSignInButtonsState extends State<NativeSignInButtons> {
     final msg = switch (result.outcome) {
           SignInOutcome.noGoogleAccount => l10n?.authNoGoogleAccount,
           SignInOutcome.appleUnavailable => l10n?.authAppleUnavailable,
+          SignInOutcome.googleUnavailable => l10n?.authGoogleUnavailable,
           _ => result.errorMessage,
         } ??
         l10n?.authSignInError ??
