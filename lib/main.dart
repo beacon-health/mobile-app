@@ -21,6 +21,29 @@ const _sentryDsn = String.fromEnvironment('SENTRY_DSN');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Sentry starts first, so a failure in any service below is reported too.
+  // Debug skips it so hot-reload exceptions don't burn the free-tier quota;
+  // ErrorReporter no-ops its release path when disabled.
+  final shouldEnableSentry = !kDebugMode && _sentryDsn.isNotEmpty;
+  if (shouldEnableSentry) {
+    await SentryFlutter.init(
+      (options) {
+        options.dsn = _sentryDsn;
+        options.tracesSampleRate = 0.1;
+        options.attachStacktrace = true;
+        // Never let user emails/IPs into crash payloads.
+        options.sendDefaultPii = false;
+      },
+      appRunner: _startApp,
+    );
+    return;
+  }
+
+  await _startApp();
+}
+
+/// Sets up every service the first screen reads, then shows the app.
+Future<void> _startApp() async {
   await LocaleProvider().init();
   await ThemeModeProvider().init();
   await AccessibilitySettings().init();
@@ -48,23 +71,6 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-
-  // Debug skips Sentry so hot-reload exceptions don't burn the free-tier
-  // quota; ErrorReporter no-ops its release path when disabled.
-  final shouldEnableSentry = !kDebugMode && _sentryDsn.isNotEmpty;
-  if (shouldEnableSentry) {
-    await SentryFlutter.init(
-      (options) {
-        options.dsn = _sentryDsn;
-        options.tracesSampleRate = 0.1;
-        options.attachStacktrace = true;
-        // Never let user emails/IPs into crash payloads.
-        options.sendDefaultPii = false;
-      },
-      appRunner: () => runApp(const BeaconApp()),
-    );
-    return;
-  }
 
   runApp(const BeaconApp());
 }

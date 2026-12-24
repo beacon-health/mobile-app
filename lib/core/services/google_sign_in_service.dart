@@ -114,7 +114,8 @@ class GoogleSignInService {
   ///     Play Services attaches detail when something is actually wrong.
   ///
   /// A phone with no Google account on it is not a bug either: the person is
-  /// told to add one ([SignInOutcome.noGoogleAccount]).
+  /// told to add one ([SignInOutcome.noGoogleAccount]). Neither is an iPhone
+  /// that won't open Google's page ([SignInOutcome.googleUnavailable]).
   static ({SignInResult result, bool report}) interpret(
     GoogleSignInException e,
     TargetPlatform platform,
@@ -144,6 +145,12 @@ class GoogleSignInService {
         report: false,
       );
     }
+    if (isBrowserBlocked(e)) {
+      return (
+        result: const SignInResult(SignInOutcome.googleUnavailable),
+        report: false,
+      );
+    }
     return (
       result: SignInResult(
         SignInOutcome.failed,
@@ -168,6 +175,12 @@ class GoogleSignInService {
   static bool isNoAccount(GoogleSignInException e) =>
       e.code == GoogleSignInExceptionCode.unknownError &&
       (e.description?.startsWith('No credential available') ?? false);
+
+  /// AppAuth's error on iOS when the system refuses to open the web page
+  /// Google signs in on. It arrives with no code of its own, only these words.
+  static bool isBrowserBlocked(GoogleSignInException e) =>
+      e.code == GoogleSignInExceptionCode.unknownError &&
+      (e.description?.startsWith('Unable to open Safari') ?? false);
 
   /// Whether a `canceled` result on [platform] may be a failure in disguise.
   /// Android's Credential Manager gives configuration problems the same code

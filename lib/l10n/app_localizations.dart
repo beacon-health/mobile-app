@@ -928,6 +928,12 @@ abstract class AppLocalizations {
   /// **'Sign in with Apple couldn\'t finish. Check that this iPhone is signed in to an Apple Account in Settings, then try again.'**
   String get authAppleUnavailable;
 
+  /// Shown when iOS refuses to open the web page Google signs in on, usually because Safari is restricted.
+  ///
+  /// In en, this message translates to:
+  /// **'This iPhone couldn\'t open Google\'s sign-in page. Safari may be restricted in Settings. You can continue as a guest instead.'**
+  String get authGoogleUnavailable;
+
   /// No description provided for @locationChoiceTitle.
   ///
   /// In en, this message translates to:
