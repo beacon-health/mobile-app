@@ -965,6 +965,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cardWebsite => 'Sitio web';
 
   @override
+  String get cardShare => 'Compartir';
+
+  @override
+  String get shareCopied => 'Datos del lugar copiados';
+
+  @override
+  String get shareFailed => 'No se pudo compartir. Inténtalo de nuevo.';
+
+  @override
   String cardSave(String name) {
     return 'Guardar $name';
   }

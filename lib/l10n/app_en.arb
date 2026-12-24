@@ -465,6 +465,9 @@
     }
   },
   "cardWebsite": "Website",
+  "cardShare": "Share",
+  "shareCopied": "Details copied",
+  "shareFailed": "Couldn't share this. Please try again.",
   "cardSave": "Save {name}",
   "@cardSave": {
     "placeholders": {

@@ -476,8 +476,6 @@ class MapPageState extends State<MapPage>
   }
 
   Future<void> _onMapCreated(GoogleMapController controller) async {
-    // A load that failed first has already put the error view in its place.
-    if (_facilities.loadFailed) return;
     try {
       _googleMapController = controller;
 
@@ -530,11 +528,9 @@ class MapPageState extends State<MapPage>
       case FacilitiesResult.outdated:
         return;
       case FacilitiesResult.failed:
-        setState(() {
-          // The error view takes the map's place; Retry builds a new one.
-          _googleMapController = null;
-          _isMapCreated = false;
-        });
+        _filterFacilities();
+        // The list says what happened, so it has to be open.
+        setState(() => _isPanelOpen = true);
       case FacilitiesResult.loaded:
         setState(() {
           _applyFavoriteFlags();
@@ -1486,39 +1482,9 @@ class MapPageState extends State<MapPage>
     );
   }
 
-  Widget _buildError() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: AppIconSize.hero,
-            color: Theme.of(context).colorScheme.error,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            _loadFailedMessage(),
-            style: Theme.of(context).textTheme.bodyLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          ElevatedButton(
-            onPressed: _loadFacilities,
-            child: Text(AppLocalizations.of(context)?.mapRetry ?? 'Retry'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
-    if (_facilities.loadFailed) {
-      return _buildError();
-    }
 
     // Rebuild on sign-in and sign-out: the locked chips depend on it.
     context.watch<GuestModeService>();
@@ -1701,6 +1667,8 @@ class MapPageState extends State<MapPage>
       isShowingSearchResults: _searchController.text.trim().isNotEmpty,
       scrollController: _scrollController,
       isLoading: _facilities.isLoading,
+      loadFailedMessage: _facilities.loadFailed ? _loadFailedMessage() : null,
+      onRetry: _loadFacilities,
       isPanelOpen: _isSplit || _isPanelOpen,
       isFullyExpanded: _isSplit || _isFullyExpanded,
       isSearchActive: _isSearchActive,

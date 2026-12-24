@@ -913,6 +913,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cardWebsite => '网站';
 
   @override
+  String get cardShare => '分享';
+
+  @override
+  String get shareCopied => '地点信息已复制';
+
+  @override
+  String get shareFailed => '无法分享，请重试。';
+
+  @override
   String cardSave(String name) {
     return '收藏 $name';
   }

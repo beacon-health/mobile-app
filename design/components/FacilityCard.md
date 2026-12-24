@@ -20,8 +20,10 @@ The core unit of the Map list: a short row that opens in place, the whole of the
   filter has no answer on file: a 16px `help_outline` and "Not confirmed:
   Telehealth • Walk-ins" in `.text-title-small` `--color-on-surface-variant`.
   Muted, because it is a gap in the listing and not a fault of the place.
-- **Opened:** Directions (filled), Call and Website (outlined) side by side,
-  each an icon over a 600 `.text-label-medium` label; then Before you go; then
+- **Opened:** Directions (filled), Call, Website, and Share (outlined) side by
+  side, each an icon over a 600 `.text-label-medium` label. Where a label's
+  longest word won't fit, they take two rows of two; at 1.5× text and up they
+  stack. Then Before you go; then
   "View more details", outlined and full width.
 - **Before you go:** a `--color-card` card, `--radius-md`, `--shadow-card`,
   titled in `.text-title-large`. Under it, between dividers and only when there
@@ -35,7 +37,7 @@ The core unit of the Map list: a short row that opens in place, the whole of the
   `--color-primary-text`, since the coral link color is too faint on the tint in
   dark mode. Without a phone it offers the website.
 - **Details page:** the name in `.text-headline-medium`, the row's second line,
-  the three actions, and the address, which a tap copies; then sections between
+  the same actions, and the address, which a tap copies; then sections between
   dividers under `.text-title-medium` headings: At a glance (eligibility tags),
   Services, and Hours in `.text-body-medium`, the week in two columns split by a
   dashed rule.

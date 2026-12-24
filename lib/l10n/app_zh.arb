@@ -376,6 +376,9 @@
     }
   },
   "cardWebsite": "网站",
+  "cardShare": "分享",
+  "shareCopied": "地点信息已复制",
+  "shareFailed": "无法分享，请重试。",
   "cardSave": "收藏 {name}",
   "@cardSave": {
     "placeholders": {
