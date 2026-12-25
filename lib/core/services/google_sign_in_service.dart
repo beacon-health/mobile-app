@@ -81,12 +81,7 @@ class GoogleSignInService {
       }
       return result;
     } on AuthException catch (e, stack) {
-      ErrorReporter.instance.report(
-        e,
-        stack,
-        context: 'GoogleSignInService.signIn',
-      );
-      return SignInResult(SignInOutcome.failed, errorMessage: e.message);
+      return signInRefused(e, stack, context: 'GoogleSignInService.signIn');
     } catch (e, stack) {
       ErrorReporter.instance.report(
         e,

@@ -1,4 +1,5 @@
 import 'package:beacon_app/core/services/error_reporter.dart';
+import 'package:beacon_app/core/services/server_reach.dart';
 import 'package:beacon_app/features/map/data/search_limit_exception.dart';
 import 'package:beacon_app/features/map/domain/models/facility_model.dart';
 import 'package:beacon_app/features/map/utils/search_text.dart';
@@ -8,6 +9,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Short TTL for the in-memory region cache. Long enough to make rapid
 /// pan/zoom/re-query cheap, short enough that data edits surface quickly.
 const Duration _kRegionCacheTtl = Duration(minutes: 5);
+
+/// How long to wait before asking again when a gateway couldn't get through.
+const Duration _kRetryDelay = Duration(seconds: 1);
 
 /// Queries facilities via the `facilities_near` PostGIS RPC, which bounds and
 /// sorts by true distance server-side — the table is far too large to fetch
@@ -172,14 +176,26 @@ class SupabaseFacilityService {
 
   /// Calls [function], or [standIn] in tests. Throws a
   /// [SearchLimitException] when the database says to slow down.
+  ///
+  /// Asks a second time when a gateway couldn't reach the database, which is
+  /// usually over in a moment. Supabase's own retries leave these calls out,
+  /// because it can't know that they only read.
   Future<dynamic> _call(
     String function,
     Map<String, dynamic> params,
     Future<dynamic> Function(Map<String, dynamic> params)? standIn,
   ) async {
+    Future<dynamic> ask() async => await (standIn?.call(params) ??
+        _client.rpc<dynamic>(function, params: params));
+
     try {
-      return await (standIn?.call(params) ??
-          _client.rpc<dynamic>(function, params: params));
+      try {
+        return await ask();
+      } on PostgrestException catch (e) {
+        if (!isGatewayFailure(e)) rethrow;
+        await Future<void>.delayed(_kRetryDelay);
+        return await ask();
+      }
     } on PostgrestException catch (e) {
       if (e.code == SearchLimitException.code) {
         throw const SearchLimitException();

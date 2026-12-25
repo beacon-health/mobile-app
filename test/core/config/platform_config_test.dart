@@ -101,6 +101,38 @@ void main() {
   });
 
   group('iOS', () {
+    test('every build is entitled to Sign in with Apple', () {
+      // Without it Apple answers with the same unnamed error 1000 as a phone
+      // that can't use it, which the app doesn't report.
+      final entitlements =
+          File('ios/Runner/Runner.entitlements').readAsStringSync();
+      expect(
+        entitlements,
+        matches(
+          RegExp(
+            r'<key>com\.apple\.developer\.applesignin</key>\s*'
+            r'<array>\s*<string>Default</string>',
+          ),
+        ),
+      );
+      final configurations = RegExp(
+        r'buildSettings = \{(.*?)\n\t\t\t\};',
+        dotAll: true,
+      )
+          .allMatches(
+            File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(),
+          )
+          .map((match) => match.group(1)!)
+          .where((settings) => settings.contains('Runner/Info.plist'));
+      expect(configurations, hasLength(3));
+      for (final settings in configurations) {
+        expect(
+          settings,
+          contains('CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;'),
+        );
+      }
+    });
+
     test('declares every map app the code looks for', () {
       // An unlisted scheme makes canLaunchUrl answer "no" on iOS.
       final declared = plistArray('LSApplicationQueriesSchemes');
