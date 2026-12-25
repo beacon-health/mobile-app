@@ -48,30 +48,23 @@ class AppleSignInService {
       if (e.code == AuthorizationErrorCode.canceled) {
         return const SignInResult(SignInOutcome.cancelled);
       }
+      // iOS's own text for this ("The operation couldn't be completed …
+      // error 1000") tells the person nothing they can act on, and it is the
+      // phone's to fix, not ours.
+      if (e.code == AuthorizationErrorCode.unknown) {
+        return const SignInResult(SignInOutcome.appleUnavailable);
+      }
       ErrorReporter.instance.report(
         e,
         stack,
         context: 'AppleSignInService.signIn',
       );
-      // iOS's own text for this ("The operation couldn't be completed …
-      // error 1000") tells the person nothing they can act on.
-      if (e.code == AuthorizationErrorCode.unknown) {
-        return const SignInResult(SignInOutcome.appleUnavailable);
-      }
       return SignInResult(
         SignInOutcome.failed,
         errorMessage: e.message,
       );
     } on AuthException catch (e, stack) {
-      ErrorReporter.instance.report(
-        e,
-        stack,
-        context: 'AppleSignInService.signIn',
-      );
-      return SignInResult(
-        SignInOutcome.failed,
-        errorMessage: e.message,
-      );
+      return signInRefused(e, stack, context: 'AppleSignInService.signIn');
     } catch (e, stack) {
       ErrorReporter.instance.report(
         e,

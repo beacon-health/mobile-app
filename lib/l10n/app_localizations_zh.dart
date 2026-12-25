@@ -503,6 +503,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '无法完成“通过 Apple 登录”。请确认此 iPhone 已在“设置”中登录 Apple 账户，然后重试。';
 
   @override
+  String get authServerUnreachable => '无法连接到 Beacon。请检查网络连接，或过几分钟再试。';
+
+  @override
   String get authGoogleUnavailable =>
       '此 iPhone 无法打开 Google 登录页面。Safari 可能在“设置”中受到限制。您也可以以访客身份继续。';
 

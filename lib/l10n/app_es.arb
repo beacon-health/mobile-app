@@ -183,6 +183,7 @@
   "authSignInError": "Error al iniciar sesión. Inténtalo de nuevo.",
   "authNoGoogleAccount": "No hay ninguna cuenta de Google en este teléfono. Agrega una en Ajustes y vuelve a intentarlo.",
   "authAppleUnavailable": "No se pudo completar el inicio de sesión con Apple. Comprueba que este iPhone tenga una cuenta de Apple en Ajustes y vuelve a intentarlo.",
+  "authServerUnreachable": "No se pudo conectar con Beacon. Revisa tu conexión o inténtalo de nuevo en unos minutos.",
   "authGoogleUnavailable": "Este iPhone no pudo abrir la página de inicio de sesión de Google. Es posible que Safari esté restringido en Ajustes. También puedes continuar como invitado.",
   "locationChoiceTitle": "¿Cómo quieres encontrar recursos?",
   "locationChoiceSubtitle": "Usaremos esto para mostrarte recursos cercanos.",

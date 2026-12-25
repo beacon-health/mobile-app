@@ -310,6 +310,49 @@ void main() {
     });
   });
 
+  group('SupabaseFacilityService when a gateway gets no answer', () {
+    const timedOut = PostgrestException(message: '', code: '504');
+
+    /// Loads with [answers] coming back in turn, and says how many were used.
+    Future<(List<Facility>?, int)> load(List<Object> answers) async {
+      var asked = 0;
+      final service = SupabaseFacilityService(
+        nearbyQuery: (_) async {
+          final answer = answers[asked++];
+          return answer is PostgrestException ? throw answer : answer;
+        },
+      );
+      try {
+        final found = await service.getFacilitiesNearLocation(
+          latitude: 41.88,
+          longitude: -87.63,
+          radiusKm: 8,
+        );
+        return (found, asked);
+      } on PostgrestException {
+        return (null, asked);
+      }
+    }
+
+    test('asks once more, and carries on if that works', () async {
+      final (found, asked) = await load([
+        timedOut,
+        [row('a')],
+      ]);
+      expect(found!.single.id, 'a');
+      expect(asked, 2);
+    });
+
+    test('gives up after the second time', () async {
+      expect(await load([timedOut, timedOut]), (null, 2));
+    });
+
+    test('does not ask again when the database refused', () async {
+      const denied = PostgrestException(message: 'denied', code: '42501');
+      expect(await load([denied]), (null, 1));
+    });
+  });
+
   group('FacilityRepository', () {
     test('converts miles to kilometres for the query', () async {
       final repository = FacilityRepository(service: service());

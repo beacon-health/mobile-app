@@ -284,6 +284,18 @@ class MapPageState extends State<MapPage>
     zipService.addListener(_onZipServiceChanged);
     _facilityProvider.addListener(_onFavoritesChanged);
     AccessibilitySettings().addListener(_onAccessibilityChanged);
+    MapsAvailability.missing.addListener(_onMapsMissing);
+  }
+
+  /// Google refused the key after the map was up: the notice takes its place,
+  /// and the list stops following a map that is no longer there.
+  void _onMapsMissing() {
+    if (!mounted || !MapsAvailability.isMissing) return;
+    // The map widget disposes of the controller itself as it goes.
+    _googleMapController = null;
+    _isMapCreated = false;
+    _visibleBounds = null;
+    _rebuildList();
   }
 
   /// The pin size last drawn, to tell when it changes.
@@ -464,6 +476,7 @@ class MapPageState extends State<MapPage>
     ZipCodeService().removeListener(_onZipServiceChanged);
     _facilityProvider.removeListener(_onFavoritesChanged);
     AccessibilitySettings().removeListener(_onAccessibilityChanged);
+    MapsAvailability.missing.removeListener(_onMapsMissing);
     _disposeMapController();
     _markerUpdateDebounce?.cancel();
     _markerIconCache.clear();
@@ -716,6 +729,7 @@ class MapPageState extends State<MapPage>
       _currentZoom = zoom;
       if ((_markersZoom - zoom).abs() > 0.1) unawaited(_updateMarkers());
     } catch (e, stackTrace) {
+      if (_googleMapController != controller) return;
       ErrorReporter.instance.report(
         e,
         stackTrace,
@@ -1050,11 +1064,12 @@ class MapPageState extends State<MapPage>
     _markerUpdateDebounce?.cancel();
 
     _markerUpdateDebounce = Timer(const Duration(milliseconds: 100), () async {
-      if (!mounted || _googleMapController == null) return;
+      final controller = _googleMapController;
+      if (!mounted || controller == null) return;
       _isUpdatingMarkers = true;
 
       try {
-        final zoom = await _googleMapController!.getZoomLevel();
+        final zoom = await controller.getZoomLevel();
         if (!mounted) return;
         setState(() {
           _currentZoom = zoom;
@@ -1079,6 +1094,8 @@ class MapPageState extends State<MapPage>
           });
         }
       } catch (e, stackTrace) {
+        // The map went away while it was being asked; nothing to draw on.
+        if (_googleMapController != controller) return;
         ErrorReporter.instance.report(
           e,
           stackTrace,

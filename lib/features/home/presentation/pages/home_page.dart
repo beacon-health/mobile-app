@@ -69,10 +69,18 @@ class _HomePageState extends State<HomePage>
     // without listening, the map cutout kept showing the old location after
     // the user changed it in Settings.
     zipService.addListener(_onZipServiceChanged);
+    MapsAvailability.missing.addListener(_onMapsMissing);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
       _refreshLocationPermission();
     });
+  }
+
+  /// Google refused the key after the preview was drawn.
+  void _onMapsMissing() {
+    if (!mounted || !MapsAvailability.isMissing) return;
+    // The map widget disposes of the controller itself as it goes.
+    setState(() => _mapController = null);
   }
 
   void _onZipServiceChanged() {
@@ -108,6 +116,7 @@ class _HomePageState extends State<HomePage>
   @override
   void dispose() {
     ZipCodeService().removeListener(_onZipServiceChanged);
+    MapsAvailability.missing.removeListener(_onMapsMissing);
     _mapController?.dispose();
     _mapController = null;
     super.dispose();
@@ -254,7 +263,7 @@ class _HomePageState extends State<HomePage>
       try {
         await _recenterPreview(controller);
       } catch (e, stackTrace) {
-        if (!mounted) return;
+        if (!mounted || _mapController != controller) return;
         ErrorReporter.instance.report(
           e,
           stackTrace,

@@ -32,7 +32,10 @@ void main() async {
   // Sentry starts first, so a failure in any service below is reported too.
   // Debug skips it so hot-reload exceptions don't burn the free-tier quota;
   // ErrorReporter no-ops its release path when disabled.
-  final shouldEnableSentry = !kDebugMode && _sentryDsn.isNotEmpty;
+  // So does a web build tried on this computer.
+  final shouldEnableSentry = !kDebugMode &&
+      _sentryDsn.isNotEmpty &&
+      !ErrorReporter.isLocalPage(Uri.base);
   if (shouldEnableSentry) {
     await SentryFlutter.init(
       (options) {
@@ -101,9 +104,24 @@ Future<void> _startApp() async {
 /// still works, so a failure is reported and the app goes on.
 Future<void> _loadMaps() async {
   try {
-    await loadMapsScript(languageCode: LocaleProvider().locale.languageCode);
+    await loadMapsScript(
+      languageCode: LocaleProvider().locale.languageCode,
+      onRefused: _onMapsRefused,
+    );
   } catch (e, stackTrace) {
     MapsAvailability.isMissing = true;
     ErrorReporter.instance.report(e, stackTrace, context: 'main._loadMaps');
   }
+}
+
+/// Google turned the Maps key down, usually because it doesn't allow the
+/// address the site is on. It says so once for every map.
+void _onMapsRefused() {
+  if (MapsAvailability.isMissing) return;
+  MapsAvailability.isMissing = true;
+  ErrorReporter.instance.report(
+    StateError('Google refused the Maps key at this address'),
+    StackTrace.current,
+    context: 'main._onMapsRefused',
+  );
 }

@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:beacon_app/core/services/server_reach.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -37,10 +38,25 @@ class ErrorReporter {
       Sentry.captureException(
         error,
         stackTrace: stackTrace,
-        withScope: context == null
-            ? null
-            : (scope) => scope.setTag('context', context),
+        withScope: (scope) => describe(scope, error, context),
       );
     }
   }
+
+  /// Labels the report with where it happened. When Supabase can't be reached,
+  /// every request on screen fails at once and in its own words, so those all
+  /// go to one Sentry issue: the outage.
+  @visibleForTesting
+  static void describe(Scope scope, Object error, String? context) {
+    if (context != null) scope.setTag('context', context);
+    if (isGatewayFailure(error)) {
+      scope.fingerprint = ['supabase-unreachable'];
+    }
+  }
+
+  /// Whether a web build is being tried on the computer it was made on, where
+  /// failures are often staged and are never a visitor's. A phone has no page
+  /// address, so there it is false.
+  static bool isLocalPage(Uri page) =>
+      const {'localhost', '127.0.0.1', '::1'}.contains(page.host);
 }

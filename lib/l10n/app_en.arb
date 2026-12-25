@@ -189,6 +189,10 @@
   "@authAppleUnavailable": {
     "description": "Shown when Sign in with Apple fails with Apple's unnamed error 1000, usually no Apple Account on the iPhone."
   },
+  "authServerUnreachable": "Couldn't reach Beacon. Check your connection, or try again in a few minutes.",
+  "@authServerUnreachable": {
+    "description": "Shown when sign-in fails because the phone is offline or the server is down for a moment."
+  },
   "authGoogleUnavailable": "This iPhone couldn't open Google's sign-in page. Safari may be restricted in Settings. You can continue as a guest instead.",
   "@authGoogleUnavailable": {
     "description": "Shown when iOS refuses to open the web page Google signs in on, usually because Safari is restricted."

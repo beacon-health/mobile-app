@@ -384,17 +384,22 @@ All are `ChangeNotifier` singletons in `lib/core/services/`, initialized in
 calls `ErrorReporter.instance.report(e, stack, context: 'WhereItHappened')`.
 Report bugs, not user choices: expected outcomes such as a declined location
 prompt, a phone with no Google account, an iPhone that won't open Google's
-sign-in page, an offline session refresh, or a coverage refresh that a
-gateway on the way to the database gave up on (a bare 502, 503, or 504, or
-Cloudflare's 521 to 524) return a status (or are dropped) instead of reaching
-Sentry. One that has to be thrown implements `ExpectedFailure`, which
-`ErrorReporter` drops. The deliberate exception is `GoogleSignInService`, which
-on Android reports a Credential Manager `canceled` because configuration
-failures arrive with that same code; only its own "cancelled by the user"
-message is let through as a choice (`GoogleSignInService.interpret`). Every
-`onAuthStateChange` listener passes `onError: onAuthStreamError(...)`: gotrue
-puts a failed background refresh on that stream, and without a handler it
-escapes as an uncaught error.
+sign-in page or can't use Sign in with Apple, a sign-in or session refresh with
+no connection, or a coverage refresh that a gateway on the way to the database
+gave up on (a bare 502, 503, or 504, or Cloudflare's 521 to 524) return a
+status (or are dropped) instead of reaching Sentry. One that has to be thrown
+implements `ExpectedFailure`, which `ErrorReporter` drops. The deliberate
+exception is `GoogleSignInService`, which on Android reports a Credential
+Manager `canceled` because configuration failures arrive with that same code;
+only its own "cancelled by the user" message is let through as a choice
+(`GoogleSignInService.interpret`). Every `onAuthStateChange` listener passes
+`onError: onAuthStreamError(...)`: gotrue puts a failed background refresh on
+that stream, and without a handler it escapes as an uncaught error.
+
+**When Supabase can't be reached** (`isGatewayFailure` in `server_reach.dart`),
+loading places tries once more, sign-in says so in plain words, and
+`ErrorReporter` sends every report to one Sentry issue, so an outage is one
+issue rather than one per request.
 
 **Nothing async touches a `BuildContext` after an await.** Read what you need
 from it first: marker drawing takes a `MarkerStyle.of(context)` captured before
@@ -448,7 +453,8 @@ What differs in a browser:
 - **The map is a page element of its own** and takes the clicks meant for
   anything drawn over it. Wrap whatever sits on a map in `OverMap`.
 - **Google Maps arrives as a separate script** (`loadMapsScript`). If it is
-  blocked, `MapsAvailability.isMissing` is set and the list works without it.
+  blocked, or Google refuses the key, `MapsAvailability.isMissing` is set and
+  the list works without it.
 - **Browser-only code** sits behind `core/services/browser.dart`, which gives
   phones a stand-in; importing `package:web` anywhere else breaks their build.
 - **A browser says every link opened**, even one it can't open, so nothing
@@ -812,7 +818,8 @@ Required GitHub secrets:
 ## Monitoring
 
 Crashes and errors go to **Sentry**. Only release builds report; debug builds
-log through `developer.log`. Sentry starts before every other service in
+log through `developer.log`, and a web build opened on `localhost` reports
+nothing. Sentry starts before every other service in
 `main.dart`, so a failure while the app is starting is reported too. A commit
 message containing `Fixes BEACON-<n>` resolves that issue when the commit
 reaches `main`.
@@ -866,8 +873,9 @@ returning that column, or the two return it in different shapes, which
 `Facility.fromSupabase` must accept: `contact_phones` is a list from the RPC
 and a bare number from the view.
 
-**The web map says "This page can't load Google Maps correctly."** The build
-has no `GOOGLE_MAPS_WEB_KEY`, or the key doesn't allow the address you're on.
+**The web map says "The map couldn't load."** The build has no
+`GOOGLE_MAPS_WEB_KEY`, the key doesn't allow the address you're on (the browser
+console names the reason), or something blocks Google Maps.
 
 **The Play upload step fails.** The message from Google says which piece is
 missing:

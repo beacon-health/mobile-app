@@ -132,6 +132,7 @@ class _NativeSignInButtonsState extends State<NativeSignInButtons> {
           SignInOutcome.noGoogleAccount => l10n?.authNoGoogleAccount,
           SignInOutcome.appleUnavailable => l10n?.authAppleUnavailable,
           SignInOutcome.googleUnavailable => l10n?.authGoogleUnavailable,
+          SignInOutcome.serverUnreachable => l10n?.authServerUnreachable,
           _ => result.errorMessage,
         } ??
         l10n?.authSignInError ??

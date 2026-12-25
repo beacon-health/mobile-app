@@ -531,6 +531,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in with Apple couldn\'t finish. Check that this iPhone is signed in to an Apple Account in Settings, then try again.';
 
   @override
+  String get authServerUnreachable =>
+      'Couldn\'t reach Beacon. Check your connection, or try again in a few minutes.';
+
+  @override
   String get authGoogleUnavailable =>
       'This iPhone couldn\'t open Google\'s sign-in page. Safari may be restricted in Settings. You can continue as a guest instead.';
 

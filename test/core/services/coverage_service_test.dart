@@ -84,33 +84,6 @@ void main() {
 
       expect(await coverage.refresh(), isFalse);
       expect(coverage.launchedStates, ['IL', 'OK']);
-      expect(CoverageService.isGatewayFailure(timedOut), isTrue);
-    });
-
-    test('nor is a gateway that finds the server down', () {
-      for (final code in ['502', '503', '521', '522', '523', '524']) {
-        expect(
-          CoverageService.isGatewayFailure(
-            PostgrestException(message: 'error code: $code', code: code),
-          ),
-          isTrue,
-          reason: code,
-        );
-      }
-    });
-
-    test('a database that refuses the read still is', () {
-      // A missing grant, a missing table, a slow query the database stopped,
-      // and a schema it could not load.
-      for (final code in ['42501', 'PGRST205', '57014', 'PGRST002', null]) {
-        expect(
-          CoverageService.isGatewayFailure(
-            PostgrestException(message: 'refused', code: code),
-          ),
-          isFalse,
-          reason: '$code',
-        );
-      }
     });
 
     test('ALL switches the gate off', () async {

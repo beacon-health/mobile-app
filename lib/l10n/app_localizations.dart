@@ -1069,6 +1069,12 @@ abstract class AppLocalizations {
   /// **'Sign in with Apple couldn\'t finish. Check that this iPhone is signed in to an Apple Account in Settings, then try again.'**
   String get authAppleUnavailable;
 
+  /// Shown when sign-in fails because the phone is offline or the server is down for a moment.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach Beacon. Check your connection, or try again in a few minutes.'**
+  String get authServerUnreachable;
+
   /// Shown when iOS refuses to open the web page Google signs in on, usually because Safari is restricted.
   ///
   /// In en, this message translates to:

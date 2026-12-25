@@ -119,6 +119,25 @@ void main() {
     });
   }
 
+  for (final size in [phoneSize, wideSize]) {
+    testWidgets('the notice replaces a map Google refuses (${size.width})',
+        (tester) async {
+      addTearDown(() => MapsAvailability.isMissing = false);
+      await pumpMap(tester, size: size);
+      expect(find.byType(GoogleMap), findsOneWidget);
+
+      // Google only turns the key down once the map is up.
+      MapsAvailability.isMissing = true;
+      await settle(tester);
+
+      expect(find.byType(GoogleMap, skipOffstage: false), findsNothing);
+      expect(find.text("The map couldn't load"), findsOneWidget);
+      await tester.tap(find.text('Near Clinic'));
+      await settle(tester);
+      expect(find.text('Directions'), findsOneWidget);
+    });
+  }
+
   testWidgets('opening a row centers its pin, and closing it goes back',
       (tester) async {
     await pumpMap(tester);
