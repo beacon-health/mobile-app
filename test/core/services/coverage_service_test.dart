@@ -87,6 +87,18 @@ void main() {
       expect(CoverageService.isGatewayFailure(timedOut), isTrue);
     });
 
+    test('nor is a gateway that finds the server down', () {
+      for (final code in ['502', '503', '521', '522', '523', '524']) {
+        expect(
+          CoverageService.isGatewayFailure(
+            PostgrestException(message: 'error code: $code', code: code),
+          ),
+          isTrue,
+          reason: code,
+        );
+      }
+    });
+
     test('a database that refuses the read still is', () {
       // A missing grant, a missing table, a slow query the database stopped,
       // and a schema it could not load.

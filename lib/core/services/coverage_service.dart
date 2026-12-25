@@ -109,12 +109,21 @@ class CoverageService extends ChangeNotifier {
   }
 
   /// Whether [error] came from a gateway on the way to the database, which
-  /// answers with a bare 502, 503, or 504 when it can't get through in time.
-  /// That passes on its own, like any other network failure. The database's
-  /// own errors carry their own codes, such as `42501` or `PGRST205`.
+  /// answers with a bare 502, 503, or 504 when it can't get through in time,
+  /// or with Cloudflare's 521 to 524 when the server behind it is down, as
+  /// during a database upgrade. That passes on its own, like any other network
+  /// failure. The database's own errors carry their own codes, such as `42501`
+  /// or `PGRST205`.
   @visibleForTesting
-  static bool isGatewayFailure(PostgrestException error) =>
-      const {'502', '503', '504'}.contains(error.code);
+  static bool isGatewayFailure(PostgrestException error) => const {
+        '502',
+        '503',
+        '504',
+        '521',
+        '522',
+        '523',
+        '524',
+      }.contains(error.code);
 
   static Future<List<String>> _fetchFromSupabase() async {
     final rows = await Supabase.instance.client

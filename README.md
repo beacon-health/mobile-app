@@ -385,10 +385,10 @@ calls `ErrorReporter.instance.report(e, stack, context: 'WhereItHappened')`.
 Report bugs, not user choices: expected outcomes such as a declined location
 prompt, a phone with no Google account, an iPhone that won't open Google's
 sign-in page, an offline session refresh, or a coverage refresh that a
-gateway on the way to the database gave up on (a bare 502, 503, or 504) return
-a status (or are dropped) instead of reaching Sentry. One that has to be
-thrown implements `ExpectedFailure`, which `ErrorReporter` drops. The deliberate exception
-is `GoogleSignInService`, which on Android reports a Credential Manager
+gateway on the way to the database gave up on (a bare 502, 503, or 504, or
+Cloudflare's 521 to 524) return a status (or are dropped) instead of reaching
+Sentry. One that has to be thrown implements `ExpectedFailure`, which
+`ErrorReporter` drops. The deliberate exception is `GoogleSignInService`, which on Android reports a Credential Manager
 `canceled` because configuration failures arrive with that same code; only
 its own "cancelled by the user" message is let through as a choice
 (`GoogleSignInService.interpret`). Every `onAuthStateChange` listener passes
