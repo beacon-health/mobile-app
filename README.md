@@ -388,12 +388,13 @@ sign-in page, an offline session refresh, or a coverage refresh that a
 gateway on the way to the database gave up on (a bare 502, 503, or 504, or
 Cloudflare's 521 to 524) return a status (or are dropped) instead of reaching
 Sentry. One that has to be thrown implements `ExpectedFailure`, which
-`ErrorReporter` drops. The deliberate exception is `GoogleSignInService`,
-which on Android reports a Credential Manager `canceled` because configuration failures arrive with that same code; only
-its own "cancelled by the user" message is let through as a choice
-(`GoogleSignInService.interpret`). Every `onAuthStateChange` listener passes
-`onError: onAuthStreamError(...)`: gotrue puts a failed background refresh on
-that stream, and without a handler it escapes as an uncaught error.
+`ErrorReporter` drops. The deliberate exception is `GoogleSignInService`, which
+on Android reports a Credential Manager `canceled` because configuration
+failures arrive with that same code; only its own "cancelled by the user"
+message is let through as a choice (`GoogleSignInService.interpret`). Every
+`onAuthStateChange` listener passes `onError: onAuthStreamError(...)`: gotrue
+puts a failed background refresh on that stream, and without a handler it
+escapes as an uncaught error.
 
 **Nothing async touches a `BuildContext` after an await.** Read what you need
 from it first: marker drawing takes a `MarkerStyle.of(context)` captured before
